@@ -707,6 +707,207 @@
     return strip;
   }
 
+  // ── Formula reference color-coding & grid highlights ───────
+  // Shared by both the inline below-sheet formula strip and the fullscreen
+  // formula bar. Colors cycle across 8 CSS palette slots (data-ref-color 0..7)
+  // that stay distinct from the green selection accent.
+  var REF_COLOR_COUNT = 8;
+
+  function renderColoredFormula(container, raw) {
+    if (!container) return null;
+    while (container.firstChild) container.removeChild(container.firstChild);
+    var text = typeof raw === 'string' ? raw : '';
+    if (!text) return null;
+    if (!FORMULA || typeof FORMULA.extractFormulaRefs !== 'function' || !FORMULA.isFormula(text)) {
+      container.textContent = text;
+      return null;
+    }
+    var parsed = FORMULA.extractFormulaRefs(text);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < parsed.segments.length; i++) {
+      var seg = parsed.segments[i];
+      if (seg.colorIndex >= 0) {
+        var span = document.createElement('span');
+        span.className = 'sdoc-cells-fref';
+        span.dataset.refColor = String(seg.colorIndex % REF_COLOR_COUNT);
+        span.textContent = seg.text;
+        frag.appendChild(span);
+      } else {
+        frag.appendChild(document.createTextNode(seg.text));
+      }
+    }
+    container.appendChild(frag);
+    return parsed;
+  }
+
+  function clearFormulaRefs(wrapper) {
+    if (!wrapper) return;
+    var grid = wrapper.querySelector('.sdoc-cells-grid');
+    if (!grid) return;
+    var prev = grid.querySelectorAll('.is-formula-ref');
+    for (var i = 0; i < prev.length; i++) {
+      prev[i].classList.remove('is-formula-ref', 'ref-t', 'ref-r', 'ref-b', 'ref-l');
+      prev[i].removeAttribute('data-ref-color');
+    }
+  }
+
+  function highlightFormulaRefs(wrapper, raw, sheetName) {
+    clearFormulaRefs(wrapper);
+    if (!wrapper || !FORMULA || !FORMULA.isFormula(raw) || typeof FORMULA.extractFormulaRefs !== 'function') {
+      return null;
+    }
+    var grid = wrapper.querySelector('.sdoc-cells-grid');
+    if (!grid) return null;
+    var parsed = FORMULA.extractFormulaRefs(raw);
+    if (!parsed.refs.length) return parsed;
+
+    var curSheet = (sheetName != null
+      ? String(sheetName)
+      : String(wrapper._cellsSheetName || (wrapper.dataset && wrapper.dataset.cellsName) || '')).toLowerCase();
+    var ext = wrapper._cellsExtent || { rows: 0, cols: 0 };
+    var maxR = ext.rows, maxC = ext.cols;
+    if (maxR <= 0 || maxC <= 0) return parsed;
+
+    var order = wrapper._cellsRowOrder || null;
+    var srcToDisp = null;
+    if (order) {
+      srcToDisp = Object.create(null);
+      for (var di = 0; di < order.length; di++) srcToDisp[order[di]] = di;
+    }
+
+    var children = grid.children;
+    var stride = maxC + 1;
+    function cellAt(r, c) {
+      var idx = stride * (r + 1) + 1 + c;
+      var el = children[idx];
+      if (el && el.dataset && +el.dataset.r === r && +el.dataset.c === c) return el;
+      return grid.querySelector('.sdoc-cells-cell[data-r="' + r + '"][data-c="' + c + '"]');
+    }
+
+    // Paint ranges before single-cell refs so a single-cell ref inside a range
+    // stays visibly distinguishable in its own color.
+    var ordered = [];
+    for (var ri = 0; ri < parsed.refs.length; ri++) {
+      if (parsed.refs[ri].isRange) ordered.push(parsed.refs[ri]);
+    }
+    for (var si = 0; si < parsed.refs.length; si++) {
+      if (!parsed.refs[si].isRange) ordered.push(parsed.refs[si]);
+    }
+
+    for (var k = 0; k < ordered.length; k++) {
+      var ref = ordered[k];
+      if (ref.sheet != null && String(ref.sheet).toLowerCase() !== curSheet) continue;
+      var c0 = Math.max(0, ref.c0);
+      var c1 = Math.min(maxC - 1, ref.c1);
+      if (c0 > c1) continue;
+      var colorAttr = String(ref.colorIndex % REF_COLOR_COUNT);
+
+      if (!order) {
+        var r0 = Math.max(0, ref.r0);
+        var r1 = Math.min(maxR - 1, ref.r1);
+        if (r0 > r1) continue;
+        for (var r = r0; r <= r1; r++) {
+          for (var c = c0; c <= c1; c++) {
+            var cell = cellAt(r, c);
+            if (!cell) continue;
+            cell.classList.remove('ref-t', 'ref-r', 'ref-b', 'ref-l');
+            cell.classList.add('is-formula-ref');
+            cell.dataset.refColor = colorAttr;
+            if (r === r0) cell.classList.add('ref-t');
+            if (r === r1) cell.classList.add('ref-b');
+            if (c === c0) cell.classList.add('ref-l');
+            if (c === c1) cell.classList.add('ref-r');
+          }
+        }
+      } else {
+        var dispRows = [];
+        var dispSet = Object.create(null);
+        var sStart = Math.max(0, ref.r0);
+        var sEnd = Math.min(Math.max(order.length, maxR) - 1, ref.r1);
+        for (var sr = sStart; sr <= sEnd; sr++) {
+          var dr = sr < order.length ? srcToDisp[sr] : sr;
+          if (dr != null && dr >= 0 && dr < maxR && !dispSet[dr]) {
+            dispSet[dr] = 1;
+            dispRows.push(dr);
+          }
+        }
+        for (var m = 0; m < dispRows.length; m++) {
+          var dr2 = dispRows[m];
+          var isTop = !dispSet[dr2 - 1];
+          var isBot = !dispSet[dr2 + 1];
+          for (var c2 = c0; c2 <= c1; c2++) {
+            var scell = cellAt(dr2, c2);
+            if (!scell) continue;
+            scell.classList.remove('ref-t', 'ref-r', 'ref-b', 'ref-l');
+            scell.classList.add('is-formula-ref');
+            scell.dataset.refColor = colorAttr;
+            if (isTop) scell.classList.add('ref-t');
+            if (isBot) scell.classList.add('ref-b');
+            if (c2 === c0) scell.classList.add('ref-l');
+            if (c2 === c1) scell.classList.add('ref-r');
+          }
+        }
+      }
+    }
+    return parsed;
+  }
+
+  // ── Inline formula strip ───────────────────────────────────
+  // Sits below the inline grid (same animated drawer pattern as the stats
+  // strip so opening it never shifts cells under the pointer). Opens when a
+  // single formula cell is selected, displays its color-coded formula, and
+  // highlights matching referenced cells on the inline grid.
+  function buildFormulaStrip(wrapper, model) {
+    var addCleanup = wrapper._cellsAddCleanup || function () {};
+    var strip = document.createElement('div');
+    strip.className = 'sdoc-cells-formula-bar';
+    var inner = document.createElement('div');
+    inner.className = 'sdoc-cells-formula-bar-inner';
+    var badge = document.createElement('span');
+    badge.className = 'sdoc-cells-formula-fx';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = 'fx';
+    var code = document.createElement('div');
+    code.className = 'sdoc-cells-formula-code';
+    code.setAttribute('aria-label', 'Cell formula');
+    inner.appendChild(badge);
+    inner.appendChild(code);
+    strip.appendChild(inner);
+
+    var clearTimer = null;
+    function clearWhenClosed() {
+      if (!strip.classList.contains('is-open')) code.textContent = '';
+      clearTimer = null;
+    }
+    function onFormulaSelection(e) {
+      var s = e.detail;
+      var raw = '';
+      if (s && !s.empty && s.single) {
+        var vm = wrapper._cellsModel || model;
+        var cell = vm.cells[s.r0] && vm.cells[s.r0][s.c0];
+        if (cell && FORMULA && FORMULA.isFormula(cell.raw)) raw = cell.raw;
+      }
+      if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+      if (raw) {
+        renderColoredFormula(code, raw);
+        highlightFormulaRefs(wrapper, raw, wrapper._cellsSheetName);
+        strip.classList.add('is-open');
+      } else {
+        clearFormulaRefs(wrapper);
+        strip.classList.remove('is-open');
+        clearTimer = setTimeout(clearWhenClosed, 400);
+      }
+    }
+    wrapper.addEventListener('cells-selection', onFormulaSelection);
+    addCleanup(function () {
+      wrapper.removeEventListener('cells-selection', onFormulaSelection);
+      strip.removeEventListener('transitionend', clearWhenClosed);
+      if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+    });
+    strip.addEventListener('transitionend', clearWhenClosed);
+    return strip;
+  }
+
   // Build the inline grid DOM from a model. Returns the wrapper element.
   // Caps rows/cols to keep the inline preview bounded; a note reports any
   // truncation so a clipped sheet never silently reads as complete. The
@@ -993,6 +1194,7 @@
     // in wrapper._cellsExtent, kept current by computeExtent() in paint().
     wrapper._cellsSource = model;
     wrapper._cellsRepaint = paint;
+    wrapper._cellsSheetName = opts.sheetName || '';
     // Tab name caption (inline only). Shown when the doc has more than one tab
     // or a single tab was explicitly named. textContent only - the name comes
     // from untrusted document text, so it is never parsed as markup.
@@ -1009,8 +1211,9 @@
     // Toolbar reads wrapper._cellsModel (set by paint) so copy follows a sort.
     if (!fullscreen) wrapper.appendChild(buildBar(wrapper, model));
     wrapper.appendChild(scroll);
-    // The stats strip goes under the grid: opening it grows the sheet
+    // Formula and stats strips sit under the grid: opening them grows the sheet
     // downward, so the cells (and the pointer over them) never move.
+    if (!fullscreen) wrapper.appendChild(buildFormulaStrip(wrapper, model));
     if (!fullscreen) wrapper.appendChild(buildStatsStrip(wrapper, model));
 
     // Inline only: size the scroller to the grid's real rendered width so a
@@ -1380,6 +1583,9 @@
     buildGrid: buildGrid,
     buildCopyControls: buildCopyControls,
     formatStats: formatStats,
+    renderColoredFormula: renderColoredFormula,
+    highlightFormulaRefs: highlightFormulaRefs,
+    clearFormulaRefs: clearFormulaRefs,
     controller: cellsController,
     setSelection: function (nextSelection) { selection = nextSelection || null; },
     destroy: function () {

@@ -36,6 +36,14 @@
   --sdoc-cells-error: color-mix(in srgb, var(--md-color, #1c1917) 55%, #b91c1c 45%);
   --sdoc-cells-formula: color-mix(in srgb, var(--md-color, #1c1917) 45%, #7c4fe0 55%);
   --sdoc-cells-warning: color-mix(in srgb, var(--md-color, #1c1917) 45%, #b45309 55%);
+  --sdoc-ref-0: color-mix(in srgb, #2563eb 78%, var(--md-color, #1c1917) 22%);
+  --sdoc-ref-1: color-mix(in srgb, #ea580c 78%, var(--md-color, #1c1917) 22%);
+  --sdoc-ref-2: color-mix(in srgb, #7c3aed 78%, var(--md-color, #1c1917) 22%);
+  --sdoc-ref-3: color-mix(in srgb, #db2777 78%, var(--md-color, #1c1917) 22%);
+  --sdoc-ref-4: color-mix(in srgb, #0891b2 78%, var(--md-color, #1c1917) 22%);
+  --sdoc-ref-5: color-mix(in srgb, #dc2626 78%, var(--md-color, #1c1917) 22%);
+  --sdoc-ref-6: color-mix(in srgb, #4f46e5 78%, var(--md-color, #1c1917) 22%);
+  --sdoc-ref-7: color-mix(in srgb, #65a30d 78%, var(--md-color, #1c1917) 22%);
   margin: 1.2em 0;
   width: max-content;       /* hug the grid, not the column width */
   max-width: 100%;          /* but never exceed the content area */
@@ -160,6 +168,81 @@
 }
 .sdoc-cells-stats.is-open .sdoc-cells-stats-inner {
   padding: 5px 10px;
+}
+
+/* ── Inline formula strip ────────────────────────────────
+ * Same downward-expanding drawer pattern as the stats strip below the grid,
+ * shown when a single formula cell is selected inline. Uses an inset top
+ * shadow for its divider so it occupies 0px when collapsed. */
+.sdoc-cells-formula-bar {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  width: 0;
+  min-width: 100%;
+  max-width: 100%;
+  background: var(--sdoc-cells-surface);
+  box-shadow: inset 0 1px 0 transparent;
+  transition: grid-template-rows .3s cubic-bezier(.4,0,.2,1),
+              opacity .3s cubic-bezier(.4,0,.2,1),
+              box-shadow .3s cubic-bezier(.4,0,.2,1);
+}
+.sdoc-cells-formula-bar.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  box-shadow: inset 0 1px 0 var(--sdoc-cells-line);
+}
+.sdoc-cells-formula-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  min-height: 0;
+  padding: 0 10px;
+  font-size: 0.8em;
+  line-height: 1.45;
+  color: var(--md-color, #1c1917);
+  transition: padding .3s cubic-bezier(.4,0,.2,1);
+}
+.sdoc-cells-formula-bar.is-open .sdoc-cells-formula-bar-inner {
+  padding: 5px 10px;
+}
+.sdoc-cells-formula-fx {
+  flex-shrink: 0;
+  font-family: ui-serif, Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.95em;
+  color: color-mix(in oklab, var(--md-color, #1c1917) 48%, var(--md-bg, #fff) 52%);
+  user-select: none;
+}
+.sdoc-cells-formula-code {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.96em;
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: none;
+  user-select: text;
+}
+.sdoc-cells-formula-code::-webkit-scrollbar { display: none; }
+
+/* Color-coded formula reference tokens (shared by inline + fullscreen). */
+[data-ref-color="0"] { --sdoc-ref-color: var(--sdoc-ref-0); }
+[data-ref-color="1"] { --sdoc-ref-color: var(--sdoc-ref-1); }
+[data-ref-color="2"] { --sdoc-ref-color: var(--sdoc-ref-2); }
+[data-ref-color="3"] { --sdoc-ref-color: var(--sdoc-ref-3); }
+[data-ref-color="4"] { --sdoc-ref-color: var(--sdoc-ref-4); }
+[data-ref-color="5"] { --sdoc-ref-color: var(--sdoc-ref-5); }
+[data-ref-color="6"] { --sdoc-ref-color: var(--sdoc-ref-6); }
+[data-ref-color="7"] { --sdoc-ref-color: var(--sdoc-ref-7); }
+
+.sdoc-cells-fref {
+  color: var(--sdoc-ref-color);
+}
+.sdoc-cells-formula-bar .sdoc-cells-fref {
+  font-weight: 500;
 }
 
 /* Copy buttons - mirror the comments "copy with comments" ghost button,
@@ -388,6 +471,26 @@ body.sdoc-cells-resizing { cursor: col-resize; user-select: none; }
 /* The selection box is the focus cue, so suppress the default focus ring. */
 .sdoc-cells-grid:focus { outline: none; }
 
+/* Referenced cells for the currently selected / edited formula. Painted via
+ * ::after so it never collides with selection or point-mode inline box-shadows. */
+.sdoc-cells-cell.is-formula-ref {
+  background: color-mix(in oklab, var(--md-bg, #fff) 86%, var(--sdoc-ref-color) 14%);
+  position: relative;
+  z-index: 1;
+}
+.sdoc-cells-cell.is-formula-ref:not(.is-active):not(.is-ref-point)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border: 0 solid var(--sdoc-ref-color);
+}
+.sdoc-cells-cell.is-formula-ref.ref-t:not(.is-active):not(.is-ref-point)::after { border-top-width: 2px; }
+.sdoc-cells-cell.is-formula-ref.ref-r:not(.is-active):not(.is-ref-point)::after { border-right-width: 2px; }
+.sdoc-cells-cell.is-formula-ref.ref-b:not(.is-active):not(.is-ref-point)::after { border-bottom-width: 2px; }
+.sdoc-cells-cell.is-formula-ref.ref-l:not(.is-active):not(.is-ref-point)::after { border-left-width: 2px; }
+
 /* Active cell: faint accent wash + a 2px inset accent box. position+z-index
  * lift it above plain neighbours (but below the sticky headers). */
 .sdoc-cells-cell.is-active {
@@ -563,6 +666,14 @@ body.sdoc-cells-resizing { cursor: col-resize; user-select: none; }
 
 /* Canonical spreadsheet fullscreen surface. */
 .sdoc-cells-focus {
+  --sdoc-ref-0: color-mix(in srgb, #2563eb 78%, var(--sdoc-focus-fg, #1c1917) 22%);
+  --sdoc-ref-1: color-mix(in srgb, #ea580c 78%, var(--sdoc-focus-fg, #1c1917) 22%);
+  --sdoc-ref-2: color-mix(in srgb, #7c3aed 78%, var(--sdoc-focus-fg, #1c1917) 22%);
+  --sdoc-ref-3: color-mix(in srgb, #db2777 78%, var(--sdoc-focus-fg, #1c1917) 22%);
+  --sdoc-ref-4: color-mix(in srgb, #0891b2 78%, var(--sdoc-focus-fg, #1c1917) 22%);
+  --sdoc-ref-5: color-mix(in srgb, #dc2626 78%, var(--sdoc-focus-fg, #1c1917) 22%);
+  --sdoc-ref-6: color-mix(in srgb, #4f46e5 78%, var(--sdoc-focus-fg, #1c1917) 22%);
+  --sdoc-ref-7: color-mix(in srgb, #65a30d 78%, var(--sdoc-focus-fg, #1c1917) 22%);
   position: fixed; inset: 0; z-index: 10100;
   background: var(--sdoc-focus-bg, #ffffff);
   color: var(--sdoc-focus-fg, #1c1917);
@@ -639,12 +750,56 @@ body.sdoc-cells-resizing { cursor: col-resize; user-select: none; }
   border-right: 1px solid color-mix(in oklab, var(--sdoc-focus-fg, #1c1917) 14%, transparent);
 }
 .sdoc-cells-focus-stats:empty { display: none; }
+.sdoc-cells-focus-value-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+}
+.sdoc-cells-focus-value-hl {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 1.5px solid transparent;
+  font: inherit;
+  color: var(--sdoc-focus-fg, #1c1917);
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.sdoc-cells-focus-value-wrap.is-formula .sdoc-cells-focus-value-hl {
+  display: flex;
+}
+.sdoc-cells-focus-value-hl-text {
+  display: inline-block;
+  white-space: pre;
+  flex-shrink: 0;
+  padding-right: 12px;
+}
 .sdoc-cells-focus-value {
+  position: relative;
+  z-index: 1;
+  width: 100%;
   flex: 1; min-width: 0; padding: 0 12px;
   background: transparent; border: none; outline: none;
   border-bottom: 1.5px solid transparent;
   font: inherit; color: var(--sdoc-focus-fg, #1c1917);
   white-space: pre; overflow: hidden; text-overflow: ellipsis;
+}
+.sdoc-cells-focus-value-wrap.is-formula .sdoc-cells-focus-value {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--sdoc-focus-fg, #1c1917);
+  text-overflow: clip;
+}
+.sdoc-cells-focus-value-wrap.is-formula .sdoc-cells-focus-value::selection {
+  background: color-mix(in srgb, #3B82F6 26%, transparent);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 .sdoc-cells-focus-value:focus { border-bottom-color: #3B82F6; }
 .sdoc-cells-focus-stage { min-height: 0; overflow: hidden; }
@@ -688,5 +843,6 @@ body.sdoc-cells-focus-open { overflow: hidden; }
   }
   .sdoc-cells-focus-stats::-webkit-scrollbar { display: none; }
   .sdoc-cells-focus-bar { height: 38px; }
+  .sdoc-cells-focus-value-wrap { font-size: 16px; }
   .sdoc-cells-focus-value { font-size: 16px; }
 }

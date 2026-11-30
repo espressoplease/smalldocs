@@ -1901,3 +1901,205 @@ test('fullscreen formula bar Escape restores the selected cell value', async ({ 
   await expect(bar).toHaveValue('10');
   await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]')).toHaveText('10');
 });
+
+// ── Formula reference color-coding & grid cell highlights ──────
+test('inline formula strip: shows color-coded formula below sheet and highlights referenced cells', async ({ page }) => {
+  await loadDoc(page, [
+    '# Heading',
+    '',
+    FENCE + 'cells',
+    'Company,ROIC,Reinv,Growth,Yr0,Cash,Yr10',
+    'Cash Cow,0.3,0.1,0.03,25,22.5,=E2*(1+D2)^10',
+    FENCE,
+  ].join('\n'));
+  await page.waitForSelector('.sdoc-cells-grid');
+
+  const strip = page.locator('.sdoc-cells-formula-bar');
+  const scroll = page.locator('.sdoc-cells-scroll');
+  await expect(strip).not.toHaveClass(/is-open/);
+  const topBefore = (await scroll.boundingBox()).y;
+
+  // Click G2 (=E2*(1+D2)^10)
+  await page.locator('.sdoc-cells-cell[data-r="1"][data-c="6"]').click();
+  await expect(strip).toHaveClass(/is-open/);
+  await expect(strip.locator('.sdoc-cells-formula-code')).toHaveText('=E2*(1+D2)^10');
+
+  // Strip sits below the grid and never shifts cells under the pointer
+  const order = await page.evaluate(() =>
+    Array.from(document.querySelector('#_sd_rendered .sdoc-cells').children).map((k) => k.className.split(' ')[0])
+  );
+  expect(order.indexOf('sdoc-cells-formula-bar')).toBeGreaterThan(order.indexOf('sdoc-cells-scroll'));
+  expect((await scroll.boundingBox()).y).toBeCloseTo(topBefore, 1);
+
+  // Formula spans carry distinct color indices matching the highlighted grid cells
+  const frefs = strip.locator('.sdoc-cells-formula-code .sdoc-cells-fref');
+  await expect(frefs).toHaveCount(2);
+  await expect(frefs.nth(0)).toHaveText('E2');
+  await expect(frefs.nth(0)).toHaveAttribute('data-ref-color', '0');
+  await expect(frefs.nth(1)).toHaveText('D2');
+  await expect(frefs.nth(1)).toHaveAttribute('data-ref-color', '1');
+
+  const cellE2 = page.locator('.sdoc-cells-cell[data-r="1"][data-c="4"]');
+  const cellD2 = page.locator('.sdoc-cells-cell[data-r="1"][data-c="3"]');
+  await expect(cellE2).toHaveClass(/is-formula-ref/);
+  await expect(cellE2).toHaveAttribute('data-ref-color', '0');
+  await expect(cellD2).toHaveClass(/is-formula-ref/);
+  await expect(cellD2).toHaveAttribute('data-ref-color', '1');
+  expect(await page.locator('.sdoc-cells-cell.is-formula-ref').count()).toBe(2);
+
+  // Clicking inside the formula strip keeps the selection and highlights alive
+  await strip.click();
+  await expect(strip).toHaveClass(/is-open/);
+  expect(await page.locator('.sdoc-cells-cell.is-formula-ref').count()).toBe(2);
+
+  // Clicking a non-formula cell closes the strip and clears highlights
+  await page.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]').click();
+  await expect(strip).not.toHaveClass(/is-open/);
+  expect(await page.locator('.sdoc-cells-cell.is-formula-ref').count()).toBe(0);
+
+  // Re-select formula cell, then click outside the sheet -> clears everything
+  await page.locator('.sdoc-cells-cell[data-r="1"][data-c="6"]').click();
+  await expect(strip).toHaveClass(/is-open/);
+  await page.locator('#_sd_rendered h1').click();
+  await expect(strip).not.toHaveClass(/is-open/);
+  expect(await page.locator('.sdoc-cells-cell.is-formula-ref').count()).toBe(0);
+});
+
+test('inline formula highlight: range draws cohesive outer border and tracks sorted rows', async ({ page }) => {
+  await loadDoc(page, [
+    FENCE + 'cells',
+    'Item,Amount',
+    'Beta,30',
+    'Alpha,10',
+    'Gamma,20',
+    'Total,=SUM(B2:B4)',
+    FENCE,
+  ].join('\n'));
+  await page.waitForSelector('.sdoc-cells-grid');
+
+  // Unsorted: click B5 (=SUM(B2:B4))
+  await page.locator('.sdoc-cells-cell[data-r="4"][data-c="1"]').click();
+  const b2 = page.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]');
+  const b3 = page.locator('.sdoc-cells-cell[data-r="2"][data-c="1"]');
+  const b4 = page.locator('.sdoc-cells-cell[data-r="3"][data-c="1"]');
+  await expect(b2).toHaveClass(/is-formula-ref/);
+  await expect(b2).toHaveClass(/ref-t/);
+  await expect(b2).not.toHaveClass(/ref-b/);
+  await expect(b3).toHaveClass(/is-formula-ref/);
+  await expect(b3).not.toHaveClass(/ref-t/);
+  await expect(b3).not.toHaveClass(/ref-b/);
+  await expect(b4).toHaveClass(/is-formula-ref/);
+  await expect(b4).toHaveClass(/ref-b/);
+  await expect(b4).not.toHaveClass(/ref-t/);
+
+  // Sort column A ascending -> row order shifts, Total moves, referenced rows still highlight
+  await page.locator('.sdoc-cells-colhead[data-c="0"] .sdoc-cells-sort').click();
+  expect(await page.locator('.sdoc-cells-cell.is-formula-ref').count()).toBe(0);
+  const totalRow = await page.evaluate(() => {
+    const cells = Array.from(document.querySelectorAll('.sdoc-cells-cell[data-c="0"]'));
+    const match = cells.find((el) => el.textContent === 'Total');
+    return match ? +match.dataset.r : -1;
+  });
+  expect(totalRow).toBeGreaterThan(0);
+  await page.locator(`.sdoc-cells-cell[data-r="${totalRow}"][data-c="1"]`).click();
+  const highlightedValues = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.sdoc-cells-cell.is-formula-ref')).map((el) => el.textContent).sort()
+  );
+  expect(highlightedValues).toEqual(['10', '20', '30']);
+});
+
+test('fullscreen formula bar: color-codes formula, highlights cells, and updates live while editing', async ({ page }) => {
+  const fs = await openFullscreen(page, [
+    FENCE + 'cells',
+    'Company,ROIC,Reinv,Growth,Yr0,Cash,Yr10',
+    'Cash Cow,0.3,0.1,0.03,25,22.5,=E2*(1+D2)^10',
+    FENCE,
+  ]);
+  const wrap = fs.locator('.sdoc-cells-focus-value-wrap');
+  const hl = fs.locator('.sdoc-cells-focus-value-hl-text');
+  const input = fs.locator('.sdoc-cells-focus-value');
+
+  // Click G2 -> formula bar color-codes E2 (0) and D2 (1) and highlights matching cells
+  await fs.locator('.sdoc-cells-cell[data-r="1"][data-c="6"]').click();
+  await expect(wrap).toHaveClass(/is-formula/);
+  await expect(hl).toHaveText('=E2*(1+D2)^10');
+  const spans = hl.locator('.sdoc-cells-fref');
+  await expect(spans).toHaveCount(2);
+  await expect(spans.nth(0)).toHaveText('E2');
+  await expect(spans.nth(0)).toHaveAttribute('data-ref-color', '0');
+  await expect(spans.nth(1)).toHaveText('D2');
+  await expect(spans.nth(1)).toHaveAttribute('data-ref-color', '1');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="4"]')).toHaveAttribute('data-ref-color', '0');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="3"]')).toHaveAttribute('data-ref-color', '1');
+
+  // Live edit in the top formula bar -> highlights update immediately
+  await input.click();
+  await input.fill('=B2+C2+B2');
+  await expect(hl).toHaveText('=B2+C2+B2');
+  await expect(hl.locator('.sdoc-cells-fref')).toHaveCount(3);
+  // Repeated B2 shares color 0; C2 gets color 1
+  await expect(hl.locator('.sdoc-cells-fref').nth(0)).toHaveAttribute('data-ref-color', '0');
+  await expect(hl.locator('.sdoc-cells-fref').nth(1)).toHaveAttribute('data-ref-color', '1');
+  await expect(hl.locator('.sdoc-cells-fref').nth(2)).toHaveAttribute('data-ref-color', '0');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]')).toHaveAttribute('data-ref-color', '0');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="2"]')).toHaveAttribute('data-ref-color', '1');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="4"]')).not.toHaveClass(/is-formula-ref/);
+
+  // Escape restores original formula and original highlights
+  await input.press('Escape');
+  await expect(input).toHaveValue('=E2*(1+D2)^10');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="4"]')).toHaveAttribute('data-ref-color', '0');
+
+  // Double-click in-cell edit also updates top formula bar + highlights live
+  await fs.locator('.sdoc-cells-cell[data-r="1"][data-c="6"]').dblclick();
+  await page.locator('.sdoc-cells-editor').fill('=F2*2');
+  await expect(hl).toHaveText('=F2*2');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="5"]')).toHaveAttribute('data-ref-color', '0');
+  await page.keyboard.press('Escape');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="4"]')).toHaveAttribute('data-ref-color', '0');
+
+  // Clicking a non-formula cell clears overlay and highlights
+  await fs.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]').click();
+  await expect(wrap).not.toHaveClass(/is-formula/);
+  expect(await fs.locator('.sdoc-cells-cell.is-formula-ref').count()).toBe(0);
+});
+
+test('cross-sheet formula: colors both refs in bar, highlights only local sheet cells', async ({ page }) => {
+  await loadDoc(page, [
+    FENCE + 'cells Data',
+    'Val',
+    '10',
+    FENCE,
+    '',
+    FENCE + 'cells Summary',
+    'Local,Total',
+    '5,=Data!A2+A2',
+    FENCE,
+  ].join('\n'));
+  await page.waitForSelector('.sdoc-cells-grid');
+
+  // Inline on Summary sheet: click B2 (=Data!A2+A2)
+  const summary = page.locator('.sdoc-cells').nth(1);
+  await summary.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]').click();
+  const frefs = summary.locator('.sdoc-cells-formula-bar .sdoc-cells-fref');
+  await expect(frefs).toHaveCount(2);
+  await expect(frefs.nth(0)).toHaveText('Data!A2');
+  await expect(frefs.nth(0)).toHaveAttribute('data-ref-color', '0');
+  await expect(frefs.nth(1)).toHaveText('A2');
+  await expect(frefs.nth(1)).toHaveAttribute('data-ref-color', '1');
+  // Only local A2 is highlighted on Summary, with color 1 (matching the formula)
+  await expect(summary.locator('.sdoc-cells-cell[data-r="1"][data-c="0"]')).toHaveAttribute('data-ref-color', '1');
+  expect(await summary.locator('.sdoc-cells-cell.is-formula-ref').count()).toBe(1);
+
+  // Fullscreen on Summary sheet: same behavior
+  await summary.locator('.sdoc-cells-expand').click();
+  await page.waitForSelector('.sdoc-cells-focus .sdoc-cells-grid');
+  const fs = page.locator('.sdoc-cells-focus');
+  await fs.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]').click();
+  const fsRefs = fs.locator('.sdoc-cells-focus-value-hl-text .sdoc-cells-fref');
+  await expect(fsRefs).toHaveCount(2);
+  await expect(fsRefs.nth(0)).toHaveAttribute('data-ref-color', '0');
+  await expect(fsRefs.nth(1)).toHaveAttribute('data-ref-color', '1');
+  await expect(fs.locator('.sdoc-cells-cell[data-r="1"][data-c="0"]')).toHaveAttribute('data-ref-color', '1');
+  expect(await fs.locator('.sdoc-cells-cell.is-formula-ref').count()).toBe(1);
+});

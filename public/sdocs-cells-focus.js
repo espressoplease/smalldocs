@@ -30,6 +30,9 @@
   var buildGrid = options.buildGrid;
   var buildCopyControls = options.buildCopyControls;
   var formatStats = options.formatStats;
+  var renderColoredFormula = options.renderColoredFormula || null;
+  var highlightFormulaRefs = options.highlightFormulaRefs || null;
+  var clearFormulaRefs = options.clearFormulaRefs || null;
   var setKnownHTML = options.setKnownHTML || function (target, html) { target.innerHTML = html; };
   var controls = options.controls || {};
   var destroyed = false;
@@ -248,21 +251,61 @@
     nameBox.className = 'sdoc-cells-focus-name';
     var stats = document.createElement('div');
     stats.className = 'sdoc-cells-focus-stats';
+    var valueWrap = document.createElement('div');
+    valueWrap.className = 'sdoc-cells-focus-value-wrap';
+    var valueHl = document.createElement('div');
+    valueHl.className = 'sdoc-cells-focus-value-hl';
+    valueHl.setAttribute('aria-hidden', 'true');
+    var valueHlText = document.createElement('span');
+    valueHlText.className = 'sdoc-cells-focus-value-hl-text';
+    valueHl.appendChild(valueHlText);
     var valueBox = document.createElement('input');
     valueBox.type = 'text';
     valueBox.spellcheck = false;
     valueBox.className = 'sdoc-cells-focus-value';
     valueBox.setAttribute('aria-label', 'Cell value / formula');
     state.valueInput = valueBox;
+
+    function syncValueScroll() {
+      valueHl.scrollLeft = valueBox.scrollLeft;
+    }
+    function syncFormulaHighlight(raw, allowGridHighlight) {
+      var isFx = !!(FORMULA && FORMULA.isFormula(raw) && renderColoredFormula);
+      valueWrap.classList.toggle('is-formula', isFx);
+      if (isFx) {
+        renderColoredFormula(valueHlText, raw);
+        syncValueScroll();
+        if (allowGridHighlight && activeWrap && highlightFormulaRefs) {
+          highlightFormulaRefs(activeWrap, raw, activeWrap._cellsSheetName);
+        } else if (activeWrap && clearFormulaRefs) {
+          clearFormulaRefs(activeWrap);
+        }
+      } else {
+        valueHlText.textContent = '';
+        if (activeWrap && clearFormulaRefs) clearFormulaRefs(activeWrap);
+      }
+    }
+
     valueBox.addEventListener('focus', function () {
       var selection = activeWrap && activeWrap._cellsSelection;
       state.valueTarget = selection && !selection.empty ? { r: selection.r0, c: selection.c0 } : null;
+      syncFormulaHighlight(valueBox.value, true);
+      syncValueScroll();
     });
-    valueBox.addEventListener('input', function () { state.valueDirty = true; });
+    valueBox.addEventListener('input', function () {
+      state.valueDirty = true;
+      syncFormulaHighlight(valueBox.value, true);
+      syncValueScroll();
+    });
+    valueBox.addEventListener('scroll', syncValueScroll);
+    valueBox.addEventListener('keyup', syncValueScroll);
+    valueBox.addEventListener('click', syncValueScroll);
     valueBox.addEventListener('blur', commitOpen);
+    valueWrap.appendChild(valueHl);
+    valueWrap.appendChild(valueBox);
     bar.appendChild(nameBox);
     bar.appendChild(stats);
-    bar.appendChild(valueBox);
+    bar.appendChild(valueWrap);
 
     var stage = document.createElement('div');
     stage.className = 'sdoc-cells-focus-stage';
@@ -297,12 +340,22 @@
     // selection. Skipped while the formula bar itself is focused.
     function syncSelection(d, forceValue) {
       if (!activeWrap) return;
-      if (!d || d.empty) { nameBox.textContent = ''; valueBox.value = ''; stats.textContent = ''; return; }
+      if (!d || d.empty) {
+        nameBox.textContent = '';
+        valueBox.value = '';
+        stats.textContent = '';
+        syncFormulaHighlight('', false);
+        return;
+      }
       var vm = activeWrap._cellsModel || activeModel;   // effective (sorted) view
       var addr = CELLS.colName(d.c0) + (d.r0 + 1);
       nameBox.textContent = d.single ? addr : addr + ':' + CELLS.colName(d.c1) + (d.r1 + 1);
       var cell = vm.cells[d.r0] && vm.cells[d.r0][d.c0];
-      if (forceValue || document.activeElement !== valueBox) valueBox.value = cell ? cell.raw : '';
+      var raw = cell ? cell.raw : '';
+      var barFocused = document.activeElement === valueBox;
+      if (forceValue || !barFocused) valueBox.value = raw;
+      var shownRaw = (!forceValue && barFocused) ? valueBox.value : raw;
+      syncFormulaHighlight(shownRaw, (!forceValue && barFocused) || !!d.single);
       stats.textContent = formatStats
         ? formatStats(vm, d, activeWrap._cellsFxView) : '';
     }
@@ -335,12 +388,13 @@
       var m = entry.model;
 
       while (stage.firstChild) stage.removeChild(stage.firstChild);
-      var gridWrap = buildGrid(m, { fullscreen: true });
+      var gridWrap = buildGrid(m, { fullscreen: true, sheetName: entry.name });
       stage.appendChild(gridWrap);
       activeWrap = gridWrap; activeModel = m;
       state.activeWrap = gridWrap;
       state.activeIndex = index;
       fileSpan.textContent = m.source || '';
+      syncSelection(null, true);
       if (typeof options.onGridMounted === 'function') options.onGridMounted(gridWrap, m, entry.wrapper);
 
       // Copy controls and the =fx formula-view toggle are rebuilt for this
@@ -400,6 +454,10 @@
       if (editor && editor.attach) {
         state.editApi = editor.attach(gridWrap, {
           valueInput: valueBox,
+          onFormulaPreview: function (raw) {
+            if (raw == null) syncSelection(activeWrap && activeWrap._cellsSelection, true);
+            else syncFormulaHighlight(raw, true);
+          },
           onChange: function () {
             if (state.edited.indexOf(m) === -1) state.edited.push(m);
             if (options.onChange) options.onChange(m, gridWrap);
@@ -496,6 +554,9 @@
       buildGrid: ui.buildGrid,
       buildCopyControls: ui.buildCopyControls,
       formatStats: ui.formatStats,
+      renderColoredFormula: ui.renderColoredFormula,
+      highlightFormulaRefs: ui.highlightFormulaRefs,
+      clearFormulaRefs: ui.clearFormulaRefs,
       themeSource: function () { return root.document.getElementById('_sd_rendered'); },
       isEmbedMode: function () { return !!S.embedMode; },
       syncEmbedFocus: function () { if (S.syncEmbedFocus) S.syncEmbedFocus(); },

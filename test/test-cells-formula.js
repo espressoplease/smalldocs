@@ -343,4 +343,84 @@ module.exports = function (harness) {
     assert.strictEqual(F.evaluate('=RIGHT("abc",-1)', { cell: () => ({ kind: 'empty' }) }).error, '#VALUE!');
     assert.strictEqual(F.evaluate('=MID("abc",0,2)', { cell: () => ({ kind: 'empty' }) }).error, '#VALUE!');
   });
+
+  // ── extractFormulaRefs: span extraction for color-coded formula bars ──
+  test('extractFormulaRefs: distinct colors for distinct refs and exact text round-trip', () => {
+    const raw = '=E2*(1+D2)^10';
+    const out = F.extractFormulaRefs(raw);
+    assert.strictEqual(out.segments.map((s) => s.text).join(''), raw);
+    assert.strictEqual(out.refs.length, 2);
+    assert.deepStrictEqual(
+      out.refs.map((r) => ({ colorIndex: r.colorIndex, r0: r.r0, c0: r.c0, r1: r.r1, c1: r.c1, isRange: r.isRange })),
+      [
+        { colorIndex: 0, r0: 1, c0: 4, r1: 1, c1: 4, isRange: false },
+        { colorIndex: 1, r0: 1, c0: 3, r1: 1, c1: 3, isRange: false },
+      ]
+    );
+    const refSegs = out.segments.filter((s) => s.colorIndex >= 0);
+    assert.deepStrictEqual(
+      refSegs.map((s) => [s.text, s.colorIndex]),
+      [['E2', 0], ['D2', 1]]
+    );
+  });
+
+  test('extractFormulaRefs: ranges, absolute refs, and repeated refs share color', () => {
+    const raw = '=SUM($B$2:B5) + E2 + $E$2 + SUM(B5:B2)';
+    const out = F.extractFormulaRefs(raw);
+    assert.strictEqual(out.segments.map((s) => s.text).join(''), raw);
+    // $B$2:B5 and B5:B2 normalize to the same range (color 0); E2 and $E$2 share color 1
+    assert.strictEqual(out.refs.length, 2);
+    assert.strictEqual(out.refs[0].isRange, true);
+    assert.strictEqual(out.refs[0].r0, 1);
+    assert.strictEqual(out.refs[0].r1, 4);
+    assert.strictEqual(out.refs[0].c0, 1);
+    assert.strictEqual(out.refs[0].c1, 1);
+    const refSegs = out.segments.filter((s) => s.colorIndex >= 0).map((s) => [s.text, s.colorIndex]);
+    assert.deepStrictEqual(refSegs, [
+      ['$B$2:B5', 0],
+      ['E2', 1],
+      ['$E$2', 1],
+      ['B5:B2', 0],
+    ]);
+  });
+
+  test('extractFormulaRefs: cross-sheet quoted and unquoted refs', () => {
+    const raw = "='Q1 Sales'!$B$2:$C$4 + Summary!A1 + A1";
+    const out = F.extractFormulaRefs(raw);
+    assert.strictEqual(out.segments.map((s) => s.text).join(''), raw);
+    assert.strictEqual(out.refs.length, 3);
+    assert.strictEqual(out.refs[0].sheet, 'Q1 Sales');
+    assert.strictEqual(out.refs[0].isRange, true);
+    assert.strictEqual(out.refs[1].sheet, 'Summary');
+    assert.strictEqual(out.refs[2].sheet, null);
+    // Summary!A1 and local A1 are distinct references with different colors
+    assert.notStrictEqual(out.refs[1].colorIndex, out.refs[2].colorIndex);
+  });
+
+  test('extractFormulaRefs: ignores strings, scientific notation, function names, and invalid bounds', () => {
+    const raw = '=IF("E2"&"A1"="E2", LOG10(1e3) + A0 + XFE1 + B2, #REF!)';
+    const out = F.extractFormulaRefs(raw);
+    assert.strictEqual(out.segments.map((s) => s.text).join(''), raw);
+    assert.strictEqual(out.refs.length, 1);
+    assert.strictEqual(out.refs[0].r0, 1);
+    assert.strictEqual(out.refs[0].c0, 1);
+    assert.deepStrictEqual(
+      out.segments.filter((s) => s.colorIndex >= 0).map((s) => s.text),
+      ['B2']
+    );
+  });
+
+  test('extractFormulaRefs: tolerates incomplete formulas while typing and non-formulas', () => {
+    const partial = '=SUM(B2:';
+    const out = F.extractFormulaRefs(partial);
+    assert.strictEqual(out.segments.map((s) => s.text).join(''), partial);
+    assert.strictEqual(out.refs.length, 1);
+    assert.strictEqual(out.refs[0].isRange, false);
+    assert.strictEqual(out.refs[0].r0, 1);
+    assert.strictEqual(out.refs[0].c0, 1);
+
+    const plain = F.extractFormulaRefs('E2+D2');
+    assert.strictEqual(plain.refs.length, 0);
+    assert.strictEqual(plain.segments.map((s) => s.text).join(''), 'E2+D2');
+  });
 };

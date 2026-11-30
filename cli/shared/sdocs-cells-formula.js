@@ -766,6 +766,227 @@
     return '=' + out;
   }
 
+  // Extract cell and range references from a formula string with exact source
+  // spans and stable per-reference color indices. Tolerates incomplete formulas
+  // so live formula-bar highlighting works while the user is typing.
+  //
+  // Returns { refs, segments }:
+  //   refs:     unique references in first-appearance order:
+  //             { key, colorIndex, sheet, r0, c0, r1, c1, isRange }
+  //   segments: contiguous spans covering all of `raw`:
+  //             { text, start, end, refIndex, colorIndex }
+  //             (refIndex/colorIndex = -1 for non-reference text)
+  function extractFormulaRefs(raw) {
+    var str = typeof raw === 'string' ? raw : '';
+    if (!isFormula(str) || str.length > 8192) {
+      return {
+        refs: [],
+        segments: str ? [{ text: str, start: 0, end: str.length, refIndex: -1, colorIndex: -1 }] : [],
+      };
+    }
+
+    var n = str.length;
+    var refs = [];
+    var keyToIndex = Object.create(null);
+    var segments = [];
+    var plainStart = 0;
+
+    function isAlpha(ch) { return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z'); }
+    function isDigit(ch) { return ch >= '0' && ch <= '9'; }
+    function isNameStart(ch) { return isAlpha(ch) || ch === '_'; }
+    function isNamePart(ch) { return isAlpha(ch) || isDigit(ch) || ch === '_' || ch === '.'; }
+
+    function pushPlain(upTo) {
+      if (upTo > plainStart) {
+        segments.push({
+          text: str.slice(plainStart, upTo),
+          start: plainStart,
+          end: upTo,
+          refIndex: -1,
+          colorIndex: -1,
+        });
+      }
+    }
+
+    function readSingleRef(at) {
+      var j = at, letters = '', digits = '';
+      if (str[j] === '$') j++;
+      while (j < n && isAlpha(str[j])) letters += str[j++];
+      if (!letters) return null;
+      if (str[j] === '$') j++;
+      while (j < n && isDigit(str[j])) digits += str[j++];
+      if (!digits) return null;
+      var next = str[j];
+      if (next && (isNamePart(next) || next === '(' || next === '!')) return null;
+      var col = colIndex(letters.toUpperCase());
+      var row = parseInt(digits, 10) - 1;
+      if (col < 0 || col > 16383 || row < 0 || row > 1048575) return null;
+      return { start: at, end: j, col: col, row: row };
+    }
+
+    function readQuotedSheet(at) {
+      var j = at + 1, name = '';
+      while (j < n) {
+        if (str[j] === "'") {
+          if (str[j + 1] === "'") { name += "'"; j += 2; continue; }
+          return { name: name, end: j + 1, closed: true };
+        }
+        name += str[j++];
+      }
+      return { name: name, end: j, closed: false };
+    }
+
+    function readRangeEnd(afterColon) {
+      var j = afterColon;
+      while (j < n && (str[j] === ' ' || str[j] === '\t')) j++;
+      if (j >= n) return null;
+      var ch = str[j];
+      if (ch === "'") {
+        var qs = readQuotedSheet(j);
+        if (!qs.closed || str[qs.end] !== '!') return null;
+        var qr = readSingleRef(qs.end + 1);
+        if (!qr) return null;
+        return { end: qr.end, sheet: qs.name, col: qr.col, row: qr.row };
+      }
+      if (isNameStart(ch)) {
+        var ne = j + 1;
+        while (ne < n && isNamePart(str[ne])) ne++;
+        if (str[ne] === '!') {
+          var sr = readSingleRef(ne + 1);
+          if (!sr) return null;
+          return { end: sr.end, sheet: str.slice(j, ne), col: sr.col, row: sr.row };
+        }
+      }
+      var br = (ch === '$' || isAlpha(ch)) ? readSingleRef(j) : null;
+      if (!br) return null;
+      return { end: br.end, sheet: null, col: br.col, row: br.row };
+    }
+
+    function addRefSpan(start, end, sheet, rA, cA, rB, cB, isRange) {
+      var r0 = Math.min(rA, rB), r1 = Math.max(rA, rB);
+      var c0 = Math.min(cA, cB), c1 = Math.max(cA, cB);
+      var sheetNorm = sheet ? String(sheet).toLowerCase() : '';
+      var key = sheetNorm + '|' + r0 + ':' + c0 + '|' + r1 + ':' + c1;
+      var idx = keyToIndex[key];
+      if (idx == null) {
+        idx = refs.length;
+        keyToIndex[key] = idx;
+        refs.push({
+          key: key,
+          colorIndex: idx,
+          sheet: sheet || null,
+          r0: r0,
+          c0: c0,
+          r1: r1,
+          c1: c1,
+          isRange: !!isRange,
+        });
+      }
+      pushPlain(start);
+      segments.push({
+        text: str.slice(start, end),
+        start: start,
+        end: end,
+        refIndex: idx,
+        colorIndex: refs[idx].colorIndex,
+      });
+      plainStart = end;
+    }
+
+    function finishRef(spanStart, sheet, firstRef) {
+      var end = firstRef.end;
+      var rB = firstRef.row, cB = firstRef.col, isRange = false;
+      var colonPos = firstRef.end;
+      while (colonPos < n && (str[colonPos] === ' ' || str[colonPos] === '\t')) colonPos++;
+      if (str[colonPos] === ':') {
+        var second = readRangeEnd(colonPos + 1);
+        if (second && (second.sheet == null ||
+            (sheet != null && second.sheet.toLowerCase() === sheet.toLowerCase()))) {
+          end = second.end;
+          rB = second.row;
+          cB = second.col;
+          isRange = true;
+        }
+      }
+      addRefSpan(spanStart, end, sheet, firstRef.row, firstRef.col, rB, cB, isRange);
+      return end;
+    }
+
+    var i = 1;
+    while (i < n) {
+      var c = str[i];
+      if (c === '"') {
+        i++;
+        while (i < n) {
+          if (str[i] === '"') {
+            i++;
+            if (str[i] === '"') { i++; continue; }
+            break;
+          }
+          i++;
+        }
+        continue;
+      }
+      if (c === '#') {
+        var em = /^(#REF!|#DIV\/0!|#VALUE!|#NAME\?|#N\/A|#NUM!|#NULL!|#CIRC!)/i.exec(str.slice(i));
+        i += em ? em[1].length : 1;
+        continue;
+      }
+      if (isDigit(c) || (c === '.' && isDigit(str[i + 1]))) {
+        var nm = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(str.slice(i));
+        i += nm ? nm[0].length : 1;
+        continue;
+      }
+      if (c === "'") {
+        var qs2 = readQuotedSheet(i);
+        if (qs2.closed && str[qs2.end] === '!') {
+          var qr2 = readSingleRef(qs2.end + 1);
+          if (qr2) {
+            i = finishRef(i, qs2.name, qr2);
+            continue;
+          }
+          i = qs2.end + 1;
+          continue;
+        }
+        i = qs2.end;
+        continue;
+      }
+      if (c === '$') {
+        var dr = readSingleRef(i);
+        if (dr) {
+          i = finishRef(i, null, dr);
+          continue;
+        }
+        i++;
+        continue;
+      }
+      if (isNameStart(c)) {
+        var nameEnd = i + 1;
+        while (nameEnd < n && isNamePart(str[nameEnd])) nameEnd++;
+        if (str[nameEnd] === '!') {
+          var sheetName = str.slice(i, nameEnd);
+          var sr2 = readSingleRef(nameEnd + 1);
+          if (sr2) {
+            i = finishRef(i, sheetName, sr2);
+            continue;
+          }
+          i = nameEnd + 1;
+          continue;
+        }
+        var plainRef = readSingleRef(i);
+        if (plainRef) {
+          i = finishRef(i, null, plainRef);
+          continue;
+        }
+        i = nameEnd;
+        continue;
+      }
+      i++;
+    }
+    pushPlain(n);
+    return { refs: refs, segments: segments };
+  }
+
   // Evaluate one formula string against ctx. Returns { value } or { error }.
   function evaluate(formula, ctx) {
     var ast;
@@ -956,4 +1177,5 @@
   exports.recalc = recalc;
   exports.recalcWorkbook = recalcWorkbook;
   exports.shiftFormula = shiftFormula;
+  exports.extractFormulaRefs = extractFormulaRefs;
 })(typeof module !== 'undefined' && module.exports ? module.exports : (window.SDocCellsFormula = {}));

@@ -291,6 +291,7 @@
       function onInputBlur() { if (editing && editing.input === input) commit(true, 'blur'); }
       function onInputChange() {
         if (opts.valueInput) opts.valueInput.value = input.value;
+        if (opts.onFormulaPreview) opts.onFormulaPreview(input.value);
       }
       editing = { input: input, r: r, c: c, onBlur: onInputBlur, onInput: onInputChange };
       editorPointer = makePointer(input, function () { return { r: editing.r, c: editing.c }; });
@@ -303,6 +304,7 @@
       input.addEventListener('keydown', onEditorKey);
       input.addEventListener('blur', onInputBlur);
       if (opts.valueInput) opts.valueInput.value = input.value;
+      if (opts.onFormulaPreview) opts.onFormulaPreview(input.value);
       input.addEventListener('input', onInputChange);
     }
 
@@ -316,6 +318,7 @@
       inp.removeEventListener('blur', record.onBlur);
       inp.removeEventListener('input', record.onInput);
       if (inp && inp.parentNode) inp.parentNode.removeChild(inp);
+      if (opts.onFormulaPreview) opts.onFormulaPreview(null);
     }
 
     // Commit the open editor. `move` is 'down'|'right'|'up'|'left'|'blur'|false.
