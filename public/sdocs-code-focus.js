@@ -1860,7 +1860,9 @@
     // one file you opened, which a multi-file walkthrough doesn't have.
     var isCodewalk = !!(window.SDocCodewalk && window.SDocCodewalk.isCodewalk(S.currentMeta));
     var canShortLink = isWholeFileCode || isCodewalk;
+    var cloudId = (S.cloudDocument && S.cloudDocument.id) ? String(S.cloudDocument.id) : '';
     var rows = source.creatorOnly && isWholeFileCode && (fullPath || relPath) ? '' : fiRow('Filename', fileName);
+    if (canShortLink && cloudId) rows += fiRow('Cloud ID', cloudId, false, 'SmallDocs Cloud ID: ' + cloudId);
     // Short URL sits directly under Filename, above the paths - and the whole row
     // mirrors the prose file-info card exactly: a subtle dotted "Generate" until a
     // link exists, then the URL in a copyable row. Shared generator keeps both in
@@ -1939,16 +1941,18 @@
     return btn;
   }
 
-  function fiRow(label, value, local) {
+  function fiRow(label, value, local, copyValue) {
     var low = label.toLowerCase();
     var pill = local && local !== 'creator'
       ? '<span class="sdoc-cf-localtag" title="Only visible on this device, not included in shared sdocs">Local only</span>'
       : '';
-    return '<div class="sdoc-cf-firow">'
+    var copyAttr = copyValue != null ? ' data-copy-value="' + escapeHtml(copyValue) + '"' : '';
+    var copyTitle = copyValue != null ? 'Copy as &quot;' + escapeHtml(copyValue) + '&quot;' : 'Copy ' + escapeHtml(low);
+    return '<div class="sdoc-cf-firow"' + copyAttr + '>'
       + '<span class="sdoc-cf-filabel">' + escapeHtml(label) + '</span>'
       + '<span class="sdoc-cf-fival">' + escapeHtml(value) + '</span>'
       + pill
-      + '<button type="button" class="sdoc-cf-ficopy" title="Copy ' + escapeHtml(low) + '" aria-label="Copy ' + escapeHtml(low) + '">' + COPY_ICON + '</button>'
+      + '<button type="button" class="sdoc-cf-ficopy" title="' + copyTitle + '" aria-label="Copy ' + escapeHtml(low) + '">' + COPY_ICON + '</button>'
       + '</div>';
   }
   function onFileInfoClick(e) {
@@ -1957,7 +1961,8 @@
     if (!row) return;
     var val = row.querySelector('.sdoc-cf-fival');
     if (!val || !navigator.clipboard) return;
-    navigator.clipboard.writeText(val.textContent).then(function () {
+    var textToCopy = row.hasAttribute('data-copy-value') ? row.getAttribute('data-copy-value') : val.textContent;
+    navigator.clipboard.writeText(textToCopy).then(function () {
       var btn = row.querySelector('.sdoc-cf-ficopy');
       if (!btn) return;
       var prev = btn.innerHTML;

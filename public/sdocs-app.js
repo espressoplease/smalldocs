@@ -614,13 +614,15 @@ var BRIDGE_SCREEN_SHARE_OFF_SVG = ''
   +   '<path d="m17 3 5 5"/>'
   + '</svg>';
 
-function dataRowHtml(key, label, value, copyLabel, localOnly, extraHtml) {
-  return '<div class="fic-row" data-key="' + key + '">'
+function dataRowHtml(key, label, value, copyLabel, localOnly, extraHtml, copyValue) {
+  var copyAttr = copyValue != null ? ' data-copy-value="' + escapeHtml(copyValue) + '"' : '';
+  var copyTitle = copyValue != null ? 'Copy as &quot;' + escapeHtml(copyValue) + '&quot;' : 'Copy ' + copyLabel;
+  return '<div class="fic-row" data-key="' + key + '"' + copyAttr + '>'
     + '<span class="fic-label">' + label + '</span>'
     + '<span class="fic-value">' + escapeHtml(value) + '</span>'
     + (extraHtml || '')
     + (localOnly ? '<span class="fic-local-tag" title="Only visible on this device, not included in shared sdocs">Local only</span>' : '')
-    + '<button class="fic-copy" type="button" aria-label="Copy ' + copyLabel + '" title="Copy ' + copyLabel + '">' + COPY_SVG + '</button></div>';
+    + '<button class="fic-copy" type="button" aria-label="Copy ' + copyLabel + '" title="' + copyTitle + '">' + COPY_SVG + '</button></div>';
 }
 
 function renderFileInfoCard() {
@@ -644,7 +646,9 @@ function renderFileInfoCard() {
   // isn't reaching disk any more.
   var bridge = S.bridge || null;
 
-  var hasDoc = !!(meta.file || S.currentBody || (S.currentMeta && Object.keys(S.currentMeta).length));
+  var cloudId = (S.cloudDocument && S.cloudDocument.id) ? String(S.cloudDocument.id) : '';
+  var isCloudDocument = !!cloudId;
+  var hasDoc = !!(meta.file || S.currentBody || (S.currentMeta && Object.keys(S.currentMeta).length) || isCloudDocument);
   // Edits is a local-only row, but it only renders in editing modes — so
   // only count it toward the privacy-note flag when it'll actually appear.
   var bridgeRowWillRender = !!bridge && bridgeShouldRender(S.currentMode);
@@ -676,6 +680,7 @@ function renderFileInfoCard() {
     ? '<span class="fic-live-chip" data-tip="Connected to the file on your machine. Edits flow both ways.">' + BRIDGE_SCREEN_SHARE_SVG + '<span>local sync</span></span>' : '';
   if (title) slots.push({ type: 'data', html: dataRowHtml('title', 'Title', title, 'document title', false, liveChip) });
   if (filename) slots.push({ type: 'data', html: dataRowHtml('file', 'Filename', filename, 'filename', false, title ? '' : liveChip) });
+  if (isCloudDocument) slots.push({ type: 'data', html: dataRowHtml('cloudId', 'Cloud ID', cloudId, 'Cloud ID', false, '', 'SmallDocs Cloud ID: ' + cloudId) });
   if (local.fullPath) slots.push({ type: 'data', html: dataRowHtml('fullPath', 'Abs. Path', local.fullPath, 'absolute path', !local.creatorOnly) });
   if (local.path && local.path !== local.fullPath) slots.push({ type: 'data', html: dataRowHtml('path', 'Rel. Path', local.path, 'relative path', !local.creatorOnly) });
 
@@ -696,7 +701,6 @@ function renderFileInfoCard() {
   // A Cloud document stores the same tags in its encrypted Markdown and
   // exposes them through the Cloud row below. Once Cloud is authoritative,
   // rendering this local/YAML row as well presents one tag set twice.
-  var isCloudDocument = !!(S.cloudDocument && S.cloudDocument.id);
   if (!isCloudDocument && (tagList.length || canEditTags)) {
     slots.push({
       type: 'tags', tags: tagList, canEdit: canEditTags,
@@ -784,7 +788,9 @@ function renderFileInfoCard() {
       var control = event.target.closest('button');
       if (control && !control.classList.contains('fic-copy')) return;
       if (!control && window.getSelection().toString()) return;
-      var value = row.querySelector('.fic-value').textContent;
+      var value = row.hasAttribute('data-copy-value')
+        ? row.getAttribute('data-copy-value')
+        : row.querySelector('.fic-value').textContent;
       copyWithIconFeedback(value, row.querySelector('.fic-copy')).then(function () {
         if (copyStatus) { copyStatus.hidden = true; copyStatus.textContent = ''; }
       }).catch(function () {

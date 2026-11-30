@@ -323,11 +323,13 @@ test('real Cloud document controls save, share, tag, and remove through account 
   await page.addScriptTag({ url: '/public/sdocs-cloud-account-selection.js' });
   await page.addScriptTag({ url: '/public/sdocs-cloud-prototype.js' });
   await expect(page.locator('.sdoc-cloud-lab-add-link')).toBeVisible();
+  await expect(page.locator('[data-key="cloudId"]')).toHaveCount(0);
   await expect(page.locator('.fic-row-tags .fic-tag-chip')).toHaveCount(4);
   await expect.poll(() => calls.some(call => call.path === '/api/cloud/v1/account')).toBe(true);
   await expect(page.locator('.fic-row-cloud')).not.toContainText('paid feature');
   await page.locator('.sdoc-cloud-lab-add-link').click();
   await expect(page.locator('[data-cloud-open="access"]')).toContainText('You');
+  await expect(page.locator('[data-key="cloudId"] .fic-value')).toHaveText('doc-1');
   await expect(page.locator('.fic-row-tags')).toHaveCount(0);
   await expect(page.locator('.fic-row-cloud .sdoc-cloud-lab-tag')).toHaveCount(4);
   await expect(page.locator('.fic-row-cloud .sdoc-cloud-lab-tag:visible')).toHaveCount(4);
@@ -424,6 +426,7 @@ test('real Cloud document controls save, share, tag, and remove through account 
   await page.locator('.sdoc-cloud-lab-saved').click();
   releaseRemovalSave();
   await expect(page.locator('.sdoc-cloud-lab-add-link')).toBeVisible();
+  await expect(page.locator('[data-key="cloudId"]')).toHaveCount(0);
   await expect(page.locator('.fic-row-tags .fic-tag-chip')).toHaveCount(5);
   await expect(page.locator('.fic-row-cloud .sdoc-cloud-lab-tag')).toHaveCount(0);
   const finalRevisionIndex = calls.findLastIndex(call =>

@@ -27,6 +27,7 @@ test('creator paths survive a fresh browser load without duplicate filename or l
   await expect(card.locator('[data-key="path"] .fic-value')).toHaveText(doc.source.relative_path);
   await expect(card.locator('.fic-row').first()).toHaveClass(/fic-row-cloud/);
   await expect(card.locator('[data-key="title"] .fic-value')).toHaveText('Brief');
+  await expect(card.locator('[data-key="cloudId"] .fic-value')).toHaveText(doc.id);
   await expect(page.locator('#_sd_btn-metadata, #_sd_metadata-panel')).toHaveCount(0);
   await expect(card.locator('[data-key="file"]')).toHaveCount(0);
   await expect(card.locator('[data-key="fullPath"] .fic-local-tag')).toHaveCount(0);
@@ -45,6 +46,7 @@ test('creator paths survive a fresh browser load without duplicate filename or l
     await other.goto(f.origin + '/docs?cloud-document=' + doc.id);
     await expect(other.locator('#_sd_rendered h1')).toHaveText('Brief');
     await expect(other.locator('#_sd_sdocs-file-info [data-key="file"]')).toContainText('brief.md');
+    await expect(other.locator('#_sd_sdocs-file-info [data-key="cloudId"] .fic-value')).toHaveText(doc.id);
     await expect(other.locator('#_sd_sdocs-file-info [data-key="fullPath"], #_sd_sdocs-file-info [data-key="path"]')).toHaveCount(0);
     await expect.poll(() => !!payload).toBe(true);
     expect(payload.document).not.toHaveProperty('source_file');
@@ -53,7 +55,8 @@ test('creator paths survive a fresh browser load without duplicate filename or l
   } finally { await fresh.close(); }
 });
 
-test('whole-file code views use the same creator-only paths', async ({ page }) => {
+test('whole-file code views use the same creator-only paths', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const doc = await document('```javascript\nconst answer = 42;\n```\n');
   await signIn(page, 'bob');
   await page.goto(f.origin + '/docs?cloud-document=' + doc.id);
@@ -61,6 +64,9 @@ test('whole-file code views use the same creator-only paths', async ({ page }) =
   await page.evaluate(() => window.SDocs.codeFocus.open(window.SDocs.renderedEl.querySelector('pre')));
   const fileInfo = page.locator('.sdoc-cf-fileinfo');
   await expect(fileInfo).toBeVisible();
+  await expect(fileInfo).toContainText(doc.id);
+  await fileInfo.getByRole('button', { name: 'Copy cloud id', exact: true }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('SmallDocs Cloud ID: ' + doc.id);
   await expect(fileInfo).toContainText(doc.source.absolute_path);
   await expect(fileInfo).toContainText(doc.source.relative_path);
   await expect(fileInfo.locator('.sdoc-cf-localtag')).toHaveCount(0);
@@ -84,11 +90,16 @@ for (const width of [1440, 390, 320]) {
     await expect(panel.locator('.fic-row-cloud > .fic-label')).toHaveText('Library');
     const starts = await panel.evaluate(el => [el.querySelector('.sdoc-cloud-lab-pills'), el.querySelector('[data-key="title"] .fic-value')].map(value => value.getBoundingClientRect().left));
     expect(Math.abs(starts[0] - starts[1])).toBeLessThan(1);
-    for (const [label, value] of [['document title', title], ['absolute path', source.absolute_path], ['relative path', source.relative_path]]) {
+    for (const [label, displayed, copied] of [
+      ['document title', title, title],
+      ['Cloud ID', doc.id, 'SmallDocs Cloud ID: ' + doc.id],
+      ['absolute path', source.absolute_path, source.absolute_path],
+      ['relative path', source.relative_path, source.relative_path],
+    ]) {
       const copy = panel.getByRole('button', { name: 'Copy ' + label, exact: true });
-      await expect(copy.locator('..').locator('.fic-value')).toHaveText(value);
+      await expect(copy.locator('..').locator('.fic-value')).toHaveText(displayed);
       await copy.click();
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(value);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(copied);
       await expect(copy.locator('svg polyline')).toHaveAttribute('points', '20 6 9 17 4 12');
     }
     const geometry = await panel.locator('[data-key="fullPath"] .fic-value').evaluate(el => {
@@ -143,6 +154,7 @@ test('private copies omit the creator paths from file information, including in 
       await target.goto(privateUrl);
       await expect(target.locator('#_sd_rendered h1')).toHaveText('Shareable title');
       await expect(target.getByRole('button', { name: 'Copy document title', exact: true }).locator('..').locator('.fic-value')).toHaveText('Shareable title');
+      await expect(target.locator('[data-key="cloudId"]')).toHaveCount(0);
       await expect(target.locator('[data-key="fullPath"], [data-key="path"]')).toHaveCount(0);
       expect(await target.locator('body').innerHTML()).not.toContain('/Users/alex');
     }
