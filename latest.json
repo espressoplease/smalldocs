@@ -1,6 +1,6 @@
 {
-  "commit": "5dccf32aeb55e2c5275fab9beec912408ce3cc4b",
-  "builtAt": "2026-11-25T22:36:12Z",
+  "commit": "be49ad0e97247def0a449ea7ae501430a246930c",
+  "builtAt": "2026-11-30T11:36:42Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -285,8 +285,8 @@
     },
     {
       "path": "/css/cells.css",
-      "sha256": "a5df3ba0fbcdc70b4088cfbfe36f1c1b4d059d65f9b24fc09ce725bcd94d3252",
-      "bytes": 30891
+      "sha256": "a0842ba28aad2fa6f709ad27d1dead38848c6147df5f6c2688a2a7c0c5c4a416",
+      "bytes": 36758
     },
     {
       "path": "/css/chart-reader.css",
@@ -765,18 +765,18 @@
     },
     {
       "path": "/sdocs-cells-edit.js",
-      "sha256": "3b217a4239d0a044b3f7d1199b351a92ebe957af4df4b56c455b9e013951517a",
-      "bytes": 35932
+      "sha256": "62663882697daf9a79ab98cd85fe5b8d3c2c41cfe2038eb9faff6c972b2b4701",
+      "bytes": 36134
     },
     {
       "path": "/sdocs-cells-focus.js",
-      "sha256": "80e09559e5376f60ead609f7c3f6707484ef3d0c4d71fde46e9de564bc112112",
-      "bytes": 23115
+      "sha256": "4e003d957c44901a754c69703ca0a184a45a4b8a21d5fb88a664ac030e047e7d",
+      "bytes": 25594
     },
     {
       "path": "/sdocs-cells-formula.js",
-      "sha256": "95268993ab4c13f20f3e70db135197d82023737723d4b9d62c1ffae37310d56b",
-      "bytes": 40549
+      "sha256": "f246858944376f4951a85298da5cf5ce7df0c7aac798bc8435ded198332aae8d",
+      "bytes": 47669
     },
     {
       "path": "/sdocs-cells-select.js",
@@ -785,8 +785,8 @@
     },
     {
       "path": "/sdocs-cells-ui.js",
-      "sha256": "f6097c13113f6c6641b44d6dd1d90e8e76eec9625b5aebcc22e9a654135ac1c5",
-      "bytes": 66944
+      "sha256": "63cb639a07289b0a968e34214844fcc9676a25429f9280bc1579555507715090",
+      "bytes": 75299
     },
     {
       "path": "/sdocs-cells-xlsx.js",
