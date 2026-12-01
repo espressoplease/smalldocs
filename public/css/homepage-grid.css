@@ -101,12 +101,12 @@ a { color: inherit; }
   min-width: 0;
 }
 .hg-stickers {
-  --hg-sticker-size: clamp(164px, 24vw, 206px);
-  --hg-github-size: clamp(102px, 15vw, 124px);
+  --hg-sticker-size: clamp(140px, 20.5vw, 175px);
+  --hg-github-size: clamp(88px, 12.8vw, 106px);
   position: relative;
   width: 100%;
   height: calc(var(--hg-sticker-size) + 12px);
-  margin-bottom: 22px;
+  margin-bottom: 18px;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -124,7 +124,7 @@ a { color: inherit; }
   border-radius: 50%;
   background: var(--accent);
   color: #fff;
-  font-size: clamp(13px, 1.3vw, 16.5px);
+  font-size: clamp(11.5px, 1.12vw, 14px);
   line-height: 1.24;
   text-align: center;
   touch-action: pan-y;
@@ -154,7 +154,7 @@ a { color: inherit; }
   height: var(--hg-github-size);
   background: #F3B35A;
   color: var(--ink);
-  font-size: clamp(12px, 1.1vw, 14px);
+  font-size: clamp(10.5px, 0.95vw, 12px);
   transform: translate3d(calc(var(--hg-sticker-size) * 0.78), calc(var(--hg-sticker-size) - var(--hg-github-size) + 6px), 0) rotate(var(--hg-angle));
 }
 .hg-sticker-github .hg-sticker-copy {
@@ -168,26 +168,27 @@ a { color: inherit; }
 .hg-sticker-github a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 .hg-title {
-  font-size: clamp(2.1rem, 1.6rem + 1.5vw, 2.7rem);
+  font-size: clamp(1.75rem, 1.4rem + 0.9vw, 2.1rem);
   font-weight: 600;
   line-height: 1.14;
-  letter-spacing: -0.034em;
+  letter-spacing: -0.032em;
   color: var(--ink);
 }
 .hg-sub {
   margin-top: 14px;
-  font-size: 20px;
+  font-size: clamp(17.5px, 1.2vw + 10px, 20px);
   font-weight: 525;
-  line-height: 1.42;
-  letter-spacing: -0.014em;
+  line-height: 1.4;
+  letter-spacing: -0.018em;
   color: var(--ink);
 }
 .hg-explainer {
   margin-top: 14px;
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 400;
-  line-height: 1.58;
+  line-height: 1.62;
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 /* ── Right Two-Thirds: Drill-Down Stage ─────────────────────────────────── */
@@ -197,11 +198,11 @@ a { color: inherit; }
 }
 .hg-view[hidden] { display: none; }
 .hg-view.is-active {
-  animation: hgPop .2s cubic-bezier(.22, 1, .36, 1) both;
+  animation: hgFade .14s ease both;
 }
-@keyframes hgPop {
-  from { opacity: 0; transform: translateY(6px) scale(0.99); }
-  to   { opacity: 1; transform: none; }
+@keyframes hgFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* Root Two Big Squares */
@@ -222,13 +223,10 @@ a { color: inherit; }
   font-family: var(--font);
   cursor: pointer;
   position: relative;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
-}
-.hg-square:hover {
-  transform: translateY(-3px);
+  transition: box-shadow .16s ease, background .16s ease, transform .08s ease;
 }
 .hg-square:active {
-  transform: translateY(0);
+  transform: translateY(1px);
 }
 .hg-square:focus-visible {
   outline: 2px solid var(--accent);
@@ -239,21 +237,27 @@ a { color: inherit; }
   background: var(--white);
   border: none;
   color: var(--ink);
-  box-shadow: 0 2px 6px rgba(27, 24, 21, .05), 0 12px 28px rgba(27, 24, 21, .06);
+  box-shadow: 0 2px 6px rgba(27, 24, 21, .05), 0 10px 24px rgba(27, 24, 21, .05);
 }
 .hg-square-learn:hover {
-  box-shadow: 0 6px 14px rgba(27, 24, 21, .07), 0 20px 38px rgba(27, 24, 21, .09);
+  box-shadow: 0 3px 10px rgba(27, 24, 21, .08), 0 18px 36px rgba(27, 24, 21, .11);
+}
+.hg-square-learn:active {
+  box-shadow: 0 1px 3px rgba(27, 24, 21, .07), 0 4px 10px rgba(27, 24, 21, .06);
 }
 
 .hg-square-install {
   background: var(--accent);
   border: none;
   color: #fff;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, .18), 0 14px 32px rgba(37, 99, 235, .16);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, .18), 0 12px 28px rgba(37, 99, 235, .16);
 }
 .hg-square-install:hover {
   background: var(--accent-ink);
-  box-shadow: 0 6px 14px rgba(29, 78, 216, .24), 0 20px 40px rgba(29, 78, 216, .20);
+  box-shadow: 0 4px 12px rgba(29, 78, 216, .26), 0 18px 36px rgba(29, 78, 216, .22);
+}
+.hg-square-install:active {
+  box-shadow: 0 1px 4px rgba(29, 78, 216, .20), 0 6px 14px rgba(29, 78, 216, .16);
 }
 
 .hg-square-top {
@@ -272,11 +276,6 @@ a { color: inherit; }
   height: 11px;
   border-radius: 50%;
   border: 1px solid transparent;
-}
-.hg-square-kicker {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-3);
 }
 .hg-square-pill {
   display: inline-flex;
@@ -321,14 +320,36 @@ a { color: inherit; }
   background: var(--paper);
   color: var(--ink);
   border: none;
-  transition: transform .18s ease, background .15s ease;
+  transform-origin: center;
+  transition: background .15s ease, color .15s ease, transform .22s cubic-bezier(.34, 1.7, .64, 1);
+}
+.hg-square-arrow svg {
+  transform-origin: center;
+  transition: transform .22s cubic-bezier(.34, 1.7, .64, 1);
+}
+.hg-square:hover .hg-square-arrow {
+  transform: scale(1.2);
+}
+.hg-square:hover .hg-square-arrow svg {
+  transform: scale(1.12);
+}
+.hg-square:active .hg-square-arrow {
+  transform: scale(0.96);
+}
+.hg-square:active .hg-square-arrow svg {
+  transform: scale(1);
+}
+.hg-square-learn:hover .hg-square-arrow {
+  background: var(--ink);
+  color: #fff;
 }
 .hg-square-install .hg-square-arrow {
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
 }
-.hg-square:hover .hg-square-arrow {
-  transform: translateX(4px);
+.hg-square-install:hover .hg-square-arrow {
+  background: #fff;
+  color: var(--accent-ink);
 }
 
 /* Navigation / Back Bar */
@@ -379,6 +400,7 @@ a { color: inherit; }
 .hg-learn-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: 16px;
 }
 .hg-tile {
@@ -392,15 +414,18 @@ a { color: inherit; }
   text-align: left;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 16px;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(27, 24, 21, .04), 0 8px 22px rgba(27, 24, 21, .05);
-  transition: transform .16s ease, box-shadow .16s ease;
+  box-shadow: 0 1px 3px rgba(27, 24, 21, .04), 0 8px 20px rgba(27, 24, 21, .05);
+  transition: box-shadow .16s ease, transform .08s ease;
 }
 .hg-tile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 12px rgba(27, 24, 21, .06), 0 16px 32px rgba(27, 24, 21, .08);
+  box-shadow: 0 3px 10px rgba(27, 24, 21, .08), 0 16px 30px rgba(27, 24, 21, .10);
+}
+.hg-tile:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 3px rgba(27, 24, 21, .06), 0 4px 10px rgba(27, 24, 21, .05);
 }
 .hg-tile:focus-visible {
   outline: 2px solid var(--accent);
@@ -443,14 +468,36 @@ a { color: inherit; }
   color: var(--ink-2);
 }
 .hg-tile-arrow {
+  margin-top: auto;
   align-self: flex-end;
-  font-size: 16px;
-  color: var(--ink-3);
-  transition: transform .16s ease, color .16s ease;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  color: var(--ink);
+  transform-origin: center;
+  transition: background .15s ease, color .15s ease, transform .22s cubic-bezier(.34, 1.7, .64, 1);
+}
+.hg-tile-arrow svg {
+  transform-origin: center;
+  transition: transform .22s cubic-bezier(.34, 1.7, .64, 1);
 }
 .hg-tile:hover .hg-tile-arrow {
-  transform: translateX(4px);
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  transform: scale(1.2);
+}
+.hg-tile:hover .hg-tile-arrow svg {
+  transform: scale(1.12);
+}
+.hg-tile:active .hg-tile-arrow {
+  transform: scale(0.96);
+}
+.hg-tile:active .hg-tile-arrow svg {
+  transform: scale(1);
 }
 
 /* Spacious Drill-Down Content Card */
@@ -876,6 +923,7 @@ a { color: inherit; }
   .hg-learn-grid,
   .praise-grid {
     grid-template-columns: 1fr;
+    grid-auto-rows: auto;
     gap: 14px;
   }
   .hg-square { min-height: 196px; padding: 22px; border-radius: 20px; }
@@ -891,5 +939,5 @@ a { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hg-view.is-active { animation: none; }
-  .hg-square, .hg-tile, .hg-square-arrow, .hg-tile-arrow { transition: none; }
+  .hg-square, .hg-tile, .hg-square-arrow, .hg-tile-arrow, .hg-square-arrow svg, .hg-tile-arrow svg { transition: none; }
 }

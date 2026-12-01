@@ -74,15 +74,14 @@
               <span class="hg-square-top">
                 <span class="hg-square-dots" aria-hidden="true">
                   <span style="background:#D8ECEF;border-color:#A8CDD4"></span>
-                  <span style="background:#F6E5C4;border-color:#DFC48F"></span>
                   <span style="background:#E2EED8;border-color:#B4CFA0"></span>
+                  <span style="background:#F6E5C4;border-color:#DFC48F"></span>
                   <span style="background:#FF6600;border-color:#FF6600"></span>
                 </span>
-                <span class="hg-square-kicker">Explore</span>
               </span>
               <span class="hg-square-bottom">
                 <strong class="hg-square-title">Learn More</strong>
-                <span class="hg-square-desc">Sample documents, demo video, try without installing, and Hacker News comments.</span>
+                <span class="hg-square-desc">New to SmallDocs. Read sample docs, try it out, watch the demo, or see what others say.</span>
                 <span class="hg-square-arrow" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                 </span>
@@ -95,7 +94,7 @@
               </span>
               <span class="hg-square-bottom">
                 <strong class="hg-square-title">Install Now</strong>
-                <span class="hg-square-desc">Continue with Google, sign up by email, or install the open-source CLI directly.</span>
+                <span class="hg-square-desc">Ready to experiment seriously with a new document format for your agents. Start here to set it up.</span>
                 <span class="hg-square-arrow" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                 </span>
@@ -120,10 +119,25 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
               </span>
               <span class="hg-tile-body">
-                <strong>See sample documents</strong>
+                <strong>See sample docs</strong>
                 <span>Open 10 real SmallDocs across engineering, science, finance, and math.</span>
               </span>
-              <span class="hg-tile-arrow" aria-hidden="true">&rarr;</span>
+              <span class="hg-tile-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </button>
+
+            <button type="button" class="hg-tile hg-tile-try" data-hg-goto="learn-try">
+              <span class="hg-tile-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              </span>
+              <span class="hg-tile-body">
+                <strong>Try it on your machine without installing</strong>
+                <span>Copy one short prompt for your agent. Sends Markdown via curl and opens in your browser.</span>
+              </span>
+              <span class="hg-tile-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
             </button>
 
             <button type="button" class="hg-tile hg-tile-video" data-hg-goto="learn-video">
@@ -134,18 +148,9 @@
                 <strong>Watch the video</strong>
                 <span>A walkthrough of prompting, diagrams, sheets, slides, and comments.</span>
               </span>
-              <span class="hg-tile-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-
-            <button type="button" class="hg-tile hg-tile-try" data-hg-goto="learn-try">
-              <span class="hg-tile-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span class="hg-tile-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </span>
-              <span class="hg-tile-body">
-                <strong>Try it on your machine without installing anything</strong>
-                <span>Copy one short prompt for your agent. Sends Markdown via curl and opens in your browser.</span>
-              </span>
-              <span class="hg-tile-arrow" aria-hidden="true">&rarr;</span>
             </button>
 
             <button type="button" class="hg-tile hg-tile-praise" data-hg-goto="learn-praise">
@@ -154,7 +159,9 @@
                 <strong>Hear what others have said</strong>
                 <span>Praise for SmallDocs from Hacker News threads.</span>
               </span>
-              <span class="hg-tile-arrow" aria-hidden="true">&rarr;</span>
+              <span class="hg-tile-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
             </button>
           </div>
         </div>
