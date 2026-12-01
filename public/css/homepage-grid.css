@@ -223,40 +223,65 @@ a { color: inherit; }
   font-family: var(--font);
   cursor: pointer;
   position: relative;
-  transition: box-shadow .16s ease, background .16s ease, transform .08s ease;
+  isolation: isolate;
+  background: transparent;
+  border: none;
 }
-.hg-square:active {
-  transform: translateY(1px);
+.hg-square::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: center;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform .2s cubic-bezier(.25, 1.25, .5, 1), box-shadow .18s ease, background-color .16s ease;
+}
+.hg-square:hover::before {
+  transform: translateZ(0) scale(1.012, 1.016);
+}
+.hg-square:active::before {
+  transform: translateZ(0) scale(0.996);
+}
+.hg-square-top,
+.hg-square-bottom {
+  position: relative;
+  z-index: 1;
 }
 .hg-square:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
 
 .hg-square-learn {
-  background: var(--white);
-  border: none;
   color: var(--ink);
+}
+.hg-square-learn::before {
+  background-color: var(--white);
   box-shadow: 0 2px 6px rgba(27, 24, 21, .05), 0 10px 24px rgba(27, 24, 21, .05);
 }
-.hg-square-learn:hover {
+.hg-square-learn:hover::before {
   box-shadow: 0 3px 10px rgba(27, 24, 21, .08), 0 18px 36px rgba(27, 24, 21, .11);
 }
-.hg-square-learn:active {
+.hg-square-learn:active::before {
   box-shadow: 0 1px 3px rgba(27, 24, 21, .07), 0 4px 10px rgba(27, 24, 21, .06);
 }
 
 .hg-square-install {
-  background: var(--accent);
-  border: none;
   color: #fff;
+}
+.hg-square-install::before {
+  background-color: var(--accent);
   box-shadow: 0 2px 6px rgba(37, 99, 235, .18), 0 12px 28px rgba(37, 99, 235, .16);
 }
-.hg-square-install:hover {
-  background: var(--accent-ink);
+.hg-square-install:hover::before {
+  background-color: var(--accent-ink);
   box-shadow: 0 4px 12px rgba(29, 78, 216, .26), 0 18px 36px rgba(29, 78, 216, .22);
 }
-.hg-square-install:active {
+.hg-square-install:active::before {
   box-shadow: 0 1px 4px rgba(29, 78, 216, .20), 0 6px 14px rgba(29, 78, 216, .16);
 }
 
@@ -311,45 +336,27 @@ a { color: inherit; }
 .hg-square-arrow {
   margin-top: 8px;
   align-self: flex-end;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--paper);
-  color: var(--ink);
-  border: none;
+  color: var(--ink-3);
   transform-origin: center;
-  transition: background .15s ease, color .15s ease, transform .22s cubic-bezier(.34, 1.7, .64, 1);
-}
-.hg-square-arrow svg {
-  transform-origin: center;
-  transition: transform .22s cubic-bezier(.34, 1.7, .64, 1);
+  transition: color .15s ease, transform .22s cubic-bezier(.34, 1.65, .64, 1);
 }
 .hg-square:hover .hg-square-arrow {
-  transform: scale(1.2);
-}
-.hg-square:hover .hg-square-arrow svg {
-  transform: scale(1.12);
+  transform: scale(1.25);
 }
 .hg-square:active .hg-square-arrow {
   transform: scale(0.96);
 }
-.hg-square:active .hg-square-arrow svg {
-  transform: scale(1);
-}
 .hg-square-learn:hover .hg-square-arrow {
-  background: var(--ink);
-  color: #fff;
+  color: var(--ink);
 }
 .hg-square-install .hg-square-arrow {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  color: rgba(255, 255, 255, 0.85);
 }
 .hg-square-install:hover .hg-square-arrow {
-  background: #fff;
-  color: var(--accent-ink);
+  color: #fff;
 }
 
 /* Navigation / Back Bar */
@@ -407,7 +414,9 @@ a { color: inherit; }
   min-height: 204px;
   border-radius: 20px;
   padding: 24px;
-  background: var(--white);
+  position: relative;
+  isolation: isolate;
+  background: transparent;
   border: none;
   color: var(--ink);
   font-family: var(--font);
@@ -417,19 +426,39 @@ a { color: inherit; }
   justify-content: flex-start;
   gap: 16px;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(27, 24, 21, .04), 0 8px 20px rgba(27, 24, 21, .05);
-  transition: box-shadow .16s ease, transform .08s ease;
 }
-.hg-tile:hover {
+.hg-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--white);
+  box-shadow: 0 1px 3px rgba(27, 24, 21, .04), 0 8px 20px rgba(27, 24, 21, .05);
+  transform-origin: center;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform .2s cubic-bezier(.25, 1.25, .5, 1), box-shadow .18s ease;
+}
+.hg-tile:hover::before {
+  transform: translateZ(0) scale(1.012, 1.017);
   box-shadow: 0 3px 10px rgba(27, 24, 21, .08), 0 16px 30px rgba(27, 24, 21, .10);
 }
-.hg-tile:active {
-  transform: translateY(1px);
+.hg-tile:active::before {
+  transform: translateZ(0) scale(0.996);
   box-shadow: 0 1px 3px rgba(27, 24, 21, .06), 0 4px 10px rgba(27, 24, 21, .05);
+}
+.hg-tile-icon,
+.hg-tile-body,
+.hg-tile-arrow {
+  position: relative;
+  z-index: 1;
 }
 .hg-tile:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
 .hg-tile-icon {
   width: 40px;
@@ -470,34 +499,19 @@ a { color: inherit; }
 .hg-tile-arrow {
   margin-top: auto;
   align-self: flex-end;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--paper);
-  color: var(--ink);
+  color: var(--ink-3);
   transform-origin: center;
-  transition: background .15s ease, color .15s ease, transform .22s cubic-bezier(.34, 1.7, .64, 1);
-}
-.hg-tile-arrow svg {
-  transform-origin: center;
-  transition: transform .22s cubic-bezier(.34, 1.7, .64, 1);
+  transition: color .15s ease, transform .22s cubic-bezier(.34, 1.65, .64, 1);
 }
 .hg-tile:hover .hg-tile-arrow {
-  background: var(--ink);
-  color: #fff;
-  transform: scale(1.2);
-}
-.hg-tile:hover .hg-tile-arrow svg {
-  transform: scale(1.12);
+  color: var(--ink);
+  transform: scale(1.25);
 }
 .hg-tile:active .hg-tile-arrow {
   transform: scale(0.96);
-}
-.hg-tile:active .hg-tile-arrow svg {
-  transform: scale(1);
 }
 
 /* Spacious Drill-Down Content Card */
@@ -939,5 +953,6 @@ a { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hg-view.is-active { animation: none; }
-  .hg-square, .hg-tile, .hg-square-arrow, .hg-tile-arrow, .hg-square-arrow svg, .hg-tile-arrow svg { transition: none; }
+  .hg-square, .hg-tile, .hg-square::before, .hg-tile::before, .hg-square-arrow, .hg-tile-arrow, .hg-square-arrow svg, .hg-tile-arrow svg { transition: none; }
+  .hg-square:hover::before, .hg-tile:hover::before { transform: none; }
 }

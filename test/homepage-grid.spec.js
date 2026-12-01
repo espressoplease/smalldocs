@@ -39,14 +39,15 @@ test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobil
 });
 
 test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 1280, height: 700 });
   await page.goto('/home-grid');
 
   // Scroll slightly before clicking and confirm navigation does not jump scroll position
-  await page.evaluate(() => window.scrollTo(0, 120));
+  await page.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }));
   const yBefore = await page.evaluate(() => window.scrollY);
+  expect(yBefore).toBeGreaterThan(0);
 
-  await page.locator('[data-hg-goto="learn"]').click();
+  await page.locator('.hg-square-learn').click();
   await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();
   await expect(page.locator('[data-hg-view="learn"] .hg-install-pill')).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBe(yBefore);
@@ -70,7 +71,7 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   await expect(page.locator('[data-hg-view="install"]')).toBeVisible();
   await expect(page.locator('[data-hg-view="install"] .homepage-google')).toBeVisible();
   await expect(page.locator('[data-hg-view="install"] [data-install-form]')).toBeVisible();
-  await expect(page.locator('[data-hg-view="install"] .homepage-direct summary')).toBeVisible();
+  await expect(page.locator('[data-hg-view="install"] .homepage-direct > summary')).toBeVisible();
 
   // Talk to sales and back
   await page.locator('[data-hg-view="install"] [data-hg-goto="sales"]').click();
