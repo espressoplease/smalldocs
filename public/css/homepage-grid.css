@@ -319,10 +319,10 @@ a { color: inherit; }
   gap: 10px;
 }
 .hg-square-title {
-  font-size: clamp(1.65rem, 1.3rem + 1vw, 2.05rem);
+  font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.65rem);
   font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  line-height: 1.16;
+  letter-spacing: -0.026em;
 }
 .hg-square-desc {
   font-size: 14.5px;
