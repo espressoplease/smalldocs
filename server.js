@@ -345,6 +345,36 @@ const cloudProductAnalytics = CLOUD_DEPLOYMENT.publicEnabled && cloudAuth
     auth: cloudAuth, store: cloudStore, billing: cloudBilling, singlePlan: cloudSinglePlan,
     adminUserIds: process.env.CLOUD_ANALYTICS_ADMIN_USER_IDS ?? process.env.CLOUD_FEEDBACK_ADMIN_USER_IDS,
   }) : null;
+const { createMcpHttpHandler, isMcpOrOAuthRoute } = require('./lib/cloud-mcp-http');
+const cloudMcpOAuth = CLOUD_DEPLOYMENT.publicEnabled && cloudAuth && cloudStore
+  ? new (require('./lib/cloud-mcp-oauth').CloudMcpOAuth)({
+    auth: cloudAuth, origin: CLOUD_AUTH_PUBLIC_ORIGIN,
+  }) : null;
+let cloudMcpServer = null;
+function getCloudMcpServer() {
+  if (!CLOUD_DEPLOYMENT.publicEnabled || !cloudAuth || !cloudStore || !cloudMcpOAuth) return null;
+  if (!cloudMcpServer) {
+    const { CloudMcpServer } = require('./lib/cloud-mcp-server');
+    cloudMcpServer = new CloudMcpServer({
+      origin: CLOUD_AUTH_PUBLIC_ORIGIN,
+      version: require('./package.json').version,
+      cloudAuth, cloudStore, cloudBilling, cloudReferrals, cloudCursor,
+      cloudAccountContext, requireCloudEntitlement, cloudRequireDocumentRead,
+      cloudMarkdownBytes, scheduleRevisionPrune, cloudDocumentMaxBytes: CLOUD_DOCUMENT_MAX_BYTES,
+    });
+  }
+  return cloudMcpServer;
+}
+const handleMcpAndOAuth = createMcpHttpHandler({
+  publicOrigin: CLOUD_AUTH_PUBLIC_ORIGIN,
+  publicEnabled: CLOUD_DEPLOYMENT.publicEnabled,
+  singlePlanEnabled: SINGLE_PLAN_ENABLED,
+  cloudAuth, cloudAuthHttp, cloudAuthSession, cloudReferrals,
+  cloudMcpOAuth, getCloudMcpServer, redirectForCloudTerms, verifiedCloudEmail,
+  getClientIp, sendJson, serveHtmlWithRewrite,
+  cloudDocumentJsonMaxBytes: CLOUD_DOCUMENT_JSON_MAX_BYTES,
+  publicDir: path.join(__dirname, 'public'),
+});
 const cloudReferralBilling = cloudReferrals && cloudStripe && process.env.STRIPE_STANDARD_PRICE_ID
   ? new (require('./lib/cloud-referral-billing').ReferralBilling)({ referrals: cloudReferrals,
     single: cloudSinglePlan, stripe: cloudStripe, priceId: process.env.STRIPE_STANDARD_PRICE_ID }) : null;
@@ -3853,6 +3883,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (isMcpOrOAuthRoute(pathname)) {
+    handleMcpAndOAuth(req, res, url);
+    return;
+  }
+
   if (pathname.startsWith('/api/cloud/v1/')) {
     handleCloudApi(req, res, url);
     return;
@@ -4146,6 +4181,8 @@ const server = http.createServer((req, res) => {
         '__HOME_REFERRAL_CODE__': referral ? referral.code : '',
         '__HOME_INSTALL_CTA__': require('./public/sdocs-cli-setup').cloudInstallMarkup({
           origin: CLOUD_AUTH_PUBLIC_ORIGIN, referralCode: referral && referral.code }),
+        '__HOME_MCP_CTA__': require('./public/sdocs-cli-setup').cloudMcpMarkup({
+          origin: CLOUD_AUTH_PUBLIC_ORIGIN }),
       }, {
       'Cache-Control': homepageNav.authenticated || referral ? 'private, no-store' : 'no-cache',
       'Vary': 'Cookie',

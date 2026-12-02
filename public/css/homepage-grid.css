@@ -764,6 +764,18 @@ a { color: inherit; }
   background: var(--accent-ink);
   border-color: var(--accent-ink);
 }
+.homepage-direct + .homepage-direct {
+  margin-top: 10px;
+}
+.homepage-direct.homepage-mcp > summary {
+  background: #F3B35A;
+  border-color: #F3B35A;
+  color: var(--ink);
+}
+.homepage-direct.homepage-mcp > summary:hover {
+  background: #E9A443;
+  border-color: #E9A443;
+}
 .homepage-direct[open] > summary .sdoc-install-chevron { transform: rotate(90deg); }
 .homepage-direct-panel {
   margin-top: 12px;

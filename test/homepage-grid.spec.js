@@ -71,7 +71,15 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   await expect(page.locator('[data-hg-view="install"]')).toBeVisible();
   await expect(page.locator('[data-hg-view="install"] .homepage-google')).toBeVisible();
   await expect(page.locator('[data-hg-view="install"] [data-install-form]')).toBeVisible();
-  await expect(page.locator('[data-hg-view="install"] .homepage-direct > summary')).toBeVisible();
+  await expect(page.locator('[data-hg-view="install"] .homepage-direct:not(.homepage-mcp) > summary')).toBeVisible();
+
+  // Separate top-level Install MCP option sits directly beside Install directly
+  const mcpMethod = page.locator('[data-hg-view="install"] .homepage-mcp');
+  await expect(mcpMethod).toBeVisible();
+  await mcpMethod.locator('> summary').click();
+  await expect(mcpMethod.locator('[data-install-field="mcp-url"]')).toContainText('/mcp');
+  await expect(mcpMethod.locator('[data-install-field="mcp-claude"]')).toContainText('claude mcp add --transport http smalldocs');
+  await expect(mcpMethod.locator('[data-install-field="mcp-codex"]')).toContainText('codex mcp add smalldocs --url');
 
   // Talk to sales and back
   await page.locator('[data-hg-view="install"] [data-hg-goto="sales"]').click();

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Connect __OAUTH_CLIENT_NAME__ to SmallDocs</title>
+<link rel="stylesheet" href="/public/css/cloud-sign-in.css">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="/"><span class="brand-full">SmallDocs</span><span class="brand-short">SDocs</span><span class="brand-tiny">SD</span></a>
+    <span class="nav-sep">/</span>
+    <span class="nav-label">Cloud</span>
+  </header>
+  <main class="auth-shell">
+    <section class="auth-card authorize-card" aria-labelledby="oauth-title">
+      <div class="auth-heading">
+        <div class="auth-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>
+        </div>
+        <div>
+          <h1 id="oauth-title">Connect __OAUTH_CLIENT_NAME__</h1>
+          <p><strong>__OAUTH_CLIENT_NAME__</strong> (<code>__OAUTH_REDIRECT_HOST__</code>) wants to access your SmallDocs Cloud account.</p>
+        </div>
+      </div>
+      <div class="auth-summary">
+        <p>Signed in as <strong>__OAUTH_USER_LABEL__</strong></p>
+        <ul class="oauth-scope-list">
+          __OAUTH_SCOPE_ITEMS__
+        </ul>
+      </div>
+      <form method="POST" action="/oauth/authorize" class="oauth-actions">
+        <input type="hidden" name="csrf" value="__OAUTH_CSRF__">
+        <input type="hidden" name="client_id" value="__OAUTH_CLIENT_ID__">
+        <input type="hidden" name="redirect_uri" value="__OAUTH_REDIRECT_URI__">
+        <input type="hidden" name="response_type" value="code">
+        <input type="hidden" name="scope" value="__OAUTH_SCOPE__">
+        <input type="hidden" name="state" value="__OAUTH_STATE__">
+        <input type="hidden" name="code_challenge" value="__OAUTH_CODE_CHALLENGE__">
+        <input type="hidden" name="code_challenge_method" value="S256">
+        <input type="hidden" name="resource" value="__OAUTH_RESOURCE__">
+        <button class="primary-button" type="submit" name="decision" value="approve">Allow access</button>
+        <button class="provider-button" type="submit" name="decision" value="deny">Cancel</button>
+      </form>
+      <p class="auth-note">You can revoke this connection at any time in <a href="/cloud/admin?panel=machines">Connected machines</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

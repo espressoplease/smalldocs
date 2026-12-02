@@ -27,6 +27,8 @@
 .sdoc-install-prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 4px 14px; font-size: 13px; }
 .sdoc-install-prompt pre { margin: 0; padding: 8px 14px 14px; max-height: 200px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 var(--mono, ui-monospace, monospace); color: inherit; scrollbar-width: thin; }
 .sdoc-install-note { margin: 10px 2px 0; color: var(--install-muted); font-size: 12px; line-height: 1.6; }
+.sdoc-install-note.sdoc-install-lead { margin: 0 2px 10px; }
+.sdoc-install-label { margin: 10px 2px 4px; color: var(--install-muted); font-size: 12px; font-weight: 500; line-height: 1.4; }
 .sdoc-install-status { margin: 8px 0; font-size: 12px; line-height: 1.6; color: var(--install-muted); }
 .sdoc-install-status:empty { display: none; }
 #panel-install > .page-head > a { flex-shrink: 0; line-height: 25px; }

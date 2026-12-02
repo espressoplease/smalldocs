@@ -151,6 +151,14 @@
   });
   document.querySelectorAll('[data-home-install]').forEach(window.SDocCliSetup.bindInstallCopy);
 
+  document.querySelectorAll('[data-home-mcp]').forEach(card => {
+    card.outerHTML = window.SDocCliSetup.cloudMcpMarkup({
+      origin: location.origin,
+      windows: window.SDocCliSetup.isWindows(),
+    });
+  });
+  document.querySelectorAll('[data-home-mcp]').forEach(window.SDocCliSetup.bindInstallCopy);
+
   document.querySelectorAll('[data-home-try]').forEach(slot => {
     slot.outerHTML = window.SDocCliSetup.tryWithoutInstallMarkup({
       origin: location.origin,

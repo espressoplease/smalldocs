@@ -56,7 +56,12 @@ function isNetworkOnlyRoute(url) {
     || pathname === '/cloud'
     || pathname.indexOf('/cloud/') === 0
     || pathname === '/api/cloud'
-    || pathname.indexOf('/api/cloud/') === 0;
+    || pathname.indexOf('/api/cloud/') === 0
+    || pathname === '/mcp'
+    || pathname.indexOf('/mcp/') === 0
+    || pathname === '/oauth'
+    || pathname.indexOf('/oauth/') === 0
+    || pathname.indexOf('/.well-known/') === 0;
 }
 
 function responseCanBeCached(response) {

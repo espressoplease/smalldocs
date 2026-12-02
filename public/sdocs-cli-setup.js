@@ -99,10 +99,16 @@
     var connect = 'Connect me to ' + origin + ' with `' + login + '`. Let me sign in with Google or an email code and approve the connection in my browser. Keep the login running while I do this.';
     var tour = 'Create one getting-started document from ' + origin + '/public/getting-started.md, following "First setup and tour" in the skill. Verify the spreadsheets and slides, look up and reuse relevant tags, save the document to my Cloud library with meaningful tags, and open it for me.';
     var readSkill = 'Read the installed SmallDocs Cloud skill at `~/.agents/skills/smalldocs/SKILL.md`.';
+    var mcpUrl = origin + '/mcp';
+    var mcpClaude = 'claude mcp add --transport http smalldocs ' + mcpUrl;
+    var mcpCodex = 'codex mcp add smalldocs --url ' + mcpUrl;
     return {
       install_command: install,
       skill_command: setup,
       commands: commands.join('\n'),
+      mcp_url: mcpUrl,
+      mcp_claude_command: mcpClaude,
+      mcp_codex_command: mcpCodex,
       connection_prompt: 'I have installed SmallDocs on this computer. ' + readSkill + (environment ? ' Use this Cloud server: `' + environment + '`.' : '') + '\n\nConnect me to ' + origin + '. Let me sign in and approve the connection in my browser when needed. ' + destination + '\n\nFollow "First setup and tour" in the skill to create and open one tagged document from ' + origin + '/public/getting-started.md.',
       prompt: 'Install SmallDocs Cloud for me and show me a tour.\n\n'
         + 'Install or update the CLI: `' + install + '`.'
@@ -116,6 +122,33 @@
   var COPY_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   var CHECK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>';
   var DISCLOSURE_ICON = '<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
+  function cloudMcpContent(instructions, escape, command) {
+    return '<p class="sdoc-install-note sdoc-install-lead">Connect Claude, ChatGPT, Cursor, Codex, or another MCP client directly to SmallDocs Cloud without installing the CLI.</p>'
+      + '<p class="sdoc-install-label">Remote MCP server URL (OAuth 2.1)</p>'
+      + command('mcp-url', 'Copy MCP URL', instructions.mcp_url)
+      + '<p class="sdoc-install-label">Claude Code</p>'
+      + command('mcp-claude', 'Copy Claude Code command', instructions.mcp_claude_command)
+      + '<p class="sdoc-install-label">Codex</p>'
+      + command('mcp-codex', 'Copy Codex command', instructions.mcp_codex_command)
+      + '<p class="sdoc-install-note">On first connect, your client opens your browser to sign in and approve access. Revoke any time in Connected machines.</p>';
+  }
+
+  function cloudMcpMarkup(options) {
+    options = options || {};
+    var instructions = cloudInstructions(options);
+    function escape(value) { return String(value).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function copyButton(field, label) {
+      return '<button class="sdoc-install-copy" type="button" data-install-copy="' + field + '" aria-label="' + label + '" title="' + label + '">' + COPY_ICON + '</button>';
+    }
+    function command(field, label, value) {
+      return '<div class="sdoc-install-command"><code data-install-field="' + field + '" data-home-' + field + '>' + escape(value) + '</code>' + copyButton(field, label) + '</div>';
+    }
+    return '<div class="sdoc-install" data-home-mcp>'
+      + cloudMcpContent(instructions, escape, command)
+      + '<p class="sdoc-install-status" data-install-copy-status role="status" aria-live="polite"></p>'
+      + '</div>';
+  }
 
   function cloudInstallMarkup(options) {
     options = options || {};
@@ -138,6 +171,10 @@
       + '<li><strong>Agent skill</strong><p>Teaches your coding agent how to use SmallDocs.</p>'
       + command('skill', 'Copy skill command', instructions.skill_command) + '</li></ol>'
       + '<h2>Or let your agent install both</h2><p>Copy this prompt into your coding agent. It will install SmallDocs and create your first document.</p></div>' : '';
+    var mcp = (onboarding || accountPage)
+      ? '<details class="sdoc-install-method" data-install-method="mcp"><summary>Connect via MCP' + DISCLOSURE_ICON + '</summary>'
+        + '<div class="sdoc-install-content">' + cloudMcpContent(instructions, escape, command) + '</div></details>'
+      : '';
     var manual = '<details class="sdoc-install-method" data-install-method="manual"><summary>' + (onboarding ? 'Connect after installing yourself' : 'Install yourself') + DISCLOSURE_ICON + '</summary>'
       + '<div class="sdoc-install-content"' + (accountPage ? ' id="install-command"' : '') + '>'
       + (onboarding ? '' : command('cli', 'Copy CLI command', instructions.install_command)
@@ -147,6 +184,7 @@
     return '<div class="sdoc-install' + (onboarding ? ' sdoc-install-onboarding' : '') + '"' + (accountPage ? '' : ' data-home-install') + '>'
       + overview
       + (onboarding ? prompt : '<details class="sdoc-install-method" data-install-method="prompt"><summary>Use install prompt' + DISCLOSURE_ICON + '</summary>' + prompt + '</details>')
+      + mcp
       + manual
       + '<p class="sdoc-install-status" data-install-copy-status' + (accountPage ? ' id="install-copy-status"' : '') + ' role="status" aria-live="polite"></p></div>';
   }
@@ -199,7 +237,9 @@
           button.title = 'Copied';
           status.textContent = field === 'prompt' || field === 'connect' || field === 'try'
             ? 'Prompt copied. Paste it into your coding agent.'
-            : 'Command copied.';
+            : field === 'mcp-url'
+              ? 'MCP URL copied.'
+              : 'Command copied.';
           if (typeof onCopy === 'function') {
             try { onCopy(field); } catch (_) {}
           }
@@ -225,6 +265,7 @@
   exports.upgradeCommand = upgradeCommand;
   exports.reinstallCommand = reinstallCommand;
   exports.cloudInstructions = cloudInstructions;
+  exports.cloudMcpMarkup = cloudMcpMarkup;
   exports.cloudInstallMarkup = cloudInstallMarkup;
   exports.tryWithoutInstallPrompt = tryWithoutInstallPrompt;
   exports.tryWithoutInstallMarkup = tryWithoutInstallMarkup;

@@ -259,3 +259,6 @@ label { display: block; margin-bottom: 6px; color: var(--text-2); font-size: 11.
 .auth-status:empty { display: none; }
 .auth-card > .primary-button + .provider-button { margin-top: 9px; }
 .primary-button:disabled, .provider-button:disabled { cursor: default; opacity: .55; }
+.oauth-scope-list { margin: 10px 0 0 18px; color: var(--text-2); font-size: 12px; line-height: 1.55; }
+.oauth-scope-list li + li { margin-top: 4px; }
+.oauth-actions { display: grid; gap: 9px; }
