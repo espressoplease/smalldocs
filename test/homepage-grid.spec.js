@@ -1,0 +1,87 @@
+// @ts-check
+const { test, expect } = require('@playwright/test');
+
+test.use({ serviceWorkers: 'block' });
+
+test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/home-grid');
+
+  await expect(page.locator('body')).toHaveClass(/home-grid/);
+  await expect(page.locator('.hg-title')).toHaveText('SmallDocs');
+  await expect(page.locator('.hg-square-learn')).toBeVisible();
+  await expect(page.locator('.hg-square-install')).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const left = document.querySelector('.hg-left').getBoundingClientRect();
+    const stage = document.querySelector('.hg-stage').getBoundingClientRect();
+    const sq1 = document.querySelector('.hg-square-learn').getBoundingClientRect();
+    const sq2 = document.querySelector('.hg-square-install').getBoundingClientRect();
+    const s1 = document.querySelector('.hg-sticker-installs').getBoundingClientRect();
+    const s2 = document.querySelector('.hg-sticker-github').getBoundingClientRect();
+    return {
+      overflowX: document.documentElement.scrollWidth > window.innerWidth,
+      verticalStack: stage.top >= left.bottom - 1,
+      sideBySideSquares: Math.abs(sq1.top - sq2.top) < 4 && sq2.left > sq1.right,
+      flatBaseDelta: Math.abs(s1.bottom - s2.bottom),
+    };
+  });
+
+  expect(layout.overflowX).toBe(false);
+  expect(layout.verticalStack).toBe(true);
+  expect(layout.sideBySideSquares).toBe(true);
+  expect(layout.flatBaseDelta).toBeLessThanOrEqual(4);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+  const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(mobileOverflow).toBe(false);
+});
+
+test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/home-grid');
+
+  // Scroll slightly before clicking and confirm navigation does not jump scroll position
+  await page.evaluate(() => window.scrollTo(0, 120));
+  const yBefore = await page.evaluate(() => window.scrollY);
+
+  await page.locator('[data-hg-goto="learn"]').click();
+  await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();
+  await expect(page.locator('[data-hg-view="learn"] .hg-install-pill')).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(yBefore);
+
+  // Sample documents
+  await page.locator('[data-hg-goto="learn-samples"]').click();
+  await expect(page.locator('[data-hg-view="learn-samples"] .learn-item')).toHaveCount(10);
+  await expect(page.locator('[data-hg-view="learn-samples"] .hg-install-pill')).toBeVisible();
+
+  // Escape steps back to Learn More
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();
+
+  // Praise from Hacker News
+  await page.locator('[data-hg-goto="learn-praise"]').click();
+  await expect(page.locator('[data-hg-view="learn-praise"] .praise-card')).toHaveCount(6);
+  await expect(page.locator('[data-hg-view="learn-praise"] .hg-install-pill')).toBeVisible();
+
+  // Blue Install Now pill jumps straight to Install Now screen
+  await page.locator('[data-hg-view="learn-praise"] .hg-install-pill').click();
+  await expect(page.locator('[data-hg-view="install"]')).toBeVisible();
+  await expect(page.locator('[data-hg-view="install"] .homepage-google')).toBeVisible();
+  await expect(page.locator('[data-hg-view="install"] [data-install-form]')).toBeVisible();
+  await expect(page.locator('[data-hg-view="install"] .homepage-direct summary')).toBeVisible();
+
+  // Talk to sales and back
+  await page.locator('[data-hg-view="install"] [data-hg-goto="sales"]').click();
+  await expect(page.locator('[data-hg-view="sales"] #teamsForm')).toBeVisible();
+  await page.locator('[data-hg-view="sales"] .hg-back').click();
+  await expect(page.locator('[data-hg-view="install"]')).toBeVisible();
+});
+
+test('referral link opens Install Now view directly and forwards referral code', async ({ page }) => {
+  const code = 'AbCdEfGhIjKlMnOpQrStUvWx';
+  await page.goto('/home-grid?ref=' + code);
+  await expect(page.locator('[data-hg-view="install"]')).toBeVisible();
+  await expect(page.locator('[data-hg-view="install"] .homepage-google')).toHaveAttribute('href', new RegExp('ref=' + code));
+});

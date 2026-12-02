@@ -72,6 +72,7 @@ if (cloudCollaborationMetricsTimer.unref) cloudCollaborationMetricsTimer.unref()
 
 const shortLinks = require('./short-links/db');
 const shortLinksRateLimit = require('./short-links/rate-limit');
+const agentTry = require('./lib/agent-try');
 const SHORT_LINKS_MAX_BYTES = 256 * 1024;       // 256 KB ciphertext cap
 const SHORT_LINKS_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 shortLinksRateLimit.startCleanup();
@@ -871,6 +872,148 @@ function handleShortLinkPost(req, res) {
     } catch (e) {
       sendJson(res, 500, { error: 'db_error' });
     }
+  });
+  req.on('error', () => {
+    if (!aborted) sendJson(res, 400, { error: 'request_error' });
+  });
+}
+
+function publicOriginForRequest(req) {
+  if (process.env.CLOUD_AUTH_PUBLIC_ORIGIN) return CLOUD_AUTH_PUBLIC_ORIGIN;
+  const host = req && req.headers && req.headers.host;
+  if (host && /^[A-Za-z0-9._:-]+$/.test(host)) return 'http://' + host;
+  return CLOUD_AUTH_PUBLIC_ORIGIN;
+}
+
+function handleAgentTryPost(req, res, url) {
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Cache-Control': 'no-store',
+  };
+  const ip = getClientIp(req);
+  if (!shortLinksRateLimit.check(ip)) {
+    sendJson(res, 429, { error: 'rate_limited' }, corsHeaders);
+    return;
+  }
+  const contentType = String(req.headers['content-type'] || '').toLowerCase();
+  const isJson = contentType.indexOf('application/json') !== -1;
+  const maxBodyBytes = agentTry.MAX_RAW_BYTES + (isJson ? 4096 : 0);
+  let bytes = 0;
+  const chunks = [];
+  let aborted = false;
+  req.on('data', (chunk) => {
+    if (aborted) return;
+    bytes += chunk.length;
+    if (bytes > maxBodyBytes) {
+      aborted = true;
+      sendJson(res, 413, { error: 'payload_too_large' }, corsHeaders);
+      return;
+    }
+    chunks.push(chunk);
+  });
+  req.on('end', () => {
+    if (aborted) return;
+    const raw = Buffer.concat(chunks).toString('utf8');
+    let markdown = raw;
+    if (isJson) {
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch (_) {
+        sendJson(res, 400, { error: 'invalid_json' }, corsHeaders);
+        return;
+      }
+      markdown = body && typeof body.markdown === 'string' ? body.markdown : '';
+    }
+    let sealed;
+    try {
+      sealed = agentTry.sealMarkdown(markdown);
+    } catch (e) {
+      if (e && e.code === 'missing_markdown') {
+        sendJson(res, 400, { error: 'missing_markdown' }, corsHeaders);
+        return;
+      }
+      if (e && e.code === 'payload_too_large') {
+        sendJson(res, 413, { error: 'payload_too_large' }, corsHeaders);
+        return;
+      }
+      sendJson(res, 500, { error: 'seal_failed' }, corsHeaders);
+      return;
+    }
+    if (sealed.ciphertext.length > SHORT_LINKS_MAX_BYTES) {
+      sendJson(res, 413, { error: 'payload_too_large' }, corsHeaders);
+      return;
+    }
+    let id;
+    try {
+      id = shortLinks.insert(sealed.ciphertext);
+    } catch (_) {
+      sendJson(res, 500, { error: 'db_error' }, corsHeaders);
+      return;
+    }
+    if (analytics) {
+      try { analytics.recordAgentTryEvent('doc_created'); } catch (_) {}
+    }
+    const origin = publicOriginForRequest(req);
+    const docUrl = origin + '/s/' + id + '?src=try#k=' + sealed.key;
+    const accept = String(req.headers.accept || '').toLowerCase();
+    const wantsPlainUrl = url.searchParams.get('format') === 'url' ||
+      (accept.indexOf('text/plain') !== -1 && accept.indexOf('application/json') === -1);
+    if (wantsPlainUrl) {
+      res.writeHead(201, Object.assign({}, corsHeaders, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+      }));
+      res.end(docUrl + '\n');
+      return;
+    }
+    sendJson(res, 201, { id: id, url: docUrl, expires_in_days: 365 }, corsHeaders);
+  });
+  req.on('error', () => {
+    if (!aborted) sendJson(res, 400, { error: 'request_error' }, corsHeaders);
+  });
+}
+
+function handleAgentTryEventPost(req, res) {
+  const ip = getClientIp(req);
+  if (!shortLinksRateLimit.check(ip)) {
+    res.writeHead(429, { 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+  const chunks = [];
+  let bytes = 0;
+  let aborted = false;
+  req.on('data', (chunk) => {
+    if (aborted) return;
+    bytes += chunk.length;
+    if (bytes > 1024) {
+      aborted = true;
+      sendJson(res, 413, { error: 'payload_too_large' });
+      return;
+    }
+    chunks.push(chunk);
+  });
+  req.on('end', () => {
+    if (aborted) return;
+    let body;
+    try {
+      body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    } catch (_) {
+      sendJson(res, 400, { error: 'invalid_json' });
+      return;
+    }
+    // Only client-side homepage interactions are accepted here; guide fetches,
+    // doc creations, and doc opens are recorded server-side directly.
+    if (!body || body.event !== 'prompt_copy') {
+      sendJson(res, 400, { error: 'invalid_event' });
+      return;
+    }
+    if (analytics) {
+      try { analytics.recordAgentTryEvent('prompt_copy'); } catch (_) {}
+    }
+    res.writeHead(204, { 'Cache-Control': 'no-store' });
+    res.end();
   });
   req.on('error', () => {
     if (!aborted) sendJson(res, 400, { error: 'request_error' });
@@ -3721,6 +3864,26 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Zero-install agent try endpoints: curl-friendly guide + encrypted short-link creator
+  if (req.method === 'OPTIONS' && (pathname === '/api/try' || pathname === '/api/try/guide')) {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Accept',
+      'Access-Control-Max-Age': '86400',
+    });
+    res.end();
+    return;
+  }
+  if (req.method === 'POST' && pathname === '/api/try') {
+    handleAgentTryPost(req, res, url);
+    return;
+  }
+  if (req.method === 'POST' && pathname === '/api/try/event') {
+    handleAgentTryEventPost(req, res);
+    return;
+  }
+
   // POST /api/feedback: store user-submitted feedback
   if (req.method === 'POST' && pathname === '/api/feedback') {
     handleFeedbackPost(req, res);
@@ -3902,6 +4065,22 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // GET /api/try/guide: concise plain-Markdown authoring reference for agents
+  if (pathname === '/api/try/guide') {
+    if (req.method === 'GET' && analytics) {
+      try { analytics.recordAgentTryEvent('guide_fetch'); } catch (_) {}
+    }
+    const body = agentTry.formatTryGuide(publicOriginForRequest(req));
+    res.writeHead(200, {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      'Access-Control-Allow-Origin': '*',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.end(body);
+    return;
+  }
+
   // CLI installer script: `curl -fsSL https://smalldocs.org/install | sh`.
   // Installs the `sdoc` command under ~/.sdocs without npm or root.
   if (pathname === '/install') {
@@ -3941,7 +4120,7 @@ const server = http.createServer((req, res) => {
   // cache-busted. Hash-encoded document links (#md=...) that land on the
   // root belong to the app at /docs; fragments never reach the server, so
   // the shared entry script forwards them client-side.
-  if (pathname === '/' || pathname === '/home' || pathname === '/home-next') {
+  if (pathname === '/' || pathname === '/home' || pathname === '/home-next' || pathname === '/home-grid') {
     const homepageNav = homepageNavigation(req);
     const publicStats = homepageStats.getSnapshot();
     const referral = cloudReferrals && cloudReferrals.resolve(url.searchParams.get('ref'));
@@ -3949,8 +4128,12 @@ const server = http.createServer((req, res) => {
     const referralNotice = referral ? '<aside class="homepage-referral"><p><strong>' + referralName +
       ' shared SmallDocs with you.</strong></p><p>Sign up through this link for an extra trial month. ' + referralName +
       ' earns one month when you connect an agent and create your first tagged Cloud document, plus two more when you start paying for your own subscription.</p><p>They can see your name and referral progress, including which rewards you have earned them. The referral does not share your email address, document content or tags.</p></aside>' : '';
-    serveHtmlWithRewrite(res, path.join(__dirname, 'public',
-      pathname === '/home-next' || SINGLE_PLAN_ENABLED ? 'homepage-next.html' : 'homepage.html'),
+    const homepageFile = pathname === '/home-grid'
+      ? 'homepage-grid.html'
+      : (pathname === '/home-next'
+        ? 'homepage-next.html'
+        : (SINGLE_PLAN_ENABLED ? 'homepage-grid.html' : 'homepage.html'));
+    serveHtmlWithRewrite(res, path.join(__dirname, 'public', homepageFile),
       {
         ...homepageNav.substitutions,
         '__HOME_NPM_DOWNLOADS__': publicStats.npmDownloads.toLocaleString('en-US'),
@@ -4735,6 +4918,10 @@ const server = http.createServer((req, res) => {
                   ? '/public/blogs/' + blogSlug + '.md'
                   : '/public/sdoc.md';
     const isShortLink = /^\/s\/[A-Za-z0-9_-]{1,32}$/.test(pathname);
+    if (isShortLink && req.method === 'GET' && analytics && url.searchParams.get('src') === 'try' &&
+        String(req.headers.accept || '').indexOf('text/html') !== -1) {
+      try { analytics.recordAgentTryEvent('doc_opened'); } catch (_) {}
+    }
     const csp = documentCsp(nonce);
     serveHtmlWithRewrite(res, path.join(__dirname, 'public', 'index.html'), documentShellSubstitutions(req,nonce,defaultMdPath,false,{sharedFooterVideo:isShortLink}), {
       'Cache-Control': documentNav.authenticated ? 'private, no-store' : 'no-cache',

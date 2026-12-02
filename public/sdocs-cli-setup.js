@@ -151,9 +151,35 @@
       + '<p class="sdoc-install-status" data-install-copy-status' + (accountPage ? ' id="install-copy-status"' : '') + ' role="status" aria-live="polite"></p></div>';
   }
 
+  function tryWithoutInstallPrompt(options) {
+    options = options || {};
+    var origin = String(options.origin || 'https://smalldocs.org').replace(/\/+$/, '');
+    return 'Read ' + origin + '/api/try/guide and build a SmallDoc on a public topic or something non-sensitive from my work (no secrets). Upload it to ' + origin + '/api/try?format=url and open the link in my browser.';
+  }
+
+  function tryWithoutInstallMarkup(options) {
+    options = options || {};
+    var origin = String(options.origin || 'https://smalldocs.org').replace(/\/+$/, '');
+    var prompt = tryWithoutInstallPrompt(options);
+    function escape(value) { return String(value).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    return '<div class="sdoc-install sdoc-try-box" data-home-try>'
+      + '<div class="sdoc-try-head">'
+      + '<span class="sdoc-try-eyebrow">Try in Claude Code, Codex, or Cursor (no account or install)</span>'
+      + '<a class="sdoc-try-guide-link" href="' + escape(origin) + '/api/try/guide" target="_blank" rel="noopener">Inspect guide</a>'
+      + '</div>'
+      + '<div class="sdoc-try-body">'
+      + '<code class="sdoc-try-prompt-text" data-install-field="try">' + escape(prompt) + '</code>'
+      + '<button class="sdoc-install-copy sdoc-try-copy" type="button" data-install-copy="try" aria-label="Copy agent prompt" title="Copy agent prompt">'
+      + COPY_ICON + '<span>Copy prompt</span></button>'
+      + '</div>'
+      + '<p class="sdoc-try-footnote">POSTs Markdown to smalldocs.org, which encrypts it in memory and stores only ciphertext for 365 days; anyone with the full link can view it. Local CLI viewing stays in your browser without uploading.</p>'
+      + '<p class="sdoc-install-status" data-install-copy-status role="status" aria-live="polite"></p>'
+      + '</div>';
+  }
+
   // One copy interaction for homepage and account installation. Only show success
   // after the clipboard write completes; keep the control outside scrolling text.
-  function bindInstallCopy(root) {
+  function bindInstallCopy(root, onCopy) {
     root.querySelectorAll('[data-install-copy]').forEach(function (button) {
       if (button.dataset.copyBound) return;
       button.dataset.copyBound = 'true';
@@ -166,11 +192,17 @@
         button.dataset.copying = 'true';
         try {
           await navigator.clipboard.writeText(source.textContent);
-          button.innerHTML = CHECK_ICON + (button.classList.contains('sdoc-install-copy-primary') ? '<span>Copied</span>' : '');
+          var hasLabel = button.classList.contains('sdoc-install-copy-primary') || button.classList.contains('sdoc-try-copy');
+          button.innerHTML = CHECK_ICON + (hasLabel ? '<span>Copied</span>' : '');
           button.classList.add('done');
           button.setAttribute('aria-label', 'Copied');
           button.title = 'Copied';
-          status.textContent = field === 'prompt' || field === 'connect' ? 'Prompt copied. Paste it into your coding agent.' : 'Command copied.';
+          status.textContent = field === 'prompt' || field === 'connect' || field === 'try'
+            ? 'Prompt copied. Paste it into your coding agent.'
+            : 'Command copied.';
+          if (typeof onCopy === 'function') {
+            try { onCopy(field); } catch (_) {}
+          }
           setTimeout(function () {
             button.innerHTML = original;
             button.classList.remove('done');
@@ -194,5 +226,7 @@
   exports.reinstallCommand = reinstallCommand;
   exports.cloudInstructions = cloudInstructions;
   exports.cloudInstallMarkup = cloudInstallMarkup;
+  exports.tryWithoutInstallPrompt = tryWithoutInstallPrompt;
+  exports.tryWithoutInstallMarkup = tryWithoutInstallMarkup;
   exports.bindInstallCopy = bindInstallCopy;
 })(typeof module !== "undefined" && module.exports ? module.exports : (window.SDocCliSetup = {}));

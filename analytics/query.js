@@ -341,6 +341,62 @@ function readTargetedPlacements(db) {
     .sort(function (a, b) { return b.total - a.total || a.placementId.localeCompare(b.placementId); });
 }
 
+function readAgentTryFunnel(db, nowDate) {
+  var emptyTotals = { prompt_copy: 0, guide_fetch: 0, doc_created: 0, doc_opened: 0 };
+  var now = nowDate instanceof Date ? nowDate : new Date();
+  var days = [];
+  var dayMap = Object.create(null);
+  for (var i = 13; i >= 0; i--) {
+    var d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
+    var key = d.toISOString().slice(0, 10);
+    var entry = { day: key, prompt_copy: 0, guide_fetch: 0, doc_created: 0, doc_opened: 0 };
+    days.push(entry);
+    dayMap[key] = entry;
+  }
+  var startDay = days[0].day;
+  var totals = Object.assign({}, emptyTotals);
+  var last14Totals = Object.assign({}, emptyTotals);
+  var weeklyMap = Object.create(null);
+
+  try {
+    db.prepare(
+      'SELECT event, COUNT(*) AS count FROM agent_try_events GROUP BY event'
+    ).all().forEach(function (row) {
+      if (Object.prototype.hasOwnProperty.call(totals, row.event)) {
+        totals[row.event] = row.count;
+      }
+    });
+
+    db.prepare(
+      'SELECT day, event, COUNT(*) AS count FROM agent_try_events WHERE day >= ? GROUP BY day, event'
+    ).all(startDay).forEach(function (row) {
+      var bucket = dayMap[row.day];
+      if (bucket && Object.prototype.hasOwnProperty.call(bucket, row.event)) {
+        bucket[row.event] = row.count;
+        last14Totals[row.event] += row.count;
+      }
+    });
+
+    db.prepare(
+      'SELECT visit_week, event, COUNT(*) AS count FROM agent_try_events GROUP BY visit_week, event ORDER BY visit_week'
+    ).all().forEach(function (row) {
+      if (!isISOWeek(row.visit_week) || !Object.prototype.hasOwnProperty.call(emptyTotals, row.event)) return;
+      var w = weeklyMap[row.visit_week];
+      if (!w) w = weeklyMap[row.visit_week] = { week: row.visit_week, prompt_copy: 0, guide_fetch: 0, doc_created: 0, doc_opened: 0 };
+      w[row.event] = row.count;
+    });
+  } catch (e) {
+    // Table absent on an older database; degrade to zeroes.
+  }
+
+  var weekly = Object.keys(weeklyMap).sort().map(function (w) { return weeklyMap[w]; });
+  return {
+    totals: totals,
+    last14Days: { totals: last14Totals, days: days },
+    weekly: weekly,
+  };
+}
+
 function readMergedVisitPayload() {
   var payload = readVisitPayload(getDB());
   var legacyDbPath = process.env.ANALYTICS_LEGACY_DB;
@@ -412,8 +468,9 @@ function getRetentionData() {
     hourByWeek: segments.hourByWeek,
     shortLinks: shortLinkWeekly,
     stars: stars,
-    downloads: downloads
+    downloads: downloads,
+    agentTry: readAgentTryFunnel(getDB())
   };
 }
 
-module.exports = { getRetentionData, getSourceData, readVisitPayload, readTargetedPlacements, mergeVisitPayloads, mergeSourceCampaigns, mergeSourceCampaignsByType, readSegments };
+module.exports = { getRetentionData, getSourceData, readVisitPayload, readTargetedPlacements, mergeVisitPayloads, mergeSourceCampaigns, mergeSourceCampaignsByType, readSegments, readAgentTryFunnel };

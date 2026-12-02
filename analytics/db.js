@@ -20,6 +20,10 @@ let buffer = [];
 let flushTimer = null;
 let publicationViewStmt = null;
 let publicationViewsStmt = null;
+let agentTryEventStmt = null;
+
+const AGENT_TRY_EVENTS = ['prompt_copy', 'guide_fetch', 'doc_created', 'doc_opened'];
+const AGENT_TRY_EVENT_SET = new Set(AGENT_TRY_EVENTS);
 
 const FLUSH_INTERVAL = 15 * 60 * 1000; // 15 minutes
 
@@ -56,6 +60,15 @@ function init(dbPath) {
       views INTEGER NOT NULL DEFAULT 0,
       last_view_at_ms INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS agent_try_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      timestamp TEXT NOT NULL DEFAULT (datetime('now')),
+      day TEXT NOT NULL,
+      visit_week TEXT NOT NULL,
+      event TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_agent_try_event_week ON agent_try_events(event, visit_week);
+    CREATE INDEX IF NOT EXISTS idx_agent_try_day ON agent_try_events(day);
   `);
 
   // Add columns if upgrading from older schema
@@ -92,6 +105,7 @@ function init(dbPath) {
   publicationViewStmt = db.prepare(`INSERT INTO publication_views(slug,views,last_view_at_ms) VALUES(?,1,?)
     ON CONFLICT(slug) DO UPDATE SET views=views+1,last_view_at_ms=excluded.last_view_at_ms RETURNING views`);
   publicationViewsStmt = db.prepare('SELECT slug,views FROM publication_views WHERE slug IN (SELECT value FROM json_each(?))');
+  agentTryEventStmt = db.prepare('INSERT INTO agent_try_events (day, visit_week, event) VALUES (?, ?, ?)');
 
   flushTimer = setInterval(flush, FLUSH_INTERVAL);
   if (flushTimer.unref) flushTimer.unref();
@@ -217,11 +231,29 @@ function publicationViews(slugs) {
   return new Map(publicationViewsStmt.all(JSON.stringify(slugs)).map(row => [row.slug, row.views]));
 }
 
+function recordAgentTryEvent(event, nowDate) {
+  var name = String(event || '').trim();
+  if (!AGENT_TRY_EVENT_SET.has(name)) return false;
+  if (!db) init();
+  var now = nowDate instanceof Date ? nowDate : new Date();
+  var day = now.toISOString().slice(0, 10);
+  var visitWeek = getISOWeek(now);
+  agentTryEventStmt.run(day, visitWeek, name);
+  return true;
+}
+
 function close() {
   if (flushTimer) { clearInterval(flushTimer); flushTimer = null; }
   flush();
-  if (db) { db.close(); db = null; insertStmt = null; publicationViewStmt = null; publicationViewsStmt = null; }
+  if (db) {
+    db.close();
+    db = null;
+    insertStmt = null;
+    publicationViewStmt = null;
+    publicationViewsStmt = null;
+    agentTryEventStmt = null;
+  }
 }
 
 module.exports = { init, logVisit, flush, getDB, close, bufferSize, normPlacementId, normShortLinkId,
-  recordPublicationView, publicationViews };
+  recordPublicationView, publicationViews, recordAgentTryEvent, AGENT_TRY_EVENTS };

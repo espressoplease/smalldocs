@@ -300,6 +300,13 @@
     </div>
   </section>
 
+  <div id="agent-try-funnel" class="segment">
+    <h2 class="segment-title">Try with an agent (no-install funnel)</h2>
+    <p class="segment-note">Tracks homepage prompt copies, agent guide fetches (<code>GET /api/try/guide</code>), encrypted document uploads (<code>POST /api/try</code>), and browser opens (<code>/s/...?src=try</code>). Days use UTC.</p>
+    <div id="agent-try-summary" class="charts-grid" style="margin-top:12px"></div>
+    <div id="agent-try-days" class="table-wrap" style="margin-top:12px;display:none"></div>
+  </div>
+
   <div id="cohorts-by-type" class="segment" style="display:none">
     <h2 class="segment-title">Cohorts grouped by page function</h2>
     <p class="segment-note">Only counts visits after 10 July 2026.</p>
@@ -448,6 +455,7 @@ fetch('/analytics/data')
     } else {
       renderTable(data);
     }
+    renderAgentTryFunnel(data.agentTry);
     renderCohortsByType(data);
     renderLibraryCohorts(data);
     var dowOrder = [1, 2, 3, 4, 5, 6, 0];               // Mon → Sun
@@ -545,6 +553,55 @@ function mergeCohortArrays(arrays) {
     });
   });
   return Object.keys(map).sort().map(function (k) { return map[k]; });
+}
+
+function renderAgentTryFunnel(funnel) {
+  var summaryEl = document.getElementById('agent-try-summary');
+  var daysEl = document.getElementById('agent-try-days');
+  if (!summaryEl || !daysEl) return;
+  var totals = (funnel && funnel.totals) || { prompt_copy: 0, guide_fetch: 0, doc_created: 0, doc_opened: 0 };
+  var last14 = (funnel && funnel.last14Days && funnel.last14Days.totals) || { prompt_copy: 0, guide_fetch: 0, doc_created: 0, doc_opened: 0 };
+  var steps = [
+    { key: 'prompt_copy', label: 'Prompts copied' },
+    { key: 'guide_fetch', label: 'Guides fetched' },
+    { key: 'doc_created', label: 'Docs created' },
+    { key: 'doc_opened', label: 'Docs opened' }
+  ];
+  summaryEl.innerHTML = steps.map(function (step) {
+    var total = totals[step.key] || 0;
+    var recent = last14[step.key] || 0;
+    return '<div class="chart-card" style="padding:14px 16px">'
+      + '<h2 style="margin-bottom:6px">' + step.label + '</h2>'
+      + '<div style="font-size:24px;font-weight:600;line-height:1.2">' + total.toLocaleString() + '</div>'
+      + '<div class="chart-note" style="margin-top:4px">Last 14 days: ' + recent.toLocaleString() + '</div>'
+      + '</div>';
+  }).join('');
+
+  var days = (funnel && funnel.last14Days && funnel.last14Days.days) || [];
+  var hasAny = days.some(function (d) { return d.prompt_copy || d.guide_fetch || d.doc_created || d.doc_opened; });
+  if (!hasAny) {
+    daysEl.style.display = 'none';
+    daysEl.innerHTML = '';
+    return;
+  }
+  var rows = days.slice().reverse().map(function (d) {
+    return '<tr>'
+      + '<td class="row-header">' + d.day + '</td>'
+      + '<td>' + (d.prompt_copy || '') + '</td>'
+      + '<td>' + (d.guide_fetch || '') + '</td>'
+      + '<td>' + (d.doc_created || '') + '</td>'
+      + '<td>' + (d.doc_opened || '') + '</td>'
+      + '</tr>';
+  }).join('');
+  daysEl.innerHTML = '<table><thead><tr>'
+    + '<th scope="col">Date (UTC)</th>'
+    + '<th scope="col">Prompts copied</th>'
+    + '<th scope="col">Guides fetched</th>'
+    + '<th scope="col">Docs created</th>'
+    + '<th scope="col">Docs opened</th>'
+    + '</tr></thead><tbody>' + rows + '</tbody></table>';
+  daysEl.style.display = '';
+  wireOverflow(daysEl);
 }
 
 function renderCohortsByType(data) {
