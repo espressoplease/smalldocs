@@ -1,11 +1,6 @@
 {
-  "checkedAt": "2026-12-02T11:01:12.232Z",
+  "checkedAt": "2026-12-02T11:16:56.317Z",
   "base": "https://smalldocs.org",
-  "commit": "d6fe16cbb2d23ed8d3160f12eaf7b9ca63c088bb",
-  "commitShort": "d6fe16c",
-  "result": "ok",
-  "totalFiles": 259,
-  "matched": 259,
-  "mismatches": [],
-  "manifestUrl": "https://raw.githubusercontent.com/espressoplease/smalldocs/trust-manifests/d6fe16cbb2d23ed8d3160f12eaf7b9ca63c088bb.json"
+  "result": "error",
+  "error": "Could not read /trust/manifest from server: HTTP 502 for https://smalldocs.org/trust/manifest"
 }
