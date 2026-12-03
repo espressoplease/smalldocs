@@ -1,6 +1,6 @@
 {
-  "commit": "fd05f76b1eb80bc57b63da3a90401861d0f2e389",
-  "builtAt": "2026-12-03T11:56:20Z",
+  "commit": "94539b28c0d073be3a78de3865c74cfa4253d724",
+  "builtAt": "2026-12-03T12:18:05Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -830,8 +830,8 @@
     },
     {
       "path": "/sdocs-cli-setup.js",
-      "sha256": "e94f061d93154b40388530e8154a268991814f5a4d06f54067aab3fb413134df",
-      "bytes": 26128
+      "sha256": "ccda6f802149f1867e189a3711008971267ed1043354220c662ab7b901d3f04a",
+      "bytes": 27889
     },
     {
       "path": "/sdocs-cloud-account-selection.js",
