@@ -12,6 +12,7 @@
   const PARENT = {
     'learn': 'root',
     'install': 'root',
+    'learn-why': 'learn',
     'learn-samples': 'learn',
     'learn-video': 'learn',
     'learn-try': 'learn',
@@ -83,6 +84,7 @@
   const hashViewMap = {
     '#install': 'install',
     '#start': 'install',
+    '#why': 'learn-why',
     '#learn': 'learn-samples',
     '#try': 'learn-try',
     '#praise': 'learn-praise',

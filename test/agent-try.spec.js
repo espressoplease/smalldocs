@@ -63,7 +63,7 @@ test('full zero-install agent try flow: homepage copy -> guide -> curl upload ->
 
     // 2. Navigate Learn More -> Try without installing, copy prompt, and post prompt_copy event
     await page.locator('.hg-square-learn').click();
-    await page.locator('[data-hg-goto="learn-try"]').click();
+    await page.locator('[data-hg-view="learn"] [data-hg-goto="learn-try"]').click();
     await expect(page.locator('#try [data-home-try]')).toBeVisible();
     const eventPromise = page.waitForResponse((r) => r.url().endsWith('/api/try/event') && r.status() === 204);
     await page.locator('#try [data-install-copy]').click();

@@ -403,11 +403,11 @@ a { color: inherit; }
   outline-offset: 2px;
 }
 
-/* Learn More 2x2 Grid */
+/* Learn More Grid (Why banner + 2x2 Grid) */
 .hg-learn-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  grid-template-rows: auto 1fr 1fr;
   gap: 16px;
 }
 .hg-tile {
@@ -513,6 +513,32 @@ a { color: inherit; }
 .hg-tile:active .hg-tile-arrow {
   transform: scale(0.96);
 }
+.hg-tile-why {
+  grid-column: 1 / -1;
+  min-height: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.hg-tile-why:hover::before {
+  transform: translateZ(0) scale(1.008, 1.028);
+}
+.hg-tile-why-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+.hg-tile-why .hg-tile-arrow {
+  margin-top: 0;
+  align-self: center;
+  flex-shrink: 0;
+}
+.hg-tile-why .hg-tile-icon {
+  background: #F3EEFD;
+  color: #5B3FD1;
+}
 
 /* Spacious Drill-Down Content Card */
 .hg-card {
@@ -534,6 +560,65 @@ a { color: inherit; }
   font-size: 15px;
   line-height: 1.58;
   color: var(--ink-2);
+}
+
+/* Why SmallDocs view */
+.hg-why-lead {
+  font-size: 17px;
+  color: var(--ink-2);
+}
+.hg-why-list {
+  margin-top: 22px;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  list-style: disc;
+}
+.hg-why-list li {
+  padding-left: 4px;
+  font-size: 19px;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: var(--ink-2);
+}
+.hg-why-list li::marker {
+  color: var(--ink-3);
+}
+.hg-why-list strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.hg-why-next {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hg-why-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.hg-why-btn:hover {
+  background: #ECE7E0;
+  border-color: #C2BBB0;
+}
+.hg-why-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Samples inside drill-down card */
@@ -949,12 +1034,23 @@ a { color: inherit; }
   .hg-learn-grid,
   .praise-grid {
     grid-template-columns: 1fr;
+    grid-template-rows: auto;
     grid-auto-rows: auto;
     gap: 14px;
   }
   .hg-square { min-height: 196px; padding: 22px; border-radius: 20px; }
   .hg-tile { min-height: 144px; padding: 20px; border-radius: 18px; }
+  .hg-tile-why {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .hg-tile-why-head { flex-direction: column; gap: 14px; }
+  .hg-tile-why .hg-tile-arrow { margin-top: auto; align-self: flex-end; }
   .hg-card { padding: 22px 18px 24px; border-radius: 18px; }
+  .hg-why-list { padding-left: 20px; gap: 14px; }
+  .hg-why-list li { font-size: 16px; }
   .homepage-google, .homepage-direct > summary { min-height: 48px; }
   .homepage-email { flex-direction: column; }
   .homepage-email input, .homepage-email button { min-height: 48px; }
