@@ -9,9 +9,10 @@
 // builds the router needs to know about the new command's existence.
 
 class CommandRouter {
-  constructor() {
-    this.handlers = new Map(); // verb -> { handler, help }
+  constructor(options) {
+    this.handlers = new Map(); // verb -> { handler, help, handlesHelp }
     this.defaultHandler = null;
+    this.defaultHelp = options && options.defaultHelp ? options.defaultHelp : null;
   }
 
   register(verb, def) {
@@ -40,11 +41,18 @@ class CommandRouter {
   }
 
   // Run the handler for opts.subcommand, or the default if no subcommand.
-  // Returns whatever the handler returns (typically a Promise).
+  // When --help / -h is passed after a subcommand (opts.helpFlag), print the
+  // subcommand's help (or defaultHelp) instead of executing side effects,
+  // unless the verb opts in with `handlesHelp: true` to handle nested help.
   async dispatch(opts) {
     const verb = opts && opts.subcommand;
     const def = (verb && this.handlers.get(verb)) || this.defaultHandler;
     if (!def) throw new Error('router.dispatch: no handler for "' + verb + '" and no default');
+    if (opts && opts.helpFlag && !def.handlesHelp) {
+      if (typeof def.help === 'function') return def.help(opts);
+      if (typeof def.help === 'string') { console.log(def.help); return; }
+      if (typeof this.defaultHelp === 'string') { console.log(this.defaultHelp); return; }
+    }
     return def.handler(opts);
   }
 }

@@ -41,31 +41,30 @@ const cloudCommands = require('../lib/cloud-commands');
 // One place that knows the full set of verbs. New chunks register here.
 
 function buildRouter() {
-  const r = new router.CommandRouter();
+  const r = new router.CommandRouter({ defaultHelp: helpText.HELP });
 
   // Help-text verbs print and exit.
   r.register('help',     { handler: () => { console.log(helpText.HELP);          process.exit(0); } });
   r.register('version',  { handler: () => { console.log(constants.VERSION);      process.exit(0); } });
-  r.register('schema',   { handler: () => { console.log(helpText.SCHEMA);        process.exit(0); } });
-  r.register('charts',   { handler: () => { console.log(helpText.CHARTS_HELP);   process.exit(0); } });
-  r.register('diagrams', { handler: () => { console.log(helpText.DIAGRAMS_HELP); process.exit(0); } });
-  r.register('videos',   { handler: () => { console.log(helpText.VIDEOS_HELP);   process.exit(0); } });
-  r.register('video',    { handler: () => { console.log(helpText.VIDEOS_HELP);   process.exit(0); } });
-  r.register('apps',     { handler: () => { console.log(helpText.APPS_HELP);     process.exit(0); } });
-  r.register('app',      { handler: () => { console.log(helpText.APPS_HELP);     process.exit(0); } });
+  r.register('schema',   { help: helpText.SCHEMA,        handler: () => { console.log(helpText.SCHEMA);        process.exit(0); } });
+  r.register('charts',   { help: helpText.CHARTS_HELP,   handler: () => { console.log(helpText.CHARTS_HELP);   process.exit(0); } });
+  r.register('diagrams', { help: helpText.DIAGRAMS_HELP, handler: () => { console.log(helpText.DIAGRAMS_HELP); process.exit(0); } });
+  r.register('videos',   { help: helpText.VIDEOS_HELP,   handler: () => { console.log(helpText.VIDEOS_HELP);   process.exit(0); } });
+  r.register('video',    { help: helpText.VIDEOS_HELP,   handler: () => { console.log(helpText.VIDEOS_HELP);   process.exit(0); } });
+  r.register('apps',     { help: helpText.APPS_HELP,     handler: () => { console.log(helpText.APPS_HELP);     process.exit(0); } });
+  r.register('app',      { help: helpText.APPS_HELP,     handler: () => { console.log(helpText.APPS_HELP);     process.exit(0); } });
   // `sdoc cells` prints the reference; `sdoc cells verify <file>` evaluates a
   // document's tabs headlessly and prints the computed values (the handler
   // calls process.exit with the 0/1/2 result code).
-  r.register('cells',    { handler: (opts) => {
-    if ((opts.file || '').toLowerCase() === 'verify') return cellsVerify.cellsVerifyCommand(opts);
+  r.register('cells',    { handlesHelp: true, handler: (opts) => {
+    if (!opts.helpFlag && (opts.file || '').toLowerCase() === 'verify') return cellsVerify.cellsVerifyCommand(opts);
     console.log(helpText.CELLS_HELP); process.exit(0);
   } });
-  r.register('code',     { handler: () => { console.log(helpText.CODE_HELP);     process.exit(0); } });
-  r.register('comments', { handler: () => { console.log(helpText.COMMENTS_HELP); process.exit(0); } });
+  r.register('code',     { help: helpText.CODE_HELP,     handler: () => { console.log(helpText.CODE_HELP);     process.exit(0); } });
+  r.register('comments', { help: helpText.COMMENTS_HELP, handler: () => { console.log(helpText.COMMENTS_HELP); process.exit(0); } });
 
   // Setup / refresh / auto-update.
-  r.register('setup',       { handler: async (opts) => {
-    if (opts.helpFlag) { console.log(setup.SETUP_HELP); process.exit(0); return; }
+  r.register('setup',       { help: setup.SETUP_HELP, handler: async (opts) => {
     await setup.runSetup({
     force: true, yes: !!opts.yesFlag, dryRun: !!opts.dryRunFlag,
     edition: opts.skillEdition, accountId: opts.accountFlag,
@@ -102,14 +101,14 @@ function buildRouter() {
   // feedback mode: Done returns 0, close-without-Done returns 2.
   r.register('feedback', { handler: (opts) => bridgeCommands.feedbackCommand(opts) });
 
-  // `sdoc slides` family — reference text + helper subcommands.
-  r.register('slides',  { handler: (opts) => {
-    if ((opts.file || '').toLowerCase() === 'verify') return slidesVerify.slidesVerifyCommand(opts);
+  // `sdoc slides` family - reference text + helper subcommands.
+  r.register('slides',  { handlesHelp: true, handler: (opts) => {
+    if (!opts.helpFlag && (opts.file || '').toLowerCase() === 'verify') return slidesVerify.slidesVerifyCommand(opts);
     commands.slidesCommand(opts); process.exit(0);
   } });
-  // `sdoc present <file>` — same as the default open flow but enters
+  // `sdoc present <file>` - same as the default open flow but enters
   // fullscreen slide view on load.
-  r.register('present', { handler: (opts) => commands.presentCommand(opts) });
+  r.register('present', { help: helpText.PRESENT_HELP, handler: (opts) => commands.presentCommand(opts) });
 
   // `sdoc share <file>` (URL-only, non-blocking) and the default file-open
   // flow. The default handler starts a Bridge when given a real file path,
@@ -118,8 +117,8 @@ function buildRouter() {
 
   // `sdoc library [enable|disable|status|rebuild]`. No sub-arg opens
   // the library UI.
-  r.register('library',  { handler: async (opts) => { await libraryCommands.libraryCommand(opts); /* libraryOpen blocks */ } });
-  r.register('cloud',    { handler: async (opts) => { await cloudCommands.runCloudCommand(opts); } });
+  r.register('library',  { handlesHelp: true, handler: async (opts) => { await libraryCommands.libraryCommand(opts); /* libraryOpen blocks */ } });
+  r.register('cloud',    { handlesHelp: true, handler: async (opts) => { await cloudCommands.runCloudCommand(opts); } });
 
   r.register(null,       { handler: async (opts) => {
     const cloudFirst = setup.cloudFirstSettings();

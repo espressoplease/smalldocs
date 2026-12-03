@@ -3344,7 +3344,27 @@ SUPPORTED LANGUAGES
   they appear. An unknown language label renders as plain text.
 `;
 
-module.exports = { HELP, COMMENTS_HELP, SCHEMA, CHARTS_HELP, DIAGRAMS_HELP, VIDEOS_HELP, APPS_HELP, CELLS_HELP, CODE_HELP, SLIDES_HELP, SLIDES_CUSTOM_SHAPES_HELP, LIBRARY_HELP };
+const PRESENT_HELP = `
+sdoc present - open a Markdown slide deck in fullscreen presentation mode
+
+USAGE
+  sdoc present <file.md>              Open <file.md> straight into fullscreen slides
+  sdoc present <file.md> --light      Force light theme
+  sdoc present <file.md> --dark       Force dark theme
+  sdoc present <file.md> --url <base> Open against a custom server URL (default: https://smalldocs.org)
+  sdoc present <file.md> --no-open    Print the presentation URL without launching a browser
+  cat deck.md | sdoc present          Present Markdown piped from stdin
+
+BUILDING PRESENTATIONS
+  sdoc slides                         Slide DSL reference (grids, shapes, content)
+  sdoc slides list                    Built-in slide template registry and slot names
+  sdoc slides icons [query]           Lucide icon names available to the \`icon\` shape kind
+  sdoc slides custom-shapes           Raw-shape primitives and design principles reference
+  sdoc slides verify <file.md>        Validate slide syntax and geometry without a browser
+  sdoc slides verify <file.md> --json Machine-readable validation output for agents
+`;
+
+module.exports = { HELP, COMMENTS_HELP, SCHEMA, CHARTS_HELP, DIAGRAMS_HELP, VIDEOS_HELP, APPS_HELP, CELLS_HELP, CODE_HELP, SLIDES_HELP, SLIDES_CUSTOM_SHAPES_HELP, PRESENT_HELP, LIBRARY_HELP };
 
 
 // Keep installed-channel examples consistent with the destination used by commands.

@@ -613,4 +613,56 @@ module.exports = function(harness) {
     assert.ok(overriddenColors.has('_sd_ctrl-p-color'));
     assert.ok(overriddenColors.has('_sd_ctrl-list-color'));
   });
+
+  test('CommandRouter: helpFlag prints verb help or defaultHelp without invoking handler', () => {
+    let called = false;
+    const printed = [];
+    const origLog = console.log;
+    console.log = (msg) => printed.push(String(msg));
+    try {
+      const r = new cli.CommandRouter({ defaultHelp: 'GLOBAL_HELP' });
+      r.register('present', { help: 'PRESENT_HELP_TEXT', handler: () => { called = true; } });
+      r.register('new', { handler: () => { called = true; } });
+      r.dispatch({ subcommand: 'present', helpFlag: true });
+      r.dispatch({ subcommand: 'new', helpFlag: true });
+    } finally {
+      console.log = origLog;
+    }
+    assert.strictEqual(called, false, 'helpFlag must not execute the command handler');
+    assert.deepStrictEqual(printed, ['PRESENT_HELP_TEXT', 'GLOBAL_HELP']);
+  });
+
+  test('CLI subcommand --help prints help and never launches a browser', () => {
+    const { execFileSync } = require('child_process');
+    const fs = require('fs');
+    const os = require('os');
+    const path = require('path');
+    const cliBin = path.join(__dirname, '..', 'cli', 'bin', 'sdocs-dev.js');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sdocs-help-test-'));
+    const marker = path.join(tmp, 'browser-opened');
+    for (const opener of ['open', 'xdg-open']) {
+      fs.writeFileSync(path.join(tmp, opener), `#!/bin/sh\necho "$*" > "${marker}"\n`, { mode: 0o755 });
+    }
+    const env = { ...process.env, PATH: tmp + ':' + process.env.PATH };
+    try {
+      for (const args of [
+        ['present', '--help'],
+        ['present', '-h'],
+        ['new', '--help'],
+        ['share', '--help'],
+        ['slides', 'verify', '--help'],
+        ['cells', 'verify', '--help'],
+      ]) {
+        const out = execFileSync(process.execPath, [cliBin, ...args], { env, encoding: 'utf8' });
+        assert.ok(out.length > 40, `expected help output for sdoc ${args.join(' ')}`);
+        if (args[0] === 'present') {
+          assert.ok(out.includes('sdoc present <file.md>'), 'present --help should document usage');
+          assert.ok(out.includes('sdoc slides'), 'present --help should point to sdoc slides');
+        }
+      }
+      assert.strictEqual(fs.existsSync(marker), false, 'subcommand --help must never open a browser');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 };

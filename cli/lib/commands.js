@@ -287,6 +287,12 @@ function slidesCommand(opts) {
 // view. Delegates to openCommand with `present: true` set so the URL
 // gets `&present=0` and the browser auto-enters present mode on load.
 function presentCommand(opts) {
+  if (!opts.file && !(opts.files && opts.files.length) && process.stdin.isTTY) {
+    const helpText = require('./help-text');
+    console.error('sdoc present: pass a markdown file (or pipe one in).');
+    console.error(helpText.PRESENT_HELP);
+    process.exit(1);
+  }
   return openCommand(Object.assign({}, opts, { present: true }));
 }
 
