@@ -77,9 +77,11 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   const mcpMethod = page.locator('[data-hg-view="install"] .homepage-mcp');
   await expect(mcpMethod).toBeVisible();
   await mcpMethod.locator('> summary').click();
+  await expect(mcpMethod.locator('[data-install-field="mcp-prompt"]')).toContainText('Connect SmallDocs Cloud to this agent via MCP.');
   await expect(mcpMethod.locator('[data-install-field="mcp-url"]')).toContainText('/mcp');
   await expect(mcpMethod.locator('[data-install-field="mcp-claude"]')).toContainText('claude mcp add --transport http smalldocs');
   await expect(mcpMethod.locator('[data-install-field="mcp-codex"]')).toContainText('codex mcp add smalldocs --url');
+  await expect(mcpMethod.locator('[data-install-field="mcp-antigravity"]')).toContainText('"mcpServers":{"smalldocs":{"url":');
 
   // Talk to sales and back
   await page.locator('[data-hg-view="install"] [data-hg-goto="sales"]').click();

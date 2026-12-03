@@ -102,6 +102,14 @@
     var mcpUrl = origin + '/mcp';
     var mcpClaude = 'claude mcp add --transport http smalldocs ' + mcpUrl;
     var mcpCodex = 'codex mcp add smalldocs --url ' + mcpUrl;
+    var mcpAntigravity = '{"mcpServers":{"smalldocs":{"url":"' + mcpUrl + '"}}}';
+    var mcpPrompt = 'Connect SmallDocs Cloud to this agent via MCP.\n\n'
+      + 'Add the remote Streamable HTTP MCP server named `smalldocs` at ' + mcpUrl + ' (OAuth 2.1):\n'
+      + '- In Claude Code: run `' + mcpClaude + '` and then authenticate with `claude mcp login smalldocs`.\n'
+      + '- In Codex: run `' + mcpCodex + '`.\n'
+      + '- In Antigravity: add `"smalldocs": { "url": "' + mcpUrl + '" }` under `mcpServers` in `~/.gemini/config/mcp_config.json`.\n'
+      + '- In Cursor, Windsurf, or another MCP client: add `' + mcpUrl + '` as a remote HTTP MCP server in MCP settings.\n\n'
+      + 'Wait while I sign in and approve access in my browser. Once connected, call `list_libraries` and `get_authoring_guide` (topic `overview`), then create one short getting-started SmallDoc in my Cloud library with meaningful tags and share its URL.';
     return {
       install_command: install,
       skill_command: setup,
@@ -109,6 +117,8 @@
       mcp_url: mcpUrl,
       mcp_claude_command: mcpClaude,
       mcp_codex_command: mcpCodex,
+      mcp_antigravity_config: mcpAntigravity,
+      mcp_prompt: mcpPrompt,
       connection_prompt: 'I have installed SmallDocs on this computer. ' + readSkill + (environment ? ' Use this Cloud server: `' + environment + '`.' : '') + '\n\nConnect me to ' + origin + '. Let me sign in and approve the connection in my browser when needed. ' + destination + '\n\nFollow "First setup and tour" in the skill to create and open one tagged document from ' + origin + '/public/getting-started.md.',
       prompt: 'Install SmallDocs Cloud for me and show me a tour.\n\n'
         + 'Install or update the CLI: `' + install + '`.'
@@ -123,14 +133,19 @@
   var CHECK_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>';
   var DISCLOSURE_ICON = '<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
-  function cloudMcpContent(instructions, escape, command) {
-    return '<p class="sdoc-install-note sdoc-install-lead">Connect Claude, ChatGPT, Cursor, Codex, or another MCP client directly to SmallDocs Cloud without installing the CLI.</p>'
+  function cloudMcpContent(instructions, escape, command, copyButton) {
+    return '<p class="sdoc-install-note sdoc-install-lead">Connect Claude, ChatGPT, Cursor, Codex, Antigravity, or another MCP client directly to SmallDocs Cloud without installing the CLI.</p>'
+      + '<div class="sdoc-install-prompt"><div class="sdoc-install-prompt-head"><span>Copy MCP setup prompt</span>' + copyButton('mcp-prompt', 'Copy MCP setup prompt') + '</div>'
+      + '<pre data-install-field="mcp-prompt" data-home-mcp-prompt>' + escape(instructions.mcp_prompt) + '</pre></div>'
+      + '<p class="sdoc-install-note">Paste into your coding agent, or configure manually below.</p>'
       + '<p class="sdoc-install-label">Remote MCP server URL (OAuth 2.1)</p>'
       + command('mcp-url', 'Copy MCP URL', instructions.mcp_url)
       + '<p class="sdoc-install-label">Claude Code</p>'
       + command('mcp-claude', 'Copy Claude Code command', instructions.mcp_claude_command)
       + '<p class="sdoc-install-label">Codex</p>'
       + command('mcp-codex', 'Copy Codex command', instructions.mcp_codex_command)
+      + '<p class="sdoc-install-label">Antigravity (~/.gemini/config/mcp_config.json)</p>'
+      + command('mcp-antigravity', 'Copy Antigravity MCP config', instructions.mcp_antigravity_config)
       + '<p class="sdoc-install-note">On first connect, your client opens your browser to sign in and approve access. Revoke any time in Connected machines.</p>';
   }
 
@@ -145,7 +160,7 @@
       return '<div class="sdoc-install-command"><code data-install-field="' + field + '" data-home-' + field + '>' + escape(value) + '</code>' + copyButton(field, label) + '</div>';
     }
     return '<div class="sdoc-install" data-home-mcp>'
-      + cloudMcpContent(instructions, escape, command)
+      + cloudMcpContent(instructions, escape, command, copyButton)
       + '<p class="sdoc-install-status" data-install-copy-status role="status" aria-live="polite"></p>'
       + '</div>';
   }
@@ -173,7 +188,7 @@
       + '<h2>Or let your agent install both</h2><p>Copy this prompt into your coding agent. It will install SmallDocs and create your first document.</p></div>' : '';
     var mcp = (onboarding || accountPage)
       ? '<details class="sdoc-install-method" data-install-method="mcp"><summary>Connect via MCP' + DISCLOSURE_ICON + '</summary>'
-        + '<div class="sdoc-install-content">' + cloudMcpContent(instructions, escape, command) + '</div></details>'
+        + '<div class="sdoc-install-content">' + cloudMcpContent(instructions, escape, command, copyButton) + '</div></details>'
       : '';
     var manual = '<details class="sdoc-install-method" data-install-method="manual"><summary>' + (onboarding ? 'Connect after installing yourself' : 'Install yourself') + DISCLOSURE_ICON + '</summary>'
       + '<div class="sdoc-install-content"' + (accountPage ? ' id="install-command"' : '') + '>'
@@ -235,11 +250,13 @@
           button.classList.add('done');
           button.setAttribute('aria-label', 'Copied');
           button.title = 'Copied';
-          status.textContent = field === 'prompt' || field === 'connect' || field === 'try'
+          status.textContent = field === 'prompt' || field === 'connect' || field === 'try' || field === 'mcp-prompt'
             ? 'Prompt copied. Paste it into your coding agent.'
             : field === 'mcp-url'
               ? 'MCP URL copied.'
-              : 'Command copied.';
+              : field === 'mcp-antigravity'
+                ? 'Config copied.'
+                : 'Command copied.';
           if (typeof onCopy === 'function') {
             try { onCopy(field); } catch (_) {}
           }
