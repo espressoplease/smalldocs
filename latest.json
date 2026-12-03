@@ -1,6 +1,6 @@
 {
-  "commit": "4b7d14df37736eb0e8e55e63afb45e887bb73ba5",
-  "builtAt": "2026-12-02T11:16:34Z",
+  "commit": "fd05f76b1eb80bc57b63da3a90401861d0f2e389",
+  "builtAt": "2026-12-03T11:56:20Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -184,6 +184,11 @@
       "bytes": 3959
     },
     {
+      "path": "/cloud-oauth-authorize.html",
+      "sha256": "3065fe1d880ae3cbdefd42834138355327c6d1dc78a722c23f8e5a3a71474e97",
+      "bytes": 2647
+    },
+    {
       "path": "/cloud-pricing.js",
       "sha256": "316694efd0c1a508e13d38c3d3e9be74253faab1cb3a2b8c25cc0a57bc91c32c",
       "bytes": 4060
@@ -295,8 +300,8 @@
     },
     {
       "path": "/css/cli-setup.css",
-      "sha256": "5ce3ad46eed49952d0845ab06119e74cebbfe477d9ef33612edeb719cf845fb5",
-      "bytes": 5118
+      "sha256": "4cc49e7aa911ad4257ec81fd1b1571841ee7d44400ac8f1ac78d00441aa853fc",
+      "bytes": 5307
     },
     {
       "path": "/css/cloud-admin.css",
@@ -330,8 +335,8 @@
     },
     {
       "path": "/css/cloud-sign-in.css",
-      "sha256": "c0934195c4af3713ae42b4c3ca134273467f310617a69a5c76d19db105a0cffb",
-      "bytes": 9668
+      "sha256": "69f7d41d7fcbe19cdce0b46de5486a9ff32966dcb975f2b142154657e03beb2e",
+      "bytes": 9862
     },
     {
       "path": "/css/cloud-ui-lab.css",
@@ -365,8 +370,8 @@
     },
     {
       "path": "/css/homepage-grid.css",
-      "sha256": "9d6b3d49e6e556f2d5745b4d95262b63ff54accf1544ea75bb9b2f25ff7e00d7",
-      "bytes": 24158
+      "sha256": "9093102c962a6a8f7f954112c7169bdce9366fef1e44d3b175784620bb9caea0",
+      "bytes": 24429
     },
     {
       "path": "/css/homepage-next.css",
@@ -600,13 +605,13 @@
     },
     {
       "path": "/homepage-grid.html",
-      "sha256": "23e7eb8bb5a80665f54fb69e303ee84eababa2d4abb3c5faa7a6f503f1c03118",
-      "bytes": 62459
+      "sha256": "f5988ecb1bab693ba261f02c72e173227c6c1c00dd175e5d144412eebdd7779d",
+      "bytes": 62918
     },
     {
       "path": "/homepage-grid.js",
-      "sha256": "9158891f774ce49d08932d74c8451c6a081ff3663b5055470b25b4bbf9951277",
-      "bytes": 17600
+      "sha256": "f5a82b6a98a68837c23c05e22f6c7f4d7fbb408d50483b9461f427d4b5ac1ed5",
+      "bytes": 17910
     },
     {
       "path": "/homepage-next.html",
@@ -825,8 +830,8 @@
     },
     {
       "path": "/sdocs-cli-setup.js",
-      "sha256": "05cc4c6f73154aadccd8b4183add9c8b40e32034a6bda8a0cb86574ecceb943b",
-      "bytes": 23621
+      "sha256": "e94f061d93154b40388530e8154a268991814f5a4d06f54067aab3fb413134df",
+      "bytes": 26128
     },
     {
       "path": "/sdocs-cloud-account-selection.js",
@@ -1275,8 +1280,8 @@
     },
     {
       "path": "/sw.js",
-      "sha256": "b8f078438604abf776050eddb180b32ba7915e1827e5cb5c2790cfb363c10220",
-      "bytes": 8643
+      "sha256": "c9df3f0dd98ca7faac7e8fdfae8a21e31f1a821307282cbf1479f52eddfa8851",
+      "bytes": 8826
     },
     {
       "path": "/trust.html",
