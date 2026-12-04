@@ -538,10 +538,6 @@ a { color: inherit; }
 }
 
 /* Why SmallDocs view */
-.hg-why-lead {
-  margin-top: 8px;
-  color: var(--ink);
-}
 .hg-why-list {
   margin-top: 20px;
   padding-left: 22px;
