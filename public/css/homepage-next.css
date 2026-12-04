@@ -178,6 +178,25 @@
 .sample-group-heading { margin: 0 0 2px; font-size: 18px; line-height: 1.65; font-weight: 500; color: var(--ink-2); }
 .home-next .learn-item[data-sample]:not([data-sample-standard]) { background: var(--sample-background); }
 .home-next .learn-item[data-sample]:not([data-sample-standard]):hover { background: color-mix(in srgb, var(--sample-background) 88%, var(--ink) 12%); }
+.home-next .learn-item-content { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home-next .learn-item-prompt { flex: 1; min-width: 0; }
+.home-next .learn-item-formats { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; padding: 6px 4px; margin: -6px -4px; }
+.home-next .learn-item-dots { display: inline-flex; align-items: center; gap: 5px; transition: opacity .18s ease, transform .18s ease; }
+.home-next .learn-item-words { position: absolute; right: 0; top: 50%; transform: translateY(-50%) scale(0.92); transform-origin: right center; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(27, 24, 21, .08); font-size: 12.5px; line-height: 1.3; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 3; transition: opacity .18s ease, transform .18s cubic-bezier(.2, 1.15, .4, 1); }
+.home-next .learn-item-formats:hover .learn-item-dots { opacity: 0; transform: scale(0.75); }
+.home-next .learn-item-formats:hover .learn-item-words { opacity: 1; pointer-events: auto; transform: translateY(-50%) scale(1); }
+.home-next .hg-fmt-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.home-next .hg-fmt-sep { color: var(--ink-3); }
+.home-next .hg-fmt { font-weight: 400; }
+.home-next .hg-fmt-text     { color: #0D9488; }
+.home-next .hg-fmt-code     { color: #2563EB; }
+.home-next .hg-fmt-sheets   { color: #16A34A; }
+.home-next .hg-fmt-charts   { color: #E08615; }
+.home-next .hg-fmt-slides   { color: #9333EA; }
+.home-next .hg-fmt-diagrams { color: #0284C7; }
+.home-next .hg-fmt-forms    { color: #EA580C; }
+.home-next .hg-fmt-widgets  { color: #E11D74; }
+.home-next .hg-fmt-math     { color: #4F46E5; }
 
 @media (max-width: 620px) {
   .home-next .hero-display { font-size: 28px; }

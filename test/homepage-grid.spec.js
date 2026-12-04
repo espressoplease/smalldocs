@@ -55,14 +55,15 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   // Why SmallDocs
   await page.locator('[data-hg-goto="learn-why"]').click();
   await expect(page.locator('[data-hg-view="learn-why"]')).toBeVisible();
-  await expect(page.locator('[data-hg-view="learn-why"] .hg-why-list li')).toHaveCount(3);
+  await expect(page.locator('[data-hg-view="learn-why"] .hg-why-list > li')).toHaveCount(4);
+  await expect(page.locator('[data-hg-view="learn-why"] .hg-why-prompts li')).toHaveCount(4);
   await expect(page.locator('[data-hg-view="learn-why"] .hg-install-pill')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();
 
   // Sample documents
   await page.locator('[data-hg-view="learn"] [data-hg-goto="learn-samples"]').click();
-  await expect(page.locator('[data-hg-view="learn-samples"] .learn-item')).toHaveCount(10);
+  await expect(page.locator('[data-hg-view="learn-samples"] .learn-item')).toHaveCount(14);
   await expect(page.locator('[data-hg-view="learn-samples"] .hg-install-pill')).toBeVisible();
 
   // Escape steps back to Learn More

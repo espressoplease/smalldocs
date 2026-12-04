@@ -5,6 +5,7 @@
     "length": "Medium",
     "prompt": "sdoc me an idempotent order API design",
     "source": "idempotent-order-api.md",
+    "formats": ["text", "code", "diagrams"],
     "background": "#FFFFFF",
     "standardStyle": true
   },
@@ -14,6 +15,7 @@
     "length": "Short",
     "prompt": "sdoc me a bug report for a date picker showing the wrong day",
     "source": "date-picker-bug-report.md",
+    "formats": ["text", "code", "diagrams"],
     "background": "#F1F5FA"
   },
   {
@@ -22,13 +24,24 @@
     "length": "Long",
     "prompt": "sdoc me a study of retry amplification with a working model",
     "source": "retry-amplification-study.md",
+    "formats": ["text", "code", "spreadsheets", "charts", "diagrams", "math"],
     "background": "#EFF5F6"
+  },
+  {
+    "category": "Engineering",
+    "title": "RFC: move session storage from Postgres to Redis",
+    "length": "Medium",
+    "prompt": "sdoc me a cache migration RFC with an architecture diagram, rollout code and a team sign-off form",
+    "source": "cache-migration-rfc.md",
+    "formats": ["text", "code", "spreadsheets", "diagrams", "forms"],
+    "background": "#F2F4F8"
   },
   {
     "category": "Science",
     "title": "Palmer penguins: body mass, flipper length and species",
     "prompt": "sdoc me a scientific analysis of the Palmer penguins dataset",
     "url": "https://smalldocs.org/s/YrJDCfCD8-6j_uRE0pNCbI#k=odJRxWOIySVVS6QezFq_Kup8Hqw1j2s5lecv1xC_KQ0",
+    "formats": ["text", "code", "spreadsheets", "charts", "diagrams", "math"],
     "background": "#F7F8F4"
   },
   {
@@ -37,20 +50,32 @@
     "prompt": "sdoc me an evidence review of AlphaFold 3",
     "background": "#FFFFFF",
     "standardStyle": true,
-    "source": "alphafold3-benchmark-audit.md"
+    "source": "alphafold3-benchmark-audit.md",
+    "formats": ["text", "code", "spreadsheets", "charts", "diagrams", "math"]
   },
   {
     "category": "Science",
     "title": "LLMs as a cognitive virus: the paper in five slides",
     "prompt": "sdoc me a visual explanation of the LLMs as a Cognitive Virus paper",
     "url": "https://smalldocs.org/s/3PsKm-OLGfJzZISD6bd5Dd#k=LPC2tAzfdFzj-Juho89eHe5KeQPpwcLKrt9zC9_YQc4",
+    "formats": ["text", "slides"],
     "background": "#F7F5EF"
+  },
+  {
+    "category": "Science",
+    "title": "Protocol review: adaptive sample size for a Phase II sleep trial",
+    "length": "Medium",
+    "prompt": "sdoc me a trial protocol review with power calculations, a chart and an ethics sign-off form",
+    "source": "clinical-trial-protocol-review.md",
+    "formats": ["text", "spreadsheets", "charts", "diagrams", "forms"],
+    "background": "#F3F7F4"
   },
   {
     "category": "Finance",
     "title": "Costco's cash engine: an analysis of audited 2025 accounts",
     "prompt": "sdoc me an analysis of Costco's cash flow with an editable model",
     "source": "costco-cash-engine.md",
+    "formats": ["text", "code", "spreadsheets", "charts", "diagrams", "math"],
     "background": "#FAF5EB"
   },
   {
@@ -58,13 +83,24 @@
     "title": "Profitable growth can run out of cash",
     "prompt": "sdoc me a visual guide to working capital with a model",
     "source": "working-capital-in-five-slides.md",
+    "formats": ["slides", "spreadsheets", "charts"],
     "background": "#F6F0EC"
+  },
+  {
+    "category": "Finance",
+    "title": "Pricing proposal: moving from per-seat to team tiers",
+    "length": "Medium",
+    "prompt": "sdoc me a pricing tier proposal with an editable revenue model, a chart and an approval form",
+    "source": "q3-pricing-decision.md",
+    "formats": ["text", "spreadsheets", "charts", "forms"],
+    "background": "#F9F6EE"
   },
   {
     "category": "Mathematics",
     "title": "Simpson's paradox: when two correct comparisons disagree",
     "prompt": "sdoc me a worked proof of Simpson's paradox with an editable model",
     "source": "simpsons-paradox.md",
+    "formats": ["text", "math", "spreadsheets", "charts"],
     "background": "#F2F6EE"
   },
   {
@@ -72,6 +108,16 @@
     "title": "Newton's method: a proof and a counterexample",
     "prompt": "sdoc me a proof of quadratic convergence for Newton's square-root method and a failure case",
     "source": "newton-convergence.md",
+    "formats": ["text", "math", "code", "spreadsheets", "charts"],
     "background": "#F5F1F8"
+  },
+  {
+    "category": "Mathematics",
+    "title": "Base rates in screening: why a 99% sensitive test still misses",
+    "length": "Medium",
+    "prompt": "sdoc me an interactive Bayes' theorem note with a live calculator, a chart and a check-in form",
+    "source": "bayes-screening-workshop.md",
+    "formats": ["text", "math", "spreadsheets", "charts", "forms"],
+    "background": "#F1F4F9"
   }
 ]

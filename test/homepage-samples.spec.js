@@ -87,7 +87,7 @@ test('mathematics workbooks expose the reversal and the convergent square-root r
 test('homepage links retain the document sources, original science URLs and background colours', async ({ page }) => {
   await page.goto('/home-next');
   const links = page.locator('[data-sample]');
-  await expect(links).toHaveCount(10);
+  await expect(links).toHaveCount(14);
   await expect(page.locator('#learn .trouble')).toHaveCount(0);
   await expect(page.locator('#learn a[href="/runnable-html"], #learn a[href="/developers"]')).toHaveCount(0);
   expect(await links.locator('.learn-item-prompt').allTextContents()).toEqual(samples.map(sample => '“' + sample.prompt + '”'));
@@ -140,6 +140,11 @@ for (const width of [390, 1440]) {
       if (diagramCount) {
         await expect(page.locator('.sdoc-mermaid-stage > svg')).toHaveCount(diagramCount, { timeout: 15000 });
         await expect(page.locator('.sdoc-mermaid-error-msg')).toHaveCount(0);
+      }
+      const formCount = [...body.matchAll(/~~~form\n/g)].length;
+      if (formCount) {
+        await expect(page.locator('.sdoc-form')).toHaveCount(formCount);
+        await expect(page.locator('.sdoc-form-error')).toHaveCount(0);
       }
       if (sample.category === 'Mathematics') {
         await expect(page.locator('#_sd_rendered .katex').first()).toBeVisible();

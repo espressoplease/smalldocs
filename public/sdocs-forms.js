@@ -466,6 +466,19 @@ function handleSubmit(form, block, buttonSpec, token) {
     };
   }
   form.dispatchEvent(ev);
+
+  if (!S._bridgeFormSubmitHooked) {
+    var localBtn = form.querySelector('[data-button-name="' + cssAttr(buttonSpec.name) + '"]');
+    var localSub = { by: buttonSpec.name, at: new Date().toISOString(), scope: scope, values: values };
+    form._sdocPersist(values, localSub);
+    if (localBtn) {
+      setButtonState(localBtn, 'sent');
+      recordSavedLine(localBtn, 'this page');
+      setTimeout(function () {
+        if (localBtn.isConnected && !localBtn.classList.contains('is-locked')) setButtonState(localBtn, 'idle');
+      }, 1200);
+    }
+  }
 }
 
 function readField(form, field) {
