@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-12-04T21:42:00.429Z",
+  "checkedAt": "2026-12-04T21:46:56.406Z",
   "base": "https://smalldocs.org",
-  "commit": "f27e7b6538e8dd7641569daa5c3e8edf97e7c028",
-  "commitShort": "f27e7b6",
+  "commit": "3022e59274ef064b8cbc483f45b65e1cb60adf7f",
+  "commitShort": "3022e59",
   "result": "ok",
-  "totalFiles": 263,
-  "matched": 263,
+  "totalFiles": 267,
+  "matched": 267,
   "mismatches": [],
-  "manifestUrl": "https://raw.githubusercontent.com/espressoplease/smalldocs/trust-manifests/f27e7b6538e8dd7641569daa5c3e8edf97e7c028.json"
+  "manifestUrl": "https://raw.githubusercontent.com/espressoplease/smalldocs/trust-manifests/3022e59274ef064b8cbc483f45b65e1cb60adf7f.json"
 }
