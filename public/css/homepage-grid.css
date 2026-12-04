@@ -403,11 +403,11 @@ a { color: inherit; }
   outline-offset: 2px;
 }
 
-/* Learn More Grid (Why banner + 2x2 Grid) */
+/* Learn More Grid */
 .hg-learn-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto 1fr 1fr;
+  grid-auto-rows: 1fr;
   gap: 16px;
 }
 .hg-tile {
@@ -469,6 +469,7 @@ a { color: inherit; }
   justify-content: center;
   flex-shrink: 0;
 }
+.hg-tile-why .hg-tile-icon     { background: #F3EEFD; color: #5B3FD1; }
 .hg-tile-samples .hg-tile-icon { background: #EAF2FE; color: #1D4ED8; }
 .hg-tile-video .hg-tile-icon   { background: #FEF3DC; color: #B45309; }
 .hg-tile-try .hg-tile-icon     { background: #E6F6EC; color: #15803D; }
@@ -512,32 +513,6 @@ a { color: inherit; }
 }
 .hg-tile:active .hg-tile-arrow {
   transform: scale(0.96);
-}
-.hg-tile-why {
-  grid-column: 1 / -1;
-  min-height: 0;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.hg-tile-why:hover::before {
-  transform: translateZ(0) scale(1.008, 1.028);
-}
-.hg-tile-why-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  min-width: 0;
-}
-.hg-tile-why .hg-tile-arrow {
-  margin-top: 0;
-  align-self: center;
-  flex-shrink: 0;
-}
-.hg-tile-why .hg-tile-icon {
-  background: #F3EEFD;
-  color: #5B3FD1;
 }
 
 /* Spacious Drill-Down Content Card */
@@ -1040,14 +1015,6 @@ a { color: inherit; }
   }
   .hg-square { min-height: 196px; padding: 22px; border-radius: 20px; }
   .hg-tile { min-height: 144px; padding: 20px; border-radius: 18px; }
-  .hg-tile-why {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 14px;
-  }
-  .hg-tile-why-head { flex-direction: column; gap: 14px; }
-  .hg-tile-why .hg-tile-arrow { margin-top: auto; align-self: flex-end; }
   .hg-card { padding: 22px 18px 24px; border-radius: 18px; }
   .hg-why-list { padding-left: 20px; gap: 14px; }
   .hg-why-list li { font-size: 16px; }
