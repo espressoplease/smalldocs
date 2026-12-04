@@ -164,7 +164,7 @@ a { color: inherit; }
 }
 .hg-sticker-github strong { margin: 0; line-height: 1; }
 .hg-sticker-github-label { display: block; font-size: 1.12em; line-height: 1.15; }
-.hg-sticker-github a { text-decoration: underline; text-underline-offset: .15em; }
+.hg-sticker-github a { text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
 .hg-sticker-github a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 .hg-title {

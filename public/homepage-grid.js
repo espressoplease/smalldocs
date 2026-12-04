@@ -408,6 +408,7 @@
       if (Math.abs(pvX) > 45) {
         for (let i = 0; i < balls.length; i++) {
           const ball = balls[i];
+          if (event.target && event.target.closest && event.target.closest('a') && ball.el.contains(event.target)) continue;
           const cy = floorY - ball.r;
           const dist = Math.hypot(px - ball.x, py - cy);
           if (dist <= ball.r + 6) {
@@ -438,13 +439,13 @@
 
     ball.el.addEventListener('pointerdown', event => {
       if (event.button !== 0 || reducedMotion.matches) return;
+      if (event.target && event.target.closest && event.target.closest('a')) return;
       const rect = container.getBoundingClientRect();
       const px = event.clientX - rect.left;
       suppressClick = false;
       ball.dragged = true;
       ball.vx = 0;
       ball.el.classList.add('is-dragging');
-      try { ball.el.setPointerCapture(event.pointerId); } catch (_) {}
       drag = {
         ball,
         pointerId: event.pointerId,
@@ -457,36 +458,38 @@
       };
       startLoop();
     });
-
-    ball.el.addEventListener('pointermove', event => {
-      if (!drag || drag.ball !== ball || drag.pointerId !== event.pointerId) return;
-      if (Math.abs(event.clientX - drag.startX) >= 6) {
-        drag.moved = true;
-        drag.markMoved();
-      }
-      const rect = container.getBoundingClientRect();
-      const now = performance.now();
-      const dt = Math.max(0.008, (now - drag.lastT) / 1000);
-      const nextX = Math.min(Math.max(ball.r, width - ball.r), Math.max(ball.r, event.clientX - rect.left + drag.offsetX));
-      const ivx = (nextX - drag.lastX) / dt;
-      ball.vx = ball.vx * 0.4 + Math.max(-MAX_SPEED, Math.min(MAX_SPEED, ivx)) * 0.6;
-      ball.x = nextX;
-      drag.lastX = nextX;
-      drag.lastT = now;
-      startLoop();
-    });
-
-    function release(event) {
-      if (!drag || drag.ball !== ball || drag.pointerId !== event.pointerId) return;
-      ball.dragged = false;
-      ball.el.classList.remove('is-dragging');
-      if (!drag.moved) ball.vx = 0;
-      drag = null;
-      startLoop();
-    }
-    ball.el.addEventListener('pointerup', release);
-    ball.el.addEventListener('pointercancel', release);
   });
+
+  window.addEventListener('pointermove', event => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const ball = drag.ball;
+    if (!drag.moved && Math.abs(event.clientX - drag.startX) >= 6) {
+      drag.moved = true;
+      drag.markMoved();
+    }
+    const rect = container.getBoundingClientRect();
+    const now = performance.now();
+    const dt = Math.max(0.008, (now - drag.lastT) / 1000);
+    const nextX = Math.min(Math.max(ball.r, width - ball.r), Math.max(ball.r, event.clientX - rect.left + drag.offsetX));
+    const ivx = (nextX - drag.lastX) / dt;
+    ball.vx = ball.vx * 0.4 + Math.max(-MAX_SPEED, Math.min(MAX_SPEED, ivx)) * 0.6;
+    ball.x = nextX;
+    drag.lastX = nextX;
+    drag.lastT = now;
+    startLoop();
+  });
+
+  function releaseDrag(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const ball = drag.ball;
+    ball.dragged = false;
+    ball.el.classList.remove('is-dragging');
+    if (!drag.moved) ball.vx = 0;
+    drag = null;
+    startLoop();
+  }
+  window.addEventListener('pointerup', releaseDrag);
+  window.addEventListener('pointercancel', releaseDrag);
 
   measure(true);
   if (document.fonts && document.fonts.ready) {

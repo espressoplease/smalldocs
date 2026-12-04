@@ -10,7 +10,17 @@ test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobil
   await expect(page.locator('body')).toHaveClass(/home-grid/);
   await expect(page.locator('.hg-title')).toHaveText('SmallDocs');
   await expect(page.locator('.hg-square-learn')).toBeVisible();
+  await expect(page.locator('.hg-square-learn .hg-square-dots > span')).toHaveCount(5);
   await expect(page.locator('.hg-square-install')).toBeVisible();
+
+  // Clicking GitHub inside the rolling proof bubble follows the link
+  await page.context().route('https://github.com/**', route => route.fulfill({ status: 200, body: 'ok' }));
+  const [ghPopup] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.locator('.hg-sticker-github a').click(),
+  ]);
+  expect(ghPopup.url()).toBe('https://github.com/espressoplease/smalldocs');
+  await ghPopup.close();
 
   const layout = await page.evaluate(() => {
     const left = document.querySelector('.hg-left').getBoundingClientRect();
