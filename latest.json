@@ -1,6 +1,6 @@
 {
-  "commit": "f27e7b6538e8dd7641569daa5c3e8edf97e7c028",
-  "builtAt": "2026-12-04T16:45:38Z",
+  "commit": "35ec8d185f83cb8667a7fac947e0b19460f942bb",
+  "builtAt": "2026-12-04T21:41:43Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -370,13 +370,13 @@
     },
     {
       "path": "/css/homepage-grid.css",
-      "sha256": "4e4a05cdf5cb93a1b7264b77f271e46c3ff2c83dda29022bd14443f0e14a6d03",
-      "bytes": 25734
+      "sha256": "3f951c5e49064d0698f1d958599b1411fc16d7e01b6db31b802e40ae461cb492",
+      "bytes": 27991
     },
     {
       "path": "/css/homepage-next.css",
-      "sha256": "182412c06c45adfa74d97a12180941252e21070aff36156625195bf81c13b2a7",
-      "bytes": 11103
+      "sha256": "07be8e23751b0621464d024003d7e21d62183a89f5045d3e4d471e400abbaeda",
+      "bytes": 12992
     },
     {
       "path": "/css/homepage-video.css",
@@ -539,6 +539,21 @@
       "bytes": 20018
     },
     {
+      "path": "/homepage/examples/bayes-screening-workshop.md",
+      "sha256": "08fa97e283686a64283f8ad189c539813a34f8d3831fb2ba0d90d0920c1c4f07",
+      "bytes": 3111
+    },
+    {
+      "path": "/homepage/examples/cache-migration-rfc.md",
+      "sha256": "d27c6603f8aa66db4141c326e5349a01f070f187dcbfa863f2c705c1f13e6dd7",
+      "bytes": 3064
+    },
+    {
+      "path": "/homepage/examples/clinical-trial-protocol-review.md",
+      "sha256": "315e5b7d0f28c7198d63cf88b71a97d852066a2311db94521bc0ace1a8dff278",
+      "bytes": 3272
+    },
+    {
       "path": "/homepage/examples/costco-cash-engine.md",
       "sha256": "fdf1921b0321979e62920815bd50187caf416f9abf268bacc39b55f70d03a18e",
       "bytes": 9175
@@ -559,14 +574,19 @@
       "bytes": 4873
     },
     {
+      "path": "/homepage/examples/q3-pricing-decision.md",
+      "sha256": "baaec3ac15584b803f8d4346e6ac6c94c6ae41abd4c924f1ba6d648fbca9748c",
+      "bytes": 3529
+    },
+    {
       "path": "/homepage/examples/retry-amplification-study.md",
       "sha256": "47718be7829d6d98460c2cfb85e2677bd05f107956ebdabd2177a5b31b915c20",
       "bytes": 9291
     },
     {
       "path": "/homepage/examples/samples.json",
-      "sha256": "37f39340e43994c61417b3bf616d82b8fcbecaa22515033e55d0165473846e07",
-      "bytes": 2773
+      "sha256": "301e9a1253025e110b5870cd1398b44e9eb72145f784cd04e203759d3d98b555",
+      "bytes": 4940
     },
     {
       "path": "/homepage/examples/simpsons-paradox.md",
@@ -605,8 +625,8 @@
     },
     {
       "path": "/homepage-grid.html",
-      "sha256": "8ee84732ab2a91fe015fe3d8f75db2cd28a663df36880801bf734bb2aa8b8e8e",
-      "bytes": 65676
+      "sha256": "ec2dafbc70b1dceb10536c3f4f25494d50558fd9c0b789a5952b330e0cb16543",
+      "bytes": 89401
     },
     {
       "path": "/homepage-grid.js",
@@ -615,8 +635,8 @@
     },
     {
       "path": "/homepage-next.html",
-      "sha256": "746c8b6472cd063821c9ca952043cbc409d7bb5ec83fe39283a6aa6e142d664a",
-      "bytes": 77033
+      "sha256": "d1bd3b16f997b28d221221727f886221801f62b4db6d44415d96f4a65c9e71f9",
+      "bytes": 98691
     },
     {
       "path": "/homepage-next.js",
@@ -990,8 +1010,8 @@
     },
     {
       "path": "/sdocs-forms.js",
-      "sha256": "c17ca606a5b53ef0f0182d2444664265475ddea25af1365aae1fbc5e9f15c32c",
-      "bytes": 24812
+      "sha256": "ac0740a8392ca19f170a5e8bab3daa097cb9632701c7009ded644b4ac32e8995",
+      "bytes": 25366
     },
     {
       "path": "/sdocs-highlight-core.js",
