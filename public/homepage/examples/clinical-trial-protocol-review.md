@@ -16,7 +16,7 @@ styles:
 
 This briefing summarizes a proposed two-arm randomized trial testing whether an evening blue-light filter reduces sleep-onset latency by at least 15 minutes over eight weeks.
 
-All protocol figures below are illustrative for demonstrating a blended scientific review document combining trial flow, editable power calculations, a power curve and a committee review form.
+All protocol figures below are illustrative for demonstrating a blended scientific review document combining trial flow, editable power calculations, a power curve and a form to steer the next simulation pass.
 
 ## Trial design and interim gate
 
@@ -67,29 +67,29 @@ Total participants to enroll,=B8*2
 
 At 63 completers per arm (148 total enrolled allowing for 15% attrition), the study clears 85% power for a 15-minute effect and exceeds 97% power if the true reduction reaches 20 minutes.
 
-## Ethics and protocol review
+## Steer the next simulation pass
 
-Record your committee feedback below. In SmallDocs Cloud or a local `sdoc feedback` session, answers save directly into the protocol document.
+Choose which assumptions and sensitivity checks your agent should model next. In SmallDocs Cloud or a local `sdoc feedback` session, your choices save directly into the document.
 
 ~~~form
-id: protocol-ethics-review
+id: protocol-simulation-choices
 fields:
-  - name: determination
+  - name: assumption_branch
     type: radio
-    label: Committee determination
-    options: [Approve protocol, Approve with minor revisions, Defer to full board]
+    label: Which effect-size model should I simulate next?
+    options: ["Conservative 15-min reduction", "Pilot 20-min reduction", "Subgroup split by baseline severity"]
     required: true
-    default: Approve with minor revisions
+    default: "Conservative 15-min reduction"
 
-  - name: checks
+  - name: sensitivity_checks
     type: checkbox
-    label: Protocol checks completed
-    options: [Participant consent wording verified, Interim futility boundary documented, Adverse-event reporting window set, De-identified actigraphy export confirmed]
-    default: [Participant consent wording verified, Interim futility boundary documented]
+    label: Sensitivity analyses to add
+    options: [25% dropout stress test, Week-4 futility boundary sweep, Non-parametric Wilcoxon power check, Age-adjusted covariate model]
+    default: [25% dropout stress test, Week-4 futility boundary sweep]
 
-  - name: min_power
+  - name: target_power
     type: number
-    label: Minimum acceptable power (%)
+    label: Target power floor (%)
     min: 70
     max: 99
     step: 1
@@ -97,12 +97,12 @@ fields:
 
   - name: comments
     type: textarea
-    label: Reviewer comments for investigators
+    label: Notes for the next analysis pass
     rows: 3
-    placeholder: "Note any wording revisions, endpoint clarifications, or safety conditions..."
+    placeholder: "Call out exclusion criteria, secondary endpoints, or prior studies to compare against..."
 
 buttons:
-  - name: record_review
-    label: Record review
-    help: "Saves committee feedback directly into this document."
+  - name: run_next_pass
+    label: Send choices to agent
+    help: "Saves your simulation parameters directly into this document."
 ~~~

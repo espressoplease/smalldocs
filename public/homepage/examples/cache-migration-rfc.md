@@ -14,7 +14,7 @@ styles:
 
 Session lookups account for 38% of primary database reads during weekday peaks. Moving active session tokens to Redis frees Postgres headroom without changing client cookies or sign-in semantics.
 
-This is an illustrative engineering RFC showing a blended SmallDoc: architecture flow, rollout code, editable capacity estimates and a team sign-off form.
+This is an illustrative engineering RFC showing a blended SmallDoc: architecture flow, rollout code, editable capacity estimates and a form to tell your agent what to build next.
 
 ## Rollout sequence
 
@@ -63,39 +63,41 @@ Total Postgres session ops/s,=B4+B5,=C4+C5,=D4+D5
 Ops freed on primary DB,0,=B6-C6,=B6-D6
 ~~~
 
-## Team sign-off
+## Tell the agent what to migrate first
 
-Review the rollout plan above and record your decision. In a Cloud document or `sdoc feedback` session, your answers write straight back into this file for your agent or team to read.
+Pick the first service, rollout strategy and guardrails below. In a Cloud document or `sdoc feedback` session, your choices write straight back into this file so your agent can scaffold the exact PR you want.
 
 ~~~form
-id: cache-rfc-signoff
+id: cache-migration-plan
 fields:
-  - name: decision
+  - name: first_service
     type: radio
-    label: Decision
-    options: [Approve for staging, Approve with changes, Hold for discussion]
+    label: Which service should I migrate to Redis first?
+    options: [Auth API (highest read QPS), Checkout API (lowest blast radius), Background workers]
     required: true
-    default: Approve for staging
+    default: Checkout API (lowest blast radius)
 
-  - name: prerequisites
+  - name: rollout_mode
+    type: radio
+    label: Rollout strategy for the first PR
+    options: [Shadow reads only first, Dual-write with Postgres fallback, Direct Redis cutover in staging]
+    required: true
+    default: Dual-write with Postgres fallback
+
+  - name: guardrails
     type: checkbox
-    label: Required before cutover
-    options: [Redis failover drill, Eviction alert on memory > 70%, 48h shadow-read diff check, Updated on-call runbook]
-    default: [Redis failover drill, Updated on-call runbook]
-
-  - name: cutover_date
-    type: date
-    label: Proposed production cutover
-    default: "2026-05-18"
+    label: Guardrails to include in the PR
+    options: [Automatic fallback circuit breaker, Shadow-read mismatch logger, Eviction alert at 70% memory, Local failover load test]
+    default: [Automatic fallback circuit breaker, Shadow-read mismatch logger]
 
   - name: notes
     type: textarea
-    label: Review notes or risks
+    label: Extra constraints before I start coding
     rows: 3
-    placeholder: "Call out edge cases, metrics to watch, or rollback concerns..."
+    placeholder: "For example: keep cookie format untouched, or cap Redis TTL at 24h..."
 
 buttons:
-  - name: submit_signoff
-    label: Send sign-off
-    help: "Records your decision and checklist directly in this document."
+  - name: send_plan
+    label: Send plan to agent
+    help: "Saves your rollout choices directly into this document for the agent."
 ~~~

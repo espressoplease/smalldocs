@@ -587,20 +587,12 @@ a { color: inherit; }
   letter-spacing: inherit;
   color: inherit;
 }
-.hg-why-prompts ul {
-  margin-top: 8px;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  list-style: disc;
+.hg-why-samples {
+  margin-top: 10px;
 }
-.hg-why-prompts li {
-  padding-left: 2px;
-  color: var(--ink-2);
-}
-.hg-why-prompts li::marker {
-  color: var(--ink-3);
+.learn-item[data-why-sample] { background: var(--sample-background); }
+.learn-item[data-why-sample]:hover {
+  background: color-mix(in srgb, var(--sample-background) 88%, var(--ink) 12%);
 }
 .hg-why-next {
   margin-top: 24px;

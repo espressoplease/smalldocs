@@ -31,7 +31,7 @@
     "category": "Engineering",
     "title": "RFC: move session storage from Postgres to Redis",
     "length": "Medium",
-    "prompt": "sdoc me a cache migration RFC with an architecture diagram, rollout code and a team sign-off form",
+    "prompt": "sdoc me a cache migration RFC with a diagram, rollout code and a form to pick which service to migrate first",
     "source": "cache-migration-rfc.md",
     "formats": ["text", "code", "spreadsheets", "diagrams", "forms"],
     "background": "#F2F4F8"
@@ -65,7 +65,7 @@
     "category": "Science",
     "title": "Protocol review: adaptive sample size for a Phase II sleep trial",
     "length": "Medium",
-    "prompt": "sdoc me a trial protocol review with power calculations, a chart and an ethics sign-off form",
+    "prompt": "sdoc me a trial protocol review with power calculations, a chart and a form to steer the next simulation",
     "source": "clinical-trial-protocol-review.md",
     "formats": ["text", "spreadsheets", "charts", "diagrams", "forms"],
     "background": "#F3F7F4"
@@ -90,7 +90,7 @@
     "category": "Finance",
     "title": "Pricing proposal: moving from per-seat to team tiers",
     "length": "Medium",
-    "prompt": "sdoc me a pricing tier proposal with an editable revenue model, a chart and an approval form",
+    "prompt": "sdoc me a pricing tier proposal with an editable revenue model, a chart and a form to pick what to model next",
     "source": "q3-pricing-decision.md",
     "formats": ["text", "spreadsheets", "charts", "forms"],
     "background": "#F9F6EE"

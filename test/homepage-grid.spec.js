@@ -66,7 +66,7 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   await page.locator('[data-hg-goto="learn-why"]').click();
   await expect(page.locator('[data-hg-view="learn-why"]')).toBeVisible();
   await expect(page.locator('[data-hg-view="learn-why"] .hg-why-list > li')).toHaveCount(4);
-  await expect(page.locator('[data-hg-view="learn-why"] .hg-why-prompts li')).toHaveCount(4);
+  await expect(page.locator('[data-hg-view="learn-why"] .hg-why-samples .learn-item')).toHaveCount(4);
   await expect(page.locator('[data-hg-view="learn-why"] .hg-install-pill')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();

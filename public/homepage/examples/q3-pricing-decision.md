@@ -17,7 +17,7 @@ styles:
 
 Per-seat billing creates friction every time a team invites an occasional reviewer. Switching to flat team tiers removes seat-counting while lifting net recurring revenue under conservative upgrade assumptions.
 
-All numbers below are illustrative for demonstrating a blended finance decision brief with an editable multi-tab model, scenario chart and leadership sign-off form.
+All numbers below are illustrative for demonstrating a blended finance decision brief with an editable multi-tab model, scenario chart and a form to direct your agent's next modeling pass.
 
 ## Scenario comparison
 
@@ -62,39 +62,40 @@ Net ARR change vs current ($),0,=(C5-B5)*12,=(D5-B5)*12,=(E5-B5)*12
 
 Under the base assumptions, losing 4% of accounts to price sensitivity is offset by moving remaining accounts from $80 average MRR to $99 (Team) and $189 (Scale), adding roughly $490k in annual recurring revenue.
 
-## Leadership sign-off
+## Choose what to model next
 
-Choose the rollout option and safeguards below. In SmallDocs Cloud or `sdoc feedback`, responses stay attached to the model that informed the decision.
+Select which pricing structure and follow-up tabs your agent should build out next. In SmallDocs Cloud or `sdoc feedback`, your selections stay attached to the model that informed them.
 
 ~~~form
-id: pricing-approval
+id: pricing-next-pass
 fields:
-  - name: option
+  - name: structure
     type: radio
-    label: Recommended pricing path
-    options: [Launch Base tiers ($99 / $189), Pilot with new signups only, Keep per-seat pricing]
+    label: Which pricing structure should I model in detail next?
+    options: ["Flat team tiers ($99 / $189)", "Hybrid base + seat blocks", "Usage-based overage tiers"]
     required: true
-    default: Launch Base tiers ($99 / $189)
+    default: "Flat team tiers ($99 / $189)"
 
-  - name: safeguards
+  - name: followup_tabs
     type: checkbox
-    label: Required customer safeguards
-    options: [Grandfather existing accounts for 12 months, 30-day advance billing notice, One-click downgrade in billing settings, Sales concession cap at 15%]
-    default: [Grandfather existing accounts for 12 months, 30-day advance billing notice]
+    label: Follow-up tabs to add to the workbook
+    options: [12-month cohort retention forecast, Grandfathering revenue bridge, Enterprise migration impact, Annual prepay cash-flow boost]
+    default: [12-month cohort retention forecast, Grandfathering revenue bridge]
 
-  - name: effective_date
-    type: date
-    label: Target effective date
-    default: "2026-07-01"
+  - name: stress_band
+    type: select
+    label: Churn sensitivity band to stress-test
+    options: ["+/- 2% churn", "+/- 5% churn", "+/- 10% churn"]
+    default: "+/- 5% churn"
 
   - name: notes
     type: textarea
-    label: Finance and sales notes
+    label: Constraints or assumptions for the agent
     rows: 3
-    placeholder: "Add margin guardrails, enterprise migration notes, or messaging concerns..."
+    placeholder: "For example: keep existing accounts grandfathered for 12 months, or cap annual discount at 15%..."
 
 buttons:
-  - name: submit_pricing
-    label: Submit decision
-    help: "Records the chosen pricing path and safeguards inside this document."
+  - name: send_pricing_pass
+    label: Send to agent
+    help: "Saves your chosen structure and follow-up tabs inside this document."
 ~~~
