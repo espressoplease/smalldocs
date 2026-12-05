@@ -537,26 +537,79 @@ a { color: inherit; }
   color: var(--ink-2);
 }
 
-/* Why SmallDocs view */
-.hg-why-list {
-  margin-top: 20px;
-  padding-left: 22px;
+/* Why SmallDocs carousel */
+.hg-why-head {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  list-style: decimal;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
 }
-.hg-why-list > li {
-  padding-left: 4px;
+.hg-why-step {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.hg-why-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.hg-why-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--line-2);
+  cursor: pointer;
+  transition: width .18s ease, background-color .15s ease;
+}
+.hg-why-dot:hover {
+  background: #B5ADA2;
+}
+.hg-why-dot.is-active {
+  width: 24px;
+  background: var(--accent);
+}
+.hg-why-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hg-why-slides {
+  min-height: 230px;
+}
+.hg-card-why .hg-card-title {
+  font-size: 26px;
+  line-height: 1.22;
+}
+.hg-why-slide[hidden] {
+  display: none;
+}
+.hg-why-slide.is-active {
+  animation: hgFade .16s ease both;
+}
+.hg-why-copy {
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.56;
+  letter-spacing: -0.01em;
   color: var(--ink-2);
 }
-.hg-why-list > li::marker {
-  color: var(--ink);
+.hg-why-callout {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
   font-weight: 600;
+  color: var(--ink);
 }
-.hg-why-list > li > strong {
-  font-weight: 600;
-  color: var(--ink);
+.hg-why-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .hg-fmt { font-weight: 400; }
 .hg-fmt-text     { color: #0D9488; }
@@ -578,14 +631,14 @@ a { color: inherit; }
   flex-shrink: 0;
 }
 .hg-why-prompts {
-  margin-top: 16px;
+  margin-top: 18px;
 }
 .hg-why-prompts-label {
   font-size: inherit;
   font-weight: 400;
   line-height: inherit;
   letter-spacing: inherit;
-  color: inherit;
+  color: var(--ink-2);
 }
 .hg-why-samples {
   margin-top: 10px;
@@ -594,13 +647,60 @@ a { color: inherit; }
 .learn-item[data-why-sample]:hover {
   background: color-mix(in srgb, var(--sample-background) 88%, var(--ink) 12%);
 }
-.hg-why-next {
-  margin-top: 24px;
+.hg-why-nav {
+  margin-top: 26px;
   padding-top: 18px;
   border-top: 1px solid var(--line);
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hg-why-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s, opacity .12s;
+}
+.hg-why-nav-btn:hover:not(:disabled) {
+  background: #ECE7E0;
+  border-color: #C2BBB0;
+}
+.hg-why-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.hg-why-nav-next {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.hg-why-nav-next:hover:not(:disabled) {
+  background: #332E29;
+  border-color: #332E29;
+}
+.hg-why-nav-next.is-cta {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.hg-why-nav-next.is-cta:hover:not(:disabled) {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+.hg-why-nav-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .hg-why-btn {
   display: inline-flex;
@@ -1099,7 +1199,8 @@ a { color: inherit; }
   .hg-square { min-height: 196px; padding: 22px; border-radius: 20px; }
   .hg-tile { min-height: 144px; padding: 20px; border-radius: 18px; }
   .hg-card { padding: 22px 18px 24px; border-radius: 18px; }
-  .hg-why-list { padding-left: 20px; gap: 14px; }
+  .hg-card-why .hg-card-title { font-size: 22px; }
+  .hg-why-copy, .hg-why-callout { font-size: 16px; }
   .learn-item-content { flex-direction: column; align-items: flex-start; gap: 6px; }
   .learn-item-words { left: 0; right: auto; transform-origin: left center; }
   .homepage-google, .homepage-direct > summary { min-height: 48px; }

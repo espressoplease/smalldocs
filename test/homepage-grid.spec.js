@@ -62,11 +62,18 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   await expect(page.locator('[data-hg-view="learn"] .hg-install-pill')).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBe(yBefore);
 
-  // Why SmallDocs
+  // Why SmallDocs interactive carousel
   await page.locator('[data-hg-goto="learn-why"]').click();
   await expect(page.locator('[data-hg-view="learn-why"]')).toBeVisible();
-  await expect(page.locator('[data-hg-view="learn-why"] .hg-why-list > li')).toHaveCount(4);
-  await expect(page.locator('[data-hg-view="learn-why"] .hg-why-samples .learn-item')).toHaveCount(4);
+  await expect(page.locator('[data-why-counter]')).toHaveText('1 of 8');
+  await expect(page.locator('[data-why-slide="0"]')).toBeVisible();
+  await page.locator('[data-why-next]').click();
+  await expect(page.locator('[data-why-counter]')).toHaveText('2 of 8');
+  await page.locator('[data-why-dot="4"]').click();
+  await expect(page.locator('[data-why-slide="4"]')).toBeVisible();
+  await expect(page.locator('[data-why-slide="4"] .learn-item')).toHaveCount(2);
+  await page.locator('[data-why-dot="5"]').click();
+  await expect(page.locator('[data-why-slide="5"] .learn-item')).toHaveCount(2);
   await expect(page.locator('[data-hg-view="learn-why"] .hg-install-pill')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();

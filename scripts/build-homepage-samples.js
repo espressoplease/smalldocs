@@ -74,25 +74,24 @@ function renderFormats(formats) {
   return `\n                <span class="learn-item-formats" aria-label="Formats: ${escape(formats.join(', '))}"><span class="learn-item-dots" aria-hidden="true">${dots}</span><span class="learn-item-words" aria-hidden="true">${words}</span></span>`;
 }
 
-function renderWhySamples() {
-  return WHY_SAMPLE_GROUPS.map(group => {
-    const links = group.items.map(sample => {
-      const url = buildUrl(fs.readFileSync(path.join(directory, sample.source), 'utf8'), { url: '/docs' }).replace('/docs/#', '/docs#');
-      const formatsHtml = renderFormats(sample.formats);
-      return `                    <a class="learn-item" data-why-sample="${escape(sample.source)}" href="${escape(url)}" style="--sample-background: ${escape(sample.background)}" target="_blank" rel="noopener">
-                      <span class="learn-item-content">
-                        <span class="learn-item-prompt">&ldquo;${sample.promptHtml}&rdquo;</span>${formatsHtml}
-                      </span>
-                      ${icon}
-                    </a>`;
-    }).join('\n');
-    return `                <div class="hg-why-prompts">
-                  <p class="hg-why-prompts-label">${escape(group.label)}</p>
-                  <div class="learn-items hg-why-samples">
-${links}
-                  </div>
-                </div>`;
+function renderWhyGroupItems(items) {
+  return items.map(sample => {
+    const url = buildUrl(fs.readFileSync(path.join(directory, sample.source), 'utf8'), { url: '/docs' }).replace('/docs/#', '/docs#');
+    const formatsHtml = renderFormats(sample.formats);
+    return `                  <a class="learn-item" data-why-sample="${escape(sample.source)}" href="${escape(url)}" style="--sample-background: ${escape(sample.background)}" target="_blank" rel="noopener">
+                    <span class="learn-item-content">
+                      <span class="learn-item-prompt">&ldquo;${sample.promptHtml}&rdquo;</span>${formatsHtml}
+                    </span>
+                    ${icon}
+                  </a>`;
   }).join('\n');
+}
+
+function renderWhySamples() {
+  return {
+    explicit: renderWhyGroupItems(WHY_SAMPLE_GROUPS[0].items),
+    open: renderWhyGroupItems(WHY_SAMPLE_GROUPS[1].items),
+  };
 }
 
 function renderSamples() {
@@ -118,13 +117,18 @@ ${links}
 
 if (require.main === module) {
   const rendered = `<!-- sample-links:start -->\n${renderSamples()}\n          <!-- sample-links:end -->`;
-  const renderedWhy = `<!-- why-samples:start -->\n${renderWhySamples()}\n                  <!-- why-samples:end -->`;
+  const why = renderWhySamples();
+  const renderedExplicit = `<!-- why-samples-explicit:start -->\n${why.explicit}\n                  <!-- why-samples-explicit:end -->`;
+  const renderedOpen = `<!-- why-samples-open:start -->\n${why.open}\n                  <!-- why-samples-open:end -->`;
   for (const rel of ['public/homepage-next.html', 'public/homepage-grid.html']) {
     const file = path.join(root, rel);
     let html = fs.readFileSync(file, 'utf8');
     html = html.replace(/<!-- sample-links:start -->[\s\S]*?<!-- sample-links:end -->/, rendered);
-    if (html.includes('<!-- why-samples:start -->')) {
-      html = html.replace(/<!-- why-samples:start -->[\s\S]*?<!-- why-samples:end -->/, renderedWhy);
+    if (html.includes('<!-- why-samples-explicit:start -->')) {
+      html = html.replace(/<!-- why-samples-explicit:start -->[\s\S]*?<!-- why-samples-explicit:end -->/, renderedExplicit);
+    }
+    if (html.includes('<!-- why-samples-open:start -->')) {
+      html = html.replace(/<!-- why-samples-open:start -->[\s\S]*?<!-- why-samples-open:end -->/, renderedOpen);
     }
     fs.writeFileSync(file, html);
   }

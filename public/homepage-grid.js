@@ -21,6 +21,7 @@
   };
 
   let currentView = 'root';
+  let setWhySlide = null;
 
   function pauseVideoIfPlaying() {
     const video = document.getElementById('intro-video');
@@ -32,6 +33,9 @@
     if (!views.has(name)) name = 'root';
     if (currentView === 'learn-video' && name !== 'learn-video') {
       pauseVideoIfPlaying();
+    }
+    if (name === 'learn-why' && currentView !== 'learn-why' && setWhySlide) {
+      setWhySlide(0);
     }
     views.forEach((el, key) => {
       const active = key === name;
@@ -64,13 +68,77 @@
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || currentView === 'root') return;
     if (document.fullscreenElement || document.webkitFullscreenElement) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (currentView === 'learn-why' && setWhySlide) {
+      if (event.key === 'ArrowRight') { setWhySlide(whyIndex + 1); return; }
+      if (event.key === 'ArrowLeft') { setWhySlide(whyIndex - 1); return; }
+    }
+    if (event.key !== 'Escape' || currentView === 'root') return;
     const parent = PARENT[currentView] || 'root';
     showView(parent, { pushHistory: true, fromUser: true });
   });
+
+  // Interactive carousel for The why and how of SmallDocs
+  let whyIndex = 0;
+  const whyCarousel = document.querySelector('[data-why-carousel]');
+  if (whyCarousel) {
+    const slides = Array.from(whyCarousel.querySelectorAll('[data-why-slide]'));
+    const dots = Array.from(whyCarousel.querySelectorAll('[data-why-dot]'));
+    const counter = whyCarousel.querySelector('[data-why-counter]');
+    const prevBtn = whyCarousel.querySelector('[data-why-prev]');
+    const nextBtn = whyCarousel.querySelector('[data-why-next]');
+
+    setWhySlide = function (next) {
+      const clamped = Math.max(0, Math.min(slides.length - 1, next));
+      whyIndex = clamped;
+      slides.forEach((el, i) => {
+        const active = i === clamped;
+        el.hidden = !active;
+        el.classList.toggle('is-active', active);
+      });
+      dots.forEach((dot, i) => {
+        const active = i === clamped;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-selected', String(active));
+      });
+      if (counter) counter.textContent = (clamped + 1) + ' of ' + slides.length;
+      if (prevBtn) prevBtn.disabled = clamped === 0;
+      if (nextBtn) {
+        const isLast = clamped === slides.length - 1;
+        nextBtn.textContent = isLast ? 'Install Now \u2192' : 'Next \u2192';
+        nextBtn.classList.toggle('is-cta', isLast);
+      }
+    };
+
+    if (prevBtn) prevBtn.addEventListener('click', () => setWhySlide(whyIndex - 1));
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (whyIndex === slides.length - 1) {
+          showView('install', { pushHistory: true, fromUser: true });
+        } else {
+          setWhySlide(whyIndex + 1);
+        }
+      });
+    }
+    dots.forEach((dot, i) => dot.addEventListener('click', () => setWhySlide(i)));
+
+    let swipeStartX = null;
+    whyCarousel.addEventListener('touchstart', e => {
+      if (e.touches && e.touches.length === 1) swipeStartX = e.touches[0].clientX;
+    }, { passive: true });
+    whyCarousel.addEventListener('touchend', e => {
+      if (swipeStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      swipeStartX = null;
+      if (Math.abs(dx) >= 48) {
+        setWhySlide(dx < 0 ? whyIndex + 1 : whyIndex - 1);
+      }
+    }, { passive: true });
+
+    setWhySlide(0);
+  }
 
   window.addEventListener('popstate', event => {
     const fromState = event.state && event.state.view;
