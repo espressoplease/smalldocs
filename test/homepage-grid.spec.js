@@ -53,7 +53,8 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   await page.goto('/home-grid');
 
   // Scroll slightly before clicking and confirm navigation does not jump scroll position
-  await page.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }));
+  await page.locator('.hg-square-learn').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo({ top: Math.max(window.scrollY, 180), behavior: 'instant' }));
   const yBefore = await page.evaluate(() => window.scrollY);
   expect(yBefore).toBeGreaterThan(0);
 
@@ -65,17 +66,20 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   // Why SmallDocs interactive carousel
   await page.locator('[data-hg-goto="learn-why"]').click();
   await expect(page.locator('[data-hg-view="learn-why"]')).toBeVisible();
-  await expect(page.locator('[data-why-counter]')).toHaveText('1 of 7');
+  await expect(page.locator('[data-why-counter]')).toHaveText('1 of 8');
   await expect(page.locator('[data-why-slide="0"]')).toBeVisible();
   await page.locator('[data-why-next]').click();
-  await expect(page.locator('[data-why-counter]')).toHaveText('2 of 7');
-  await page.locator('[data-why-dot="2"]').click();
-  await expect(page.locator('[data-why-slide="2"]')).toBeVisible();
-  await expect(page.locator('[data-why-slide="2"] .learn-item')).toHaveCount(2);
+  await expect(page.locator('[data-why-counter]')).toHaveText('2 of 8');
+  await expect(page.locator('[data-why-slide="1"]')).toContainText('Make documents frequently.');
   await page.locator('[data-why-dot="3"]').click();
+  await expect(page.locator('[data-why-slide="3"]')).toBeVisible();
   await expect(page.locator('[data-why-slide="3"] .learn-item')).toHaveCount(2);
+  await page.locator('[data-why-dot="4"]').click();
+  await expect(page.locator('[data-why-slide="4"] .learn-item')).toHaveCount(2);
+  await page.locator('[data-why-dot="7"]').click();
+  await expect(page.locator('[data-why-next]')).toHaveText('Back to Learn More');
   await expect(page.locator('[data-hg-view="learn-why"] .hg-install-pill')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await page.locator('[data-why-next]').click();
   await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();
 
   // Sample documents

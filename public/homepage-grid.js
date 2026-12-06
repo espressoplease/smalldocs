@@ -107,8 +107,8 @@
       if (prevBtn) prevBtn.disabled = clamped === 0;
       if (nextBtn) {
         const isLast = clamped === slides.length - 1;
-        nextBtn.textContent = isLast ? 'Install Now \u2192' : 'Next \u2192';
-        nextBtn.classList.toggle('is-cta', isLast);
+        nextBtn.textContent = isLast ? 'Back to Learn More' : 'Next \u2192';
+        nextBtn.classList.remove('is-cta');
       }
     };
 
@@ -116,7 +116,7 @@
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
         if (whyIndex === slides.length - 1) {
-          showView('install', { pushHistory: true, fromUser: true });
+          showView('learn', { pushHistory: true, fromUser: true });
         } else {
           setWhySlide(whyIndex + 1);
         }

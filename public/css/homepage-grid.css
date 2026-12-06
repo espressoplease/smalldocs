@@ -174,26 +174,15 @@ a { color: inherit; }
   letter-spacing: -0.032em;
   color: var(--ink);
 }
-.hg-sub {
-  margin-top: 14px;
-  font-size: clamp(17.5px, 1.2vw + 10px, 20px);
-  font-weight: 525;
-  line-height: 1.4;
-  letter-spacing: -0.018em;
-  color: var(--ink);
-}
+.hg-sub,
 .hg-explainer {
   margin-top: 14px;
-  font-size: 15.5px;
+  font-size: 19px;
   font-weight: 400;
-  line-height: 1.62;
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-.hg-explainer-stat {
-  margin-top: 10px;
-  font-weight: 550;
+  line-height: 1.48;
+  letter-spacing: -0.015em;
   color: var(--ink);
+  text-wrap: pretty;
 }
 
 /* ── Right Two-Thirds: Drill-Down Stage ─────────────────────────────────── */
