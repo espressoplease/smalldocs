@@ -190,6 +190,11 @@ a { color: inherit; }
   color: var(--ink-2);
   text-wrap: pretty;
 }
+.hg-explainer-stat {
+  margin-top: 10px;
+  font-weight: 550;
+  color: var(--ink);
+}
 
 /* ── Right Two-Thirds: Drill-Down Stage ─────────────────────────────────── */
 .hg-stage {
@@ -597,14 +602,6 @@ a { color: inherit; }
   letter-spacing: -0.01em;
   color: var(--ink-2);
 }
-.hg-why-callout {
-  margin-top: 16px;
-  font-size: 18px;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  font-weight: 600;
-  color: var(--ink);
-}
 .hg-why-actions {
   margin-top: 20px;
   display: flex;
@@ -641,7 +638,13 @@ a { color: inherit; }
   color: var(--ink-2);
 }
 .hg-why-samples {
-  margin-top: 10px;
+  margin-top: 14px;
+  gap: 10px;
+}
+.hg-why-samples .learn-item {
+  padding: 14px 16px;
+  font-size: 16.5px;
+  line-height: 1.48;
 }
 .learn-item[data-why-sample] { background: var(--sample-background); }
 .learn-item[data-why-sample]:hover {
@@ -1200,7 +1203,7 @@ a { color: inherit; }
   .hg-tile { min-height: 144px; padding: 20px; border-radius: 18px; }
   .hg-card { padding: 22px 18px 24px; border-radius: 18px; }
   .hg-card-why .hg-card-title { font-size: 22px; }
-  .hg-why-copy, .hg-why-callout { font-size: 16px; }
+  .hg-why-copy { font-size: 16px; }
   .learn-item-content { flex-direction: column; align-items: flex-start; gap: 6px; }
   .learn-item-words { left: 0; right: auto; transform-origin: left center; }
   .homepage-google, .homepage-direct > summary { min-height: 48px; }
