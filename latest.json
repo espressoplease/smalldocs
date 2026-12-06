@@ -1,6 +1,6 @@
 {
-  "commit": "3d61353361db5f9ebc49de6616fbfbb2f995d9fd",
-  "builtAt": "2026-12-05T23:46:31Z",
+  "commit": "347c4d38d621c3e6dcf20f6fc2bab0c42c9b7430",
+  "builtAt": "2026-12-06T00:13:50Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -370,8 +370,8 @@
     },
     {
       "path": "/css/homepage-grid.css",
-      "sha256": "f8263caaa4c7a5624f376abb349c6874412b5b6976900d3835e5372cb8777069",
-      "bytes": 30035
+      "sha256": "4140dc40cf6a5ccf71c3b141ad1950840ea92a2036e4737bad255eb850ce61e4",
+      "bytes": 30064
     },
     {
       "path": "/css/homepage-next.css",
@@ -540,8 +540,8 @@
     },
     {
       "path": "/homepage/examples/auth-flow-walkthrough.md",
-      "sha256": "deac97fff5b4639571d90b1964842f5511d4eefbc2cd611ce4a00319f68fd1fb",
-      "bytes": 2441
+      "sha256": "33e6af7d76777b7acc486b65e8c1b8cfccc5dfec2531a1973222cb41cc43875c",
+      "bytes": 6176
     },
     {
       "path": "/homepage/examples/bayes-screening-workshop.md",
@@ -645,8 +645,8 @@
     },
     {
       "path": "/homepage-grid.html",
-      "sha256": "cb11757c92edc04f69e41ce727d6f411fad1553f7ae0ceb35349bbf1097a1529",
-      "bytes": 110397
+      "sha256": "db27b6a508d296d70551d2b27a2b38f93342c334652e60c2cc7a07ee2e32fc13",
+      "bytes": 110710
     },
     {
       "path": "/homepage-grid.js",
