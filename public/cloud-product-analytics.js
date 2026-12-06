@@ -147,7 +147,9 @@
           : '';
       }
       value.items.forEach(function (item) {
-        var row = node('tr'); var email = node('td');
+        var row = node('tr');
+        var firstName = node('td', item.first_name || '-', item.first_name ? 'account-first-name' : 'account-first-name is-empty');
+        var email = node('td', null, 'account-emails');
         if (item.emails.length) item.emails.forEach(function (address) { email.append(node('span', address)); });
         else email.textContent = 'No verified email retained';
         var date = node('time', new Date(item.created_at).toLocaleString(undefined, { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }));
@@ -161,7 +163,7 @@
         var activityCell = renderDocumentActivity(item, documentDays);
         var subscription = item.subscribed == null ? 'Not available' : item.subscribed ? 'Subscribed'
           : item.paid_coverage ? 'Sponsored' : item.manual_access ? 'Free access' : 'Not paid';
-        row.append(email, created, node('td', item.disabled ? 'Disabled' : 'Enabled'), node('td', item.profile_complete ? 'Complete' : 'Incomplete'),
+        row.append(firstName, email, created, node('td', item.disabled ? 'Disabled' : 'Enabled'), node('td', item.profile_complete ? 'Complete' : 'Incomplete'),
           node('td', item.agent_connected ? 'Yes' : 'No'), docsCell, activityCell, node('td', subscription));
         userRows.append(row);
       });

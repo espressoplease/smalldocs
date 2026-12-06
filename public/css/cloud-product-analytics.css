@@ -6,9 +6,11 @@
 [data-product-analytics="private"].main { max-width:1200px; padding-left:28px; padding-right:28px; }
 [data-product-analytics="private"] .accounts-table th,
 [data-product-analytics="private"] .accounts-table td { padding:11px 10px; }
-[data-product-users] td:first-child { min-width:155px; overflow-wrap:anywhere; }
-[data-product-users] td:not(:first-child) { white-space:nowrap; }
-[data-product-users] td:first-child span { display:block; }
+[data-product-users] td.account-first-name { max-width:160px; overflow-wrap:anywhere; }
+[data-product-users] td.account-first-name.is-empty { color:var(--text-3); }
+[data-product-users] td.account-emails { min-width:155px; overflow-wrap:anywhere; }
+[data-product-users] td:not(.account-emails):not(.account-first-name) { white-space:nowrap; }
+[data-product-users] td.account-emails span { display:block; }
 [data-product-users-status] { margin:0 0 10px; }
 .doc-days-range { display:block; margin-top:2px; color:var(--text-3); font-size:10px; font-weight:400; }
 .doc-count { font-variant-numeric:tabular-nums; font-weight:500; }

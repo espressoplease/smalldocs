@@ -117,11 +117,14 @@ module.exports = function ({ test, assert }) {
     assert.strictEqual(one.items.length, 50); assert.strictEqual(two.items.length, 5);
     assert.strictEqual(new Set([...one.items, ...two.items].map(item => item.id)).size, 55);
     assert.deepStrictEqual(one.items[0].emails, ['alias@example.test', 'primary@example.test']);
+    assert.strictEqual(one.items[0].first_name, 'Private name');
     assert.strictEqual(two.next_cursor, null);
     assert.strictEqual(one.document_days.length, RECENT_DOCUMENT_DAYS);
     assert.strictEqual(one.document_days[0], '2026-10-28');
     assert.strictEqual(one.document_days.at(-1), '2026-11-10');
-    assert.deepStrictEqual(Object.keys(one.items[0]).sort(), ['agent_connected', 'created_at', 'disabled', 'document_created', 'documents_daily', 'documents_last_14_days', 'documents_total', 'emails', 'id', 'manual_access', 'paid_coverage', 'profile_complete', 'subscribed']);
+    assert.deepStrictEqual(Object.keys(one.items[0]).sort(), ['agent_connected', 'created_at', 'disabled', 'document_created', 'documents_daily', 'documents_last_14_days', 'documents_total', 'emails', 'first_name', 'id', 'manual_access', 'paid_coverage', 'profile_complete', 'subscribed']);
+    f.auth.exec("UPDATE cloud_auth_users SET first_name='   ' WHERE id='person-054'");
+    assert.strictEqual(f.analytics.users('admin').items[0].first_name, null);
     for (const cursor of ['', 'missing', 'x'.repeat(129), {}, "' OR 1=1 --"]) {
       assert.throws(() => f.analytics.users('admin', cursor), error => error.code === 'invalid_request');
     }

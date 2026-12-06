@@ -69,16 +69,20 @@ test('revoked browser sessions and CLI credentials cannot reuse cached private a
   expect((await f.api('bob', '/api/cloud/v1/admin/users')).status).toBe(401);
 });
 
-test('the private account list returns verified emails only to administrators and never to public reports', async () => {
+test('the private account list returns first names and verified emails only to administrators and never to public reports', async () => {
   const response = await f.api('bob', '/api/cloud/v1/admin/users');
   expect(response.status).toBe(200); expect(response.headers.get('cache-control')).toBe('no-store');
   expect(response.data.items).toHaveLength(7);
   const member = response.data.items.find(user => user.id === f.users.member.id);
+  const missing = response.data.items.find(user => user.id === f.users.missing.id);
   expect(member.emails).toEqual([f.users.member.email]);
-  expect(member).not.toHaveProperty('first_name');
+  expect(member.first_name).toBe('Alex');
+  expect(member).not.toHaveProperty('last_name');
+  expect(missing.first_name).toBeNull();
   for (const route of ['/analytics/signups', '/analytics/data', '/api/cloud/v1/admin/overview']) {
     const result = await f.api('bob', route);
     expect(JSON.stringify(result.data)).not.toContain(f.users.member.email);
+    expect(JSON.stringify(result.data)).not.toContain('Alex');
   }
   expect((await fetch(f.origin + '/analytics/users')).status).toBe(404);
 });
@@ -116,22 +120,28 @@ test('account columns show agent progress, SmallDocs totals, 14-day daily activi
   await signIn(page, 'bob'); await page.goto(f.origin + '/cloud/overview');
   await expect(page.locator('[data-product-document-days]')).toContainText(' to ');
   const payer = page.locator('[data-product-users] tr').filter({ hasText: f.users.josh.email });
-  await expect(payer.locator('td').nth(4)).toHaveText('Yes');
-  await expect(payer.locator('td').nth(5)).toHaveText('3');
+  await expect(payer.locator('td').nth(0)).toHaveText('Josh');
+  await expect(payer.locator('td').nth(5)).toHaveText('Yes');
+  await expect(payer.locator('td').nth(6)).toHaveText('3');
   await expect(payer.locator('.doc-day')).toHaveCount(14);
   await expect(payer.locator('.doc-day').nth(10)).toHaveText('1');
   await expect(payer.locator('.doc-day').nth(13)).toHaveText('1');
   await expect(payer.locator('.doc-activity-total')).toHaveText('2');
-  await expect(payer.locator('td').nth(7)).toHaveText('Subscribed');
+  await expect(payer.locator('td').nth(8)).toHaveText('Subscribed');
   const bobRow = page.locator('[data-product-users] tr').filter({ hasText: f.users.bob.email });
-  await expect(bobRow.locator('td').nth(5)).toHaveText('0');
+  await expect(bobRow.locator('td').nth(0)).toHaveText('Bob');
+  await expect(bobRow.locator('td').nth(6)).toHaveText('0');
   await expect(bobRow.locator('.doc-activity-total')).toHaveText('0');
-  await expect(bobRow.locator('td').nth(7)).toHaveText('Free access');
+  await expect(bobRow.locator('td').nth(8)).toHaveText('Free access');
+  const missingRow = page.locator('[data-product-users] tr').filter({ hasText: f.users.missing.email });
+  await expect(missingRow.locator('td').nth(0)).toHaveText('-');
 });
 
 test('account rows render email text safely, handle removed addresses and paginate in the browser', async ({ page }) => {
   const injected = '<img src=x onerror="window.emailInjected=true">@example.test';
+  const injectedName = '<img src=x onerror="window.nameInjected=true">';
   f.auth.db.prepare('UPDATE cloud_auth_identities SET verified_email=? WHERE user_id=?').run(injected, f.users.member.id);
+  f.auth.db.prepare('UPDATE cloud_auth_users SET first_name=? WHERE id=?').run(injectedName, f.users.member.id);
   f.auth.db.prepare('DELETE FROM cloud_auth_identities WHERE user_id=?').run(f.users.missing.id);
   f.auth.db.prepare('UPDATE cloud_auth_users SET disabled_at_ms=? WHERE id=?').run(Date.now(), f.users.missing.id);
   for (let i = 0; i < 48; i++) f.auth.signInWithVerifiedEmail('browser-page-' + i + '@example.test');
@@ -148,9 +158,11 @@ test('account rows render email text safely, handle removed addresses and pagina
   f.auth.db.prepare("DELETE FROM cloud_auth_users WHERE id NOT IN (SELECT user_id FROM cloud_auth_identities WHERE verified_email NOT LIKE 'browser-page-%') AND id!=?").run(f.users.missing.id);
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.locator('[data-product-users]')).toContainText(injected);
+  await expect(page.locator('[data-product-users]')).toContainText(injectedName);
   await expect(page.locator('[data-product-users]')).toContainText('No verified email retained');
   await expect(page.locator('[data-product-users] img')).toHaveCount(0);
   expect(await page.evaluate(() => window.emailInjected)).toBeUndefined();
+  expect(await page.evaluate(() => window.nameInjected)).toBeUndefined();
 });
 
 test('an explicit empty overview allowlist denies everyone while feedback access remains unchanged', async () => {
