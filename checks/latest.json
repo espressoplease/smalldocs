@@ -1,11 +1,178 @@
 {
-  "checkedAt": "2026-12-06T16:42:18.321Z",
+  "checkedAt": "2026-12-06T22:57:05.779Z",
   "base": "https://smalldocs.org",
   "commit": "426501dbe5e03937cbb2ebd3a1cd709bd4f81b69",
   "commitShort": "426501d",
-  "result": "ok",
+  "result": "mismatch",
   "totalFiles": 271,
-  "matched": 271,
-  "mismatches": [],
+  "matched": 231,
+  "mismatches": [
+    {
+      "path": "/cloud-terms.html",
+      "error": "HTTP 502 for https://smalldocs.org/public/cloud-terms.html"
+    },
+    {
+      "path": "/cloud-terms.js",
+      "error": "HTTP 502 for https://smalldocs.org/public/cloud-terms.js"
+    },
+    {
+      "path": "/cloud-test-login.js",
+      "error": "HTTP 502 for https://smalldocs.org/public/cloud-test-login.js"
+    },
+    {
+      "path": "/cloud-test-login.html",
+      "error": "HTTP 502 for https://smalldocs.org/public/cloud-test-login.html"
+    },
+    {
+      "path": "/cloud-trial-feedback.js",
+      "error": "HTTP 502 for https://smalldocs.org/public/cloud-trial-feedback.js"
+    },
+    {
+      "path": "/cloud-trial-feedback.html",
+      "error": "HTTP 502 for https://smalldocs.org/public/cloud-trial-feedback.html"
+    },
+    {
+      "path": "/cloud-updates.md",
+      "error": "HTTP 502 for https://smalldocs.org/public/cloud-updates.md"
+    },
+    {
+      "path": "/cloud.html",
+      "error": "HTTP 502 for https://smalldocs.org/public/cloud.html"
+    },
+    {
+      "path": "/connect.html",
+      "error": "HTTP 502 for https://smalldocs.org/public/connect.html"
+    },
+    {
+      "path": "/connect.js",
+      "error": "HTTP 502 for https://smalldocs.org/public/connect.js"
+    },
+    {
+      "path": "/css/chart-reader.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/chart-reader.css"
+    },
+    {
+      "path": "/css/cells.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cells.css"
+    },
+    {
+      "path": "/css/cloud-admin.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cloud-admin.css"
+    },
+    {
+      "path": "/css/cli-setup.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cli-setup.css"
+    },
+    {
+      "path": "/css/cloud-feedback.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cloud-feedback.css"
+    },
+    {
+      "path": "/css/cloud-onboarding.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cloud-onboarding.css"
+    },
+    {
+      "path": "/css/cloud-pills.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cloud-pills.css"
+    },
+    {
+      "path": "/css/cloud-product-analytics.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cloud-product-analytics.css"
+    },
+    {
+      "path": "/css/cloud-sign-in.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cloud-sign-in.css"
+    },
+    {
+      "path": "/css/cloud-prototype.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cloud-prototype.css"
+    },
+    {
+      "path": "/css/code-reader.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/code-reader.css"
+    },
+    {
+      "path": "/css/cloud-ui-lab.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/cloud-ui-lab.css"
+    },
+    {
+      "path": "/css/comments.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/comments.css"
+    },
+    {
+      "path": "/css/diagram-comments.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/diagram-comments.css"
+    },
+    {
+      "path": "/css/docwalk.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/docwalk.css"
+    },
+    {
+      "path": "/css/fonts.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/fonts.css"
+    },
+    {
+      "path": "/css/homepage-grid.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/homepage-grid.css"
+    },
+    {
+      "path": "/css/homepage-next.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/homepage-next.css"
+    },
+    {
+      "path": "/css/html-component-reader.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/html-component-reader.css"
+    },
+    {
+      "path": "/css/homepage-video.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/homepage-video.css"
+    },
+    {
+      "path": "/css/info.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/info.css"
+    },
+    {
+      "path": "/css/layout.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/layout.css"
+    },
+    {
+      "path": "/css/math-reader.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/math-reader.css"
+    },
+    {
+      "path": "/css/mermaid-reader.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/mermaid-reader.css"
+    },
+    {
+      "path": "/css/panel.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/panel.css"
+    },
+    {
+      "path": "/css/mobile.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/mobile.css"
+    },
+    {
+      "path": "/css/prose-reader.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/prose-reader.css"
+    },
+    {
+      "path": "/css/published.css",
+      "error": "HTTP 502 for https://smalldocs.org/public/css/published.css"
+    },
+    {
+      "path": "/homepage-grid.js",
+      "expected": "92dddb1c032827988ca9fc2f4284b49ea365477ce41e124f40a94b07cd5d5d0b",
+      "got": "9e4576705b393eb0520b5dc10ec03e4869d7657a0ccc3378589279cb6294a9e7",
+      "expectedBytes": 20797,
+      "gotBytes": 20787
+    },
+    {
+      "path": "/homepage-grid.html",
+      "expected": "12b41f1e54e2f5c81d51aa0e5c35a61386a1aea8542cbd047f2ed22c1be111dc",
+      "got": "5db4b880f2d3215c880829ec70c058a51690d3d01d90f4397714f55f681080b5",
+      "expectedBytes": 109844,
+      "gotBytes": 109957
+    }
+  ],
   "manifestUrl": "https://raw.githubusercontent.com/espressoplease/smalldocs/trust-manifests/426501dbe5e03937cbb2ebd3a1cd709bd4f81b69.json"
 }
