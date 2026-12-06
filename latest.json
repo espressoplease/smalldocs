@@ -1,6 +1,6 @@
 {
-  "commit": "347c4d38d621c3e6dcf20f6fc2bab0c42c9b7430",
-  "builtAt": "2026-12-06T00:13:50Z",
+  "commit": "426501dbe5e03937cbb2ebd3a1cd709bd4f81b69",
+  "builtAt": "2026-12-06T01:04:24Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -569,11 +569,6 @@
       "bytes": 3238
     },
     {
-      "path": "/homepage/examples/design-options-review.md",
-      "sha256": "06750629308aa66741d3f91f1419f3cc2c1e5e0fed057b63e45cba8d51129f12",
-      "bytes": 8175
-    },
-    {
       "path": "/homepage/examples/hiring-runway-model.md",
       "sha256": "8aaa65d0102caf718afbcb2b5dab09478161614629766577f3db1b048a125c6e",
       "bytes": 10268
@@ -582,6 +577,11 @@
       "path": "/homepage/examples/idempotent-order-api.md",
       "sha256": "fb9c68aba61935bff32e570f1cc765005d7b257b84c34b9cbcf93e1ae28dfcb1",
       "bytes": 5506
+    },
+    {
+      "path": "/homepage/examples/inbox-leads-triage.md",
+      "sha256": "0fe09bc9f4f2c58b61ba25020b6ee7d4737adf6a2012aa161f18abf52c79b053",
+      "bytes": 3674
     },
     {
       "path": "/homepage/examples/newton-convergence.md",
@@ -645,8 +645,8 @@
     },
     {
       "path": "/homepage-grid.html",
-      "sha256": "db27b6a508d296d70551d2b27a2b38f93342c334652e60c2cc7a07ee2e32fc13",
-      "bytes": 110710
+      "sha256": "12b41f1e54e2f5c81d51aa0e5c35a61386a1aea8542cbd047f2ed22c1be111dc",
+      "bytes": 109844
     },
     {
       "path": "/homepage-grid.js",
