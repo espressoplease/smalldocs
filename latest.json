@@ -1,6 +1,6 @@
 {
-  "commit": "e95a6a67f83e8f1105ea2c5f6f2d7805b32e81f4",
-  "builtAt": "2026-12-06T23:42:16Z",
+  "commit": "273bd5e281f8474d85e1083c1614fb6e537e5646",
+  "builtAt": "2026-12-07T11:35:03Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -195,8 +195,8 @@
     },
     {
       "path": "/cloud-product-analytics.js",
-      "sha256": "c9f55ffa9c3adeb93406c249a1e14c0f8e014e683195c878643bef195f06fab3",
-      "bytes": 13051
+      "sha256": "9f6d6e466cf9f060e62a38c192cef05411d3651feccff119542e7ab4f88ce611",
+      "bytes": 13226
     },
     {
       "path": "/cloud-profile.html",
@@ -325,8 +325,8 @@
     },
     {
       "path": "/css/cloud-product-analytics.css",
-      "sha256": "dcb14873a46e86fa806b7491bea0b79321282fa8b7e3c4a4ab6570f0a628913b",
-      "bytes": 3622
+      "sha256": "08061df87992059eee562a7d322343bc18b07000f68e4fc82ad35037520449db",
+      "bytes": 3821
     },
     {
       "path": "/css/cloud-prototype.css",
