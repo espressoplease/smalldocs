@@ -1557,9 +1557,11 @@ test('two named tabs render and a cross-tab formula shows the other tab value', 
   await expect(grand).toHaveClass(/is-formula/);
 });
 
-test('a tab name renders as a caption (textContent)', async ({ page }) => {
+test('a tab name renders as a caption when sheets are stacked with prose between them', async ({ page }) => {
   await loadDoc(page, [
     FENCE + 'cells Expenses', 'a,b', '1,2', FENCE,
+    '',
+    'Summary table below.',
     '',
     FENCE + 'cells Summary', 'a,b', '3,4', FENCE,
   ].join('\n'));
@@ -1615,6 +1617,8 @@ test('the per-document block cap still holds across named tabs', async ({ page }
 test('fullscreen: a cross-tab reference still resolves (not #REF!)', async ({ page }) => {
   await loadDoc(page, [
     FENCE + 'cells Data', 'Amount', '5', FENCE,
+    '',
+    'Derived view below.',
     '',
     FENCE + 'cells View', 'Doubled', '=Data!A2*2', FENCE,
   ].join('\n'));
@@ -1672,10 +1676,57 @@ test('fullscreen tab strip: cross-tab value resolves on the switched-to tab', as
   await expect(cell).not.toHaveClass(/is-formula-error/);
 });
 
-test('inline tabbed pane: cells-tabs front matter collapses tabs into one pane', async ({ page }) => {
+test('inline tabbed pane: adjacent sheets auto-tab without front matter', async ({ page }) => {
+  await loadDoc(page, [
+    FENCE + 'cells Alpha', 'Name,N', 'a,1', FENCE,
+    '',
+    FENCE + 'cells Beta', 'City,Pop', 'x,10', FENCE,
+  ].join('\n'));
+  await page.waitForSelector('.sdoc-cells-pane');
+  expect(await page.locator('.sdoc-cells-pane').count()).toBe(1);
+  await expect(page.locator('.sdoc-cells-pane-tab')).toHaveText(['Alpha', 'Beta']);
+  const grids = page.locator('.sdoc-cells-pane .sdoc-cells');
+  await expect(grids.nth(0)).toBeVisible();
+  await expect(grids.nth(1)).toBeHidden();
+  await page.locator('.sdoc-cells-pane-tab').nth(1).click();
+  await expect(grids.nth(0)).toBeHidden();
+  await expect(grids.nth(1)).toBeVisible();
+  await expect(page.locator('.sdoc-cells-pane-tab.is-active')).toHaveText('Beta');
+});
+
+test('inline tabbed pane: sheets separated by prose stay stacked by default', async ({ page }) => {
+  await loadDoc(page, [
+    FENCE + 'cells Alpha', 'a,b', '1,2', FENCE,
+    '',
+    'Explanation between the two sheets.',
+    '',
+    FENCE + 'cells Beta', 'c,d', '3,4', FENCE,
+  ].join('\n'));
+  await page.waitForSelector('.sdoc-cells-grid');
+  expect(await page.locator('.sdoc-cells-pane').count()).toBe(0);
+  expect(await page.locator('.sdoc-cells-grid').count()).toBe(2);
+  await expect(page.locator('.sdoc-cells-caption')).toHaveText(['Alpha', 'Beta']);
+});
+
+test('inline tabbed pane: cells-tabs: stacked forces adjacent sheets to stay stacked', async ({ page }) => {
+  await loadDoc(page, [
+    '---', 'cells-tabs: stacked', '---', '',
+    FENCE + 'cells Alpha', 'a,b', '1,2', FENCE,
+    '',
+    FENCE + 'cells Beta', 'c,d', '3,4', FENCE,
+  ].join('\n'));
+  await page.waitForSelector('.sdoc-cells-grid');
+  expect(await page.locator('.sdoc-cells-pane').count()).toBe(0);
+  expect(await page.locator('.sdoc-cells-grid').count()).toBe(2);
+  await expect(page.locator('.sdoc-cells-caption')).toHaveText(['Alpha', 'Beta']);
+});
+
+test('inline tabbed pane: cells-tabs: tabbed collapses prose-separated sheets into one pane', async ({ page }) => {
   await loadDoc(page, [
     '---', 'cells-tabs: tabbed', '---', '',
     FENCE + 'cells Alpha', 'Name,N', 'a,1', FENCE,
+    '',
+    'Explanation between the two sheets.',
     '',
     FENCE + 'cells Beta', 'City,Pop', 'x,10', FENCE,
   ].join('\n'));
@@ -1692,15 +1743,44 @@ test('inline tabbed pane: cells-tabs front matter collapses tabs into one pane',
   await expect(page.locator('.sdoc-cells-pane-tab.is-active')).toHaveText('Beta');
 });
 
-test('inline tabbed pane: without the flag, tabs stay stacked', async ({ page }) => {
+test('fullscreen tab strip: =fx show-formulas toggle stays sticky across tab switches', async ({ page }) => {
   await loadDoc(page, [
-    FENCE + 'cells Alpha', 'a,b', '1,2', FENCE,
+    FENCE + 'cells Valuation', 'Metric,Value', 'Base,100', 'Scaled,=B2*2', FENCE,
     '',
-    FENCE + 'cells Beta', 'c,d', '3,4', FENCE,
+    FENCE + 'cells Inputs', 'Assumption,Value', 'Growth,0.15', FENCE,
+    '',
+    FENCE + 'cells Multiples', 'Multiple,EV', '10x,=Valuation!B3*10', FENCE,
   ].join('\n'));
-  await page.waitForSelector('.sdoc-cells-grid');
-  expect(await page.locator('.sdoc-cells-pane').count()).toBe(0);
-  expect(await page.locator('.sdoc-cells-grid').count()).toBe(2);
+  await page.waitForSelector('.sdoc-cells-pane');
+  await page.locator('.sdoc-cells-pane .sdoc-cells-expand:visible').click();
+  await page.waitForSelector('.sdoc-cells-focus-tabs');
+
+  // Switch to Multiples and turn =fx ON.
+  await page.locator('.sdoc-cells-focus-tab', { hasText: 'Multiples' }).click();
+  const fxToggle = page.locator('.sdoc-cells-focus .sdoc-cells-fx-toggle').filter({ hasText: '=fx' });
+  await expect(page.locator('.sdoc-cells-focus .sdoc-cells-cell[data-r="1"][data-c="1"]')).toHaveText('2,000');
+  await fxToggle.click();
+  await expect(fxToggle).toHaveClass(/is-on/);
+  await expect(page.locator('.sdoc-cells-focus .sdoc-cells-cell[data-r="1"][data-c="1"]')).toHaveText('=Valuation!B3*10');
+
+  // Switch to Valuation: =fx stays ON and shows raw formula immediately.
+  await page.locator('.sdoc-cells-focus-tab', { hasText: 'Valuation' }).click();
+  await expect(fxToggle).toHaveClass(/is-on/);
+  await expect(page.locator('.sdoc-cells-focus .sdoc-cells-cell[data-r="2"][data-c="1"]')).toHaveText('=B2*2');
+
+  // Switch through a formula-free tab (Inputs) and back to Multiples: =fx returns ON.
+  await page.locator('.sdoc-cells-focus-tab', { hasText: 'Inputs' }).click();
+  await expect(fxToggle).toHaveCount(0);
+  await page.locator('.sdoc-cells-focus-tab', { hasText: 'Multiples' }).click();
+  await expect(fxToggle).toHaveClass(/is-on/);
+  await expect(page.locator('.sdoc-cells-focus .sdoc-cells-cell[data-r="1"][data-c="1"]')).toHaveText('=Valuation!B3*10');
+
+  // Turn =fx OFF and switch to Valuation: computed value shows and =fx is off.
+  await fxToggle.click();
+  await expect(fxToggle).not.toHaveClass(/is-on/);
+  await page.locator('.sdoc-cells-focus-tab', { hasText: 'Valuation' }).click();
+  await expect(fxToggle).not.toHaveClass(/is-on/);
+  await expect(page.locator('.sdoc-cells-focus .sdoc-cells-cell[data-r="2"][data-c="1"]')).toHaveText('200');
 });
 
 test('inline tabbed pane: cross-tab values still compute', async ({ page }) => {
@@ -2076,9 +2156,10 @@ test('cross-sheet formula: colors both refs in bar, highlights only local sheet 
     '5,=Data!A2+A2',
     FENCE,
   ].join('\n'));
-  await page.waitForSelector('.sdoc-cells-grid');
+  await page.waitForSelector('.sdoc-cells-pane');
 
-  // Inline on Summary sheet: click B2 (=Data!A2+A2)
+  // Inline on Summary sheet: switch to Summary tab, then click B2 (=Data!A2+A2)
+  await page.locator('.sdoc-cells-pane-tab', { hasText: 'Summary' }).click();
   const summary = page.locator('.sdoc-cells').nth(1);
   await summary.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]').click();
   const frefs = summary.locator('.sdoc-cells-formula-bar .sdoc-cells-fref');

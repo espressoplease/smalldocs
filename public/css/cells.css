@@ -601,7 +601,8 @@ body.sdoc-cells-resizing { cursor: col-resize; user-select: none; }
   background: color-mix(in oklab, var(--md-bg, #fff) 86%, #b45309 14%);
 }
 
-/* Inline tabbed pane (opt-in via `cells-tabs: tabbed` front matter): the
+/* Inline tabbed pane (automatic for adjacent sheets, or explicit via
+ * `cells-tabs: tabbed` front matter): the
  * workbook's tabs collapse into one in-document widget - the grid, with a tab
  * strip along the BOTTOM (like Excel / Google Sheets). The pane is the frame,
  * so the inner grid wrappers drop their own border / radius / margin. The pane

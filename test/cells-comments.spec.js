@@ -62,6 +62,7 @@ test('a sorted range refers only to selected source rows and follows them when u
 
 test('multiple sheets keep notes scoped, survive YAML roundtrip and mode changes', async ({ page }) => {
   await load(page, sheet + '\n\n' + second);
+  await page.getByRole('tab', { name: 'Costs', exact: true }).click();
   const wrapper = page.locator('.sdoc-cells').nth(1);
   await wrapper.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]').click();
   await save(page, wrapper, 'Confirm hosting cost.');
@@ -76,6 +77,7 @@ test('multiple sheets keep notes scoped, survive YAML roundtrip and mode changes
 
 test('duplicate sheet content uses the source position only while document is unchanged', async ({ page }) => {
   await load(page, sheet + '\n\n' + sheet);
+  await page.locator('.sdoc-cells-pane-tab').nth(1).click();
   const wrapper = page.locator('.sdoc-cells').nth(1);
   await wrapper.locator('.sdoc-cells-cell[data-r="1"][data-c="1"]').click();
   await save(page, wrapper, 'This second copy.');

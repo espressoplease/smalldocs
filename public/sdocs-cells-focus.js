@@ -375,6 +375,17 @@
       e.stopPropagation();
     });
 
+    // Sticky across tab switches within this fullscreen modal session.
+    var showFormulas = false;
+
+    function modelHasFormulas(targetModel) {
+      return (targetModel.cells || []).some(function (row) {
+        return (row || []).some(function (cl) {
+          return cl && cl.raw && cl.raw.charAt(0) === '=' && cl.raw.length > 1;
+        });
+      });
+    }
+
     // Build (or rebuild) the active sheet into the stage: a fresh grid, its copy
     // controls + formula toggle, selection wiring, and the editor. Cross-tab
     // refs resolve because buildGrid's paint computes against the whole workbook
@@ -386,9 +397,14 @@
       if (activeWrap && activeWrap._cellsRelease) { try { activeWrap._cellsRelease(); } catch (_) {} }
       var entry = entries[index];
       var m = entry.model;
+      var hasFormulas = modelHasFormulas(m);
 
       while (stage.firstChild) stage.removeChild(stage.firstChild);
-      var gridWrap = buildGrid(m, { fullscreen: true, sheetName: entry.name });
+      var gridWrap = buildGrid(m, {
+        fullscreen: true,
+        sheetName: entry.name,
+        showFormulas: showFormulas && hasFormulas,
+      });
       stage.appendChild(gridWrap);
       activeWrap = gridWrap; activeModel = m;
       state.activeWrap = gridWrap;
@@ -399,14 +415,6 @@
 
       // Copy controls and the =fx formula-view toggle are rebuilt for this
       // sheet and then kept in sync as fullscreen edits add or remove formulas.
-      function sheetHasFormulas() {
-        return (m.cells || []).some(function (row) {
-          return (row || []).some(function (cl) {
-            return cl && cl.raw && cl.raw.charAt(0) === '=' && cl.raw.length > 1;
-          });
-        });
-      }
-      var hasFormulas = sheetHasFormulas();
       var copyControls = buildCopyControls
         ? buildCopyControls(gridWrap, m, { formulaCopy: true, hasFormulas: hasFormulas })
         : null;
@@ -423,19 +431,23 @@
         fxBtn.setAttribute('aria-label', label);
       }
       function syncFormulaActions() {
-        hasFormulas = sheetHasFormulas();
+        hasFormulas = modelHasFormulas(m);
         if (copyControls && copyControls.setHasFormulas) copyControls.setHasFormulas(hasFormulas);
         if (hasFormulas && !fxBtn.parentNode) actions.insertBefore(fxBtn, actions.querySelector('.sdoc-cells-comment-add'));
         else if (!hasFormulas && fxBtn.parentNode) fxBtn.parentNode.removeChild(fxBtn);
         if (!hasFormulas && gridWrap._cellsShowFormulas) {
           gridWrap._cellsShowFormulas = false;
-          fxBtn.classList.remove('is-on');
+        } else if (hasFormulas && showFormulas && !gridWrap._cellsShowFormulas) {
+          gridWrap._cellsShowFormulas = true;
+          if (gridWrap._cellsRepaint) gridWrap._cellsRepaint();
         }
+        fxBtn.classList.toggle('is-on', !!gridWrap._cellsShowFormulas);
         syncFxLabel();
       }
       fxBtn.addEventListener('click', function () {
-        gridWrap._cellsShowFormulas = !gridWrap._cellsShowFormulas;
-        fxBtn.classList.toggle('is-on', !!gridWrap._cellsShowFormulas);
+        showFormulas = !gridWrap._cellsShowFormulas;
+        gridWrap._cellsShowFormulas = showFormulas;
+        fxBtn.classList.toggle('is-on', showFormulas);
         syncFxLabel();
         var gridEl2 = gridWrap.querySelector('.sdoc-cells-grid');
         var rect = gridEl2 && gridEl2._selectionRect ? gridEl2._selectionRect() : null;

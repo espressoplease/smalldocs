@@ -920,6 +920,7 @@
 
     var wrapper = document.createElement('div');
     wrapper.className = 'sdoc-cells' + (fullscreen ? ' sdoc-cells-fs' : '');
+    if (opts.showFormulas) wrapper._cellsShowFormulas = true;
     var releaseBag = createGridRelease(wrapper);
     var localResizeCleanups = [];
 
@@ -1405,16 +1406,17 @@
     S.cellsWorkbook = plan.entries;
     if (!plan.groups.length) return;
 
-    // Render each workbook. With `cells-tabs: tabbed` a workbook of
-    // more than one sheet collapses into its own inline tab strip, placed
-    // where that workbook's first block sat; otherwise sheets render stacked
-    // in place. Two tabbed workbooks therefore become two independent panes.
+    // Render each workbook. When `shouldTabGroup` is true (explicit
+    // `cells-tabs: tabbed`, or default `auto` with directly adjacent blocks),
+    // a workbook of more than one sheet collapses into its own inline tab strip,
+    // placed where that workbook's first block sat; otherwise sheets render
+    // stacked in place. Two tabbed workbooks therefore become two independent panes.
     for (var o = 0; o < plan.groups.length; o++) {
       var group = plan.groups[o];
       var gsheets = group.entries;
       var gfx = group.fx;
       var multi = gsheets.length > 1;
-      if (multi && isTabbedDoc()) { mountTabbedPane(gsheets, gfx); continue; }
+      if (multi && shouldTabGroup(gsheets)) { mountTabbedPane(gsheets, gfx); continue; }
       for (var k = 0; k < gsheets.length; k++) {
         var s2 = gsheets[k];
         var showCaption = multi || (s2.model.name && String(s2.model.name).trim());
@@ -1428,14 +1430,47 @@
     }
   }
 
-  // Does the document opt into the inline tabbed pane? Read from the parsed
-  // front matter (S.currentMeta), set before processCells runs.
-  function isTabbedDoc() {
+  // How should a multi-sheet workbook render inline? Read from parsed front
+  // matter (S.currentMeta), set before processCells runs:
+  //   - `tabbed` / true / inline / on / yes -> always one inline tabbed pane
+  //   - `stacked` / false / off / no        -> always stacked grids in place
+  //   - omitted or `auto` (default)         -> tabbed when directly adjacent
+  //     (no prose or other elements between blocks), stacked when separated
+  function cellsTabsMode() {
     var meta = (S && S.currentMeta) || {};
     var v = meta['cells-tabs'];
-    if (v == null) return false;
+    if (v === true) return 'tabbed';
+    if (v === false) return 'stacked';
+    if (v == null) return 'auto';
     v = String(v).toLowerCase().trim();
-    return v === 'tabbed' || v === 'true' || v === 'inline' || v === 'on' || v === 'yes';
+    if (!v || v === 'auto') return 'auto';
+    if (v === 'tabbed' || v === 'true' || v === 'inline' || v === 'on' || v === 'yes') return 'tabbed';
+    if (v === 'stacked' || v === 'false' || v === 'off' || v === 'no') return 'stacked';
+    return 'auto';
+  }
+
+  function areSheetsAdjacent(sheets) {
+    if (!sheets || sheets.length < 2) return false;
+    for (var i = 0; i < sheets.length - 1; i++) {
+      var a = sheets[i].target;
+      var b = sheets[i + 1].target;
+      if (!a || !b || !a.parentNode || a.parentNode !== b.parentNode) return false;
+      var cur = a.nextSibling;
+      while (cur && cur !== b) {
+        if (cur.nodeType === 1) return false;
+        if (cur.nodeType === 3 && cur.nodeValue && cur.nodeValue.trim()) return false;
+        cur = cur.nextSibling;
+      }
+      if (cur !== b) return false;
+    }
+    return true;
+  }
+
+  function shouldTabGroup(sheets) {
+    var mode = cellsTabsMode();
+    if (mode === 'tabbed') return true;
+    if (mode === 'stacked') return false;
+    return areSheetsAdjacent(sheets);
   }
 
   // Collapse the workbook's tabs into a single inline pane: the grid with a tab

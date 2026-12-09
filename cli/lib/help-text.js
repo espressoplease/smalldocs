@@ -1347,7 +1347,16 @@ FORMULAS
 
 MULTIPLE TABS (SHEETS)
   A document can hold several tabs that work together. Each tab is its own
-  \`\`\`cells block; name it in the fence, right after the word cells:
+  \`\`\`cells block; name it in the fence, right after the word cells.
+  Back-to-back blocks (no prose between them) render inline as a single
+  tabbed pane automatically; blocks separated by prose stay stacked with
+  captions. Set YAML front matter  cells-tabs: tabbed  to collapse separated
+  blocks into one inline pane, or  cells-tabs: stacked  to force stacked:
+
+  ---
+  cells-tabs: tabbed   # optional: automatic when blocks sit back-to-back;
+                       # use "stacked" to keep adjacent sheets separate
+  ---
 
   \`\`\`cells Expenses
   Category,Jan,Feb,Mar
@@ -1372,14 +1381,15 @@ MULTIPLE TABS (SHEETS)
   that runs between tabs are all reported as errors (#REF! / #CIRC!), never a
   wrong number or a hang.
 
-  Two ways to view the tabs:
-    - Stacked (default): each tab renders where its block sits, named by a
-      small caption - good for a document with prose between the tabs.
-    - One pane (opt in): expanding ANY tab opens the whole workbook in one
-      window with a tab strip to switch sheets. For an in-document tabbed
-      pane, add  cells-tabs: tabbed  to the document's front matter and the
-      tabs collapse into a single widget (a tab strip + one grid at a time),
-      placed where the first tab sat.
+  Inline and fullscreen views:
+    - Auto (default): back-to-back blocks in the same workbook collapse into
+      one inline tabbed pane (a grid with a tab strip along the bottom);
+      blocks with prose between them render stacked in place with captions.
+    - Explicit override: add  cells-tabs: tabbed  to YAML front matter to
+      collapse prose-separated tabs into one inline pane, or
+      cells-tabs: stacked  to keep adjacent tabs stacked.
+    - Fullscreen: expanding ANY tab opens the whole workbook in one window
+      with a tab strip to switch sheets.
 
 WORKBOOK GROUPS (independent tab sets in one document)
   Name a workbook before the sheet to split a document into separate,

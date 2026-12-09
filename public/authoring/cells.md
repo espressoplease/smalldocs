@@ -49,6 +49,8 @@ Total expenses,=Expenses!B4
 ```
 ````
 
+Back-to-back `cells` blocks in the same workbook automatically render inline as a single tabbed pane. Blocks separated by prose stay stacked in place with sheet captions. Add `cells-tabs: tabbed` to YAML front matter to collapse separated sheets into one inline pane, or `cells-tabs: stacked` to keep adjacent sheets stacked.
+
 Each workbook recalculates in the browser. When the `sdoc` CLI is available, run `sdoc cells verify file.md --json` before handoff to catch formula errors and inspect computed results.
 
 Use an ordinary Markdown table when no formula, selection, sorting, workbook, or download behavior is needed.
