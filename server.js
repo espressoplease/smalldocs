@@ -350,6 +350,31 @@ const cloudMcpOAuth = CLOUD_DEPLOYMENT.publicEnabled && cloudAuth && cloudStore
   ? new (require('./lib/cloud-mcp-oauth').CloudMcpOAuth)({
     auth: cloudAuth, origin: CLOUD_AUTH_PUBLIC_ORIGIN,
   }) : null;
+function consumeCloudWorkspaceCreateRateLimit(userId, clientIp) {
+  const sourceRate = cloudAuth.consumeRateLimit({ action: 'cloud_workspace_create_source',
+    key: clientIp || userId, limit: Number(process.env.CLOUD_WORKSPACE_CREATE_SOURCE_LIMIT) || 10,
+    windowMs: Number(process.env.CLOUD_WORKSPACE_CREATE_SOURCE_WINDOW_MS) || 60 * 60 * 1000 });
+  const userRate = cloudAuth.consumeRateLimit({ action: 'cloud_workspace_create_user',
+    key: userId, limit: Number(process.env.CLOUD_WORKSPACE_CREATE_USER_LIMIT) || 5,
+    windowMs: Number(process.env.CLOUD_WORKSPACE_CREATE_USER_WINDOW_MS) || 24 * 60 * 60 * 1000 });
+  if (!sourceRate.allowed || !userRate.allowed) {
+    throw Object.assign(new Error('rate_limited'), { code: 'rate_limited' });
+  }
+}
+
+async function createCloudTeamLibrary({ user, name, projectName, clientIp, skipRateLimit = false }) {
+  if (!skipRateLimit) consumeCloudWorkspaceCreateRateLimit(user.id, clientIp);
+  const identity = (user.identities || []).find((item) => item.verifiedEmail) || null;
+  const { defaultInviteDomainFromEmail } = require('./lib/cloud-store');
+  const inviteDomain = defaultInviteDomainFromEmail(identity ? identity.verifiedEmail : null);
+  const workspace = await cloudStore.createTeamWorkspace({
+    userId: user.id, name, projectName: projectName || 'Documents',
+    inviteDomains: inviteDomain ? [inviteDomain] : [],
+  });
+  if (cloudSinglePlan) cloudSinglePlan.initialize(user.id, workspace.workspaceId, verifiedCloudEmail(user.id));
+  return workspace;
+}
+
 let cloudMcpServer = null;
 function getCloudMcpServer() {
   if (!CLOUD_DEPLOYMENT.publicEnabled || !cloudAuth || !cloudStore || !cloudMcpOAuth) return null;
@@ -359,7 +384,7 @@ function getCloudMcpServer() {
       origin: CLOUD_AUTH_PUBLIC_ORIGIN,
       version: require('./package.json').version,
       cloudAuth, cloudStore, cloudBilling, cloudReferrals, cloudCursor,
-      cloudAccountContext, requireCloudEntitlement, cloudRequireDocumentRead,
+      cloudAccountContext, createCloudTeamLibrary, requireCloudEntitlement, cloudRequireDocumentRead,
       cloudMarkdownBytes, scheduleRevisionPrune, cloudDocumentMaxBytes: CLOUD_DOCUMENT_MAX_BYTES,
     });
   }
@@ -2189,15 +2214,7 @@ async function handleCloudApi(req, res, url) {
       return;
     }
     if (req.method === 'POST' && pathname === base + '/workspaces') {
-      const sourceRate = cloudAuth.consumeRateLimit({ action: 'cloud_workspace_create_source',
-        key: getClientIp(req), limit: Number(process.env.CLOUD_WORKSPACE_CREATE_SOURCE_LIMIT) || 10,
-        windowMs: Number(process.env.CLOUD_WORKSPACE_CREATE_SOURCE_WINDOW_MS) || 60 * 60 * 1000 });
-      const userRate = cloudAuth.consumeRateLimit({ action: 'cloud_workspace_create_user',
-        key: user.id, limit: Number(process.env.CLOUD_WORKSPACE_CREATE_USER_LIMIT) || 5,
-        windowMs: Number(process.env.CLOUD_WORKSPACE_CREATE_USER_WINDOW_MS) || 24 * 60 * 60 * 1000 });
-      if (!sourceRate.allowed || !userRate.allowed) {
-        throw Object.assign(new Error('rate_limited'), { code: 'rate_limited' });
-      }
+      consumeCloudWorkspaceCreateRateLimit(user.id, getClientIp(req));
       const body = await cloudAuthHttp.readJson(req);
       const kind = cloudSinglePlan ? 'team' : body.kind === 'personal' || body.kind === 'team' ? body.kind : null;
       if (!kind) throw Object.assign(new Error('invalid_request'), { code: 'invalid_request' });
@@ -2207,15 +2224,9 @@ async function handleCloudApi(req, res, url) {
         sendJson(res, workspace.created ? 201 : 200, { ok: true, workspace });
         return;
       }
-      const identity = user.identities.find((item) => item.verifiedEmail) || null;
-      const { defaultInviteDomainFromEmail } = require('./lib/cloud-store');
-      const inviteDomain = defaultInviteDomainFromEmail(
-        identity ? identity.verifiedEmail : null);
-      const workspace = await cloudStore.createTeamWorkspace({
-        userId: user.id, name: body.name, projectName: body.project_name || 'Documents',
-        inviteDomains: inviteDomain ? [inviteDomain] : [],
+      const workspace = await createCloudTeamLibrary({
+        user, name: body.name, projectName: body.project_name || 'Documents', skipRateLimit: true,
       });
-      if (cloudSinglePlan) cloudSinglePlan.initialize(user.id, workspace.workspaceId, verifiedCloudEmail(user.id));
       sendJson(res, 201, { ok: true, workspace });
       return;
     }

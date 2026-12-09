@@ -178,6 +178,35 @@ function parseArgs(argv) {
       continue;
     }
 
+    if (subcommand === 'cloud' && file === 'create-library') {
+      if (arg === '--help' || arg === '-h') { helpFlag = true; continue; }
+      if (arg === '--json') { jsonFlag = true; continue; }
+      if (arg === '--dry-run') { dryRunFlag = true; continue; }
+      if (arg === '--url') {
+        const value = args[i + 1];
+        if (value == null || value.startsWith('--')) cloudContent.cloudContentArgumentErrors.push('--url requires a value');
+        else { url = value; i++; }
+        continue;
+      }
+      if (arg === '--name' || arg.startsWith('--name=')) {
+        const equals = arg.indexOf('=');
+        const value = equals > 0 ? arg.slice(equals + 1) : args[i + 1];
+        if (value == null || (equals < 0 && value.startsWith('--'))) {
+          cloudContent.cloudContentArgumentErrors.push('--name requires a value');
+        } else {
+          searchQueryParts.push(value);
+          if (equals < 0) i++;
+        }
+        continue;
+      }
+      if (arg.startsWith('-')) {
+        cloudContent.cloudContentArgumentErrors.push('unknown option: ' + arg + '. Run sdoc cloud create-library --help.');
+        continue;
+      }
+      searchQueryParts.push(arg);
+      continue;
+    }
+
     // Cloud discovery has its own option grammar. Preserve every query token
     // and report misspelled options through the command's JSON error envelope.
     if (subcommand === 'cloud' && (file === 'search' || file === 'ls')) {

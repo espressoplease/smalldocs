@@ -87,15 +87,21 @@ not turn those sessions into Cloud-backed feedback.
 LIBRARIES, FOLDERS AND COMPUTER DEFAULTS
 
   sdoc cloud libraries --json
+  sdoc cloud create-library "NAME" --json
   sdoc cloud library-default --json
   sdoc cloud library-default LIBRARY_UUID --json
   sdoc cloud library-default clear --json
   sdoc cloud move DOCUMENT_UUID --account LIBRARY_UUID --dry-run --json
   sdoc cloud move DOCUMENT_UUID --account LIBRARY_UUID --json
 
-A library is the membership boundary. A paid subscription covers a person across
-libraries; payment never grants access to someone else's documents. A computer
-default applies only to new unbound documents from this authenticated CLI connection.
+A library is the membership boundary. Personal libraries are private and cannot
+have other members. Create a Team library directly with cloud create-library
+"NAME" --json (also accepts --name "NAME"), then use its returned library ID
+with --account, .sdocs.json, or cloud library-default. Creating another library
+keeps the same per-person billing account and trial deadline. A paid subscription
+covers a person across libraries; payment never grants access to someone else's
+documents. A computer default applies only to new unbound documents from this
+authenticated CLI connection.
 An explicit --account takes priority. Existing file bindings keep their library.
 For a folder default, create .sdocs.json containing {"library":"Engineering"}
 or {"library":"LIBRARY_UUID"}. Commands run in that folder or a child folder
@@ -1701,6 +1707,24 @@ async function libraries(opts, client) {
   const data = await client.authenticated('/api/cloud/v1/library-settings');
   emit(opts, 'cloud.libraries', { libraries: data.libraries }, data.libraries.map(library => library.name + ' (' + library.id + ')').join('\n'));
 }
+async function createLibrary(opts, client) {
+  const name = typeof opts.extra === 'string' ? opts.extra.trim() : '';
+  if (!name) throw new CloudCommandError('invalid_request', 'usage: sdoc cloud create-library "Library Name" --json');
+  if (name.length > 512) throw new CloudCommandError('invalid_request', 'Library name must be 512 characters or fewer.');
+  const data = await client.authenticated('/api/cloud/v1/workspaces', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind: 'team', name }),
+  });
+  const workspace = data && data.workspace ? data.workspace : {};
+  const id = workspace.workspaceId || workspace.id;
+  const url = client.origin + '/library?scope=cloud&workspace=' + encodeURIComponent(id);
+  emit(opts, 'cloud.create-library', {
+    library: { id, name, kind: 'team', role: 'owner' },
+    workspace_id: id,
+    url,
+  }, 'Created library ' + name + ' (' + id + ').\n' + url);
+}
 async function libraryDefault(opts, client) {
   const credential = requireCredential(client);
   let data;
@@ -1789,6 +1813,7 @@ async function runCloudCommand(opts, dependencies) {
     if (action === 'login') return await login(opts, client);
     if (action === 'logout') return await logout(opts, client);
     if (action === 'libraries') return await libraries(opts, client);
+    if (action === 'create-library') return await createLibrary(opts, client);
     if (action === 'library-default') return await libraryDefault(opts, client);
     if (action === 'move') return await move(opts, client);
     if (action === 'status') return await status(opts, client);

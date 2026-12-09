@@ -155,13 +155,54 @@ test('OAuth 2.1 discovery, DCR, browser consent, MCP CRUD tools, refresh, and re
   expect(init.json.result.protocolVersion).toBe('2025-06-18');
   expect(init.json.result.serverInfo.name).toBe('smalldocs');
   expect(init.json.result.instructions).toContain('get_authoring_guide');
+  expect(init.json.result.instructions).toContain('create_library');
 
   const notif = await mcpRpc(tokens.access_token, { jsonrpc: '2.0', method: 'notifications/initialized' });
   expect(notif.status).toBe(202);
 
   const toolsList = await mcpRpc(tokens.access_token, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
   const toolNames = toolsList.json.result.tools.map((t) => t.name);
-  expect(toolNames).toEqual(expect.arrayContaining(['list_libraries', 'list_tags', 'get_authoring_guide', 'create_document', 'search', 'list_documents', 'fetch', 'edit_document', 'update_tags', 'list_comments']));
+  expect(toolNames).toEqual(expect.arrayContaining(['list_libraries', 'create_library', 'list_tags', 'get_authoring_guide', 'create_document', 'search', 'list_documents', 'fetch', 'edit_document', 'update_tags', 'list_comments']));
+
+  // Create a new Team library via MCP, verify it appears in list_libraries, and save a doc into it.
+  const emptyLib = await mcpRpc(tokens.access_token, {
+    jsonrpc: '2.0', id: 201, method: 'tools/call',
+    params: { name: 'create_library', arguments: { name: '   ' } },
+  });
+  expect(emptyLib.json.result.isError).toBe(true);
+
+  const createdLib = await mcpRpc(tokens.access_token, {
+    jsonrpc: '2.0', id: 202, method: 'tools/call',
+    params: { name: 'create_library', arguments: { name: 'Agent Team Library' } },
+  });
+  const libData = createdLib.json.result.structuredContent;
+  expect(libData.ok).toBe(true);
+  expect(libData.library.name).toBe('Agent Team Library');
+  expect(libData.library.kind).toBe('team');
+  expect(libData.library.role).toBe('owner');
+  expect(libData.library.can_write).toBe(true);
+  expect(libData.url).toBe(f.origin + '/library?scope=cloud&workspace=' + encodeURIComponent(libData.library.id));
+
+  const listedLibs = await mcpRpc(tokens.access_token, {
+    jsonrpc: '2.0', id: 203, method: 'tools/call',
+    params: { name: 'list_libraries', arguments: {} },
+  });
+  expect(listedLibs.json.result.structuredContent.libraries.some((l) => l.id === libData.library.id && l.name === 'Agent Team Library')).toBe(true);
+
+  const docInNewLib = await mcpRpc(tokens.access_token, {
+    jsonrpc: '2.0', id: 204, method: 'tools/call',
+    params: {
+      name: 'create_document',
+      arguments: {
+        library_id: libData.library.id,
+        title: 'Team Kickoff',
+        tags: ['team'],
+        markdown: '# Team Kickoff\n\nCreated directly in the agent-created library.\n',
+      },
+    },
+  });
+  expect(docInNewLib.json.result.structuredContent.ok).toBe(true);
+  expect(docInNewLib.json.result.structuredContent.library.id).toBe(libData.library.id);
 
   // Read authoring guide via tool and via MCP resource.
   const guide = await mcpRpc(tokens.access_token, {

@@ -911,7 +911,7 @@ module.exports = function(harness) {
     await testAsync('Unsupported dry runs cannot mutate Cloud or auto-open a document', async () => {
       let called = false;
       const client = { origin: fakeClient.origin, loadCredential: () => account, async authenticated() { called = true; } };
-      for (const action of ['create', 'delete', 'undelete', 'notify', 'tag', 'access', 'library-default', 'login', 'logout']) {
+      for (const action of ['create', 'create-library', 'delete', 'undelete', 'notify', 'tag', 'access', 'library-default', 'login', 'logout']) {
         const result = await captureStreams(() => runCloudCommand({ file: action, extra: source, dryRunFlag: true, jsonFlag: true }, { client }));
         assert.strictEqual(JSON.parse(result.stdout).error, 'invalid_request');
       }

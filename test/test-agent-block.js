@@ -107,6 +107,8 @@ module.exports = function (harness) {
 
   test('Cloud-aware skill describes account-based Cloud discovery', () => {
     assert.ok(cli.CLOUD_SKILL_DESCRIPTION.includes('enabled Cloud-first mode'));
+    assert.ok(cli.CLOUD_SKILL_DESCRIPTION.includes('Cloud libraries'));
+    assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc cloud create-library "Library Name" --json'));
     assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc cloud members'));
     assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc cloud permission-groups'));
     assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc FILE.md --cloud --account ACCOUNT_UUID --no-open --json +subject +project'));

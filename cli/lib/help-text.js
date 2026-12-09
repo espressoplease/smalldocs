@@ -51,6 +51,9 @@ USAGE
   sdoc library --help              Full library reference - commands, tagging, rescue, autostart
   sdoc cloud login                 Sign this CLI into SmallDocs Cloud once
   sdoc cloud status --json         Check the connected Cloud account
+  sdoc cloud libraries --json      List accessible Cloud libraries
+  sdoc cloud create-library "NAME" --json
+                                  Create a new Cloud Team library
   sdoc cloud ls                    List Cloud documents
   sdoc cloud search "query"        Search Cloud documents
   sdoc file.md --cloud --json +topic +project

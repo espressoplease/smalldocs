@@ -10,7 +10,7 @@ Ask for a document in ordinary language: **"Write a document about our launch pl
 
 ## Your Personal library and team libraries
 
-Your **Personal** library is private to you. To work with other people, use **Create team library** in the library selector, or ask your agent to open that page. A team library has its own members. Inviting someone does not share documents you have kept private.
+Your **Personal** library is private to you. To work with other people, ask your agent to create a team library, or use **Create team library** in the library selector. A team library has its own members. Inviting someone does not share documents you have kept private.
 
 One subscription covers you across your libraries. You can ask your agent to explain your trial, invite a team member, or open subscription and cancellation settings. You complete payment and cancellation in the browser.
 
