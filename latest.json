@@ -1,6 +1,6 @@
 {
-  "commit": "273bd5e281f8474d85e1083c1614fb6e537e5646",
-  "builtAt": "2026-12-07T11:35:03Z",
+  "commit": "e15c574798b2095fd0c80182eb4975a9b5710006",
+  "builtAt": "2026-12-09T10:22:01Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -15,8 +15,8 @@
     },
     {
       "path": "/agent-changes.md",
-      "sha256": "e5910ffda46630e03f3163da2eae6b4a929bce69bd88dee0a7b2fe43723905c1",
-      "bytes": 1351840
+      "sha256": "999437d00ce8baefde1f645119e2ae74344d214e8834c7cabb28a725d6b6c576",
+      "bytes": 1408554
     },
     {
       "path": "/authoring/apps.md",
@@ -480,8 +480,8 @@
     },
     {
       "path": "/getting-started.md",
-      "sha256": "272e7490d2fb8f97b6e0bda195f91ae54f883086c922a632fd94eb24815554e0",
-      "bytes": 5931
+      "sha256": "ffd1c4d49aa3d23ae83d1fd9e0ba244dec57cb955f63354269491ca81dfcaa14",
+      "bytes": 5938
     },
     {
       "path": "/homepage/demo-2026-11-17-poster.jpg",
@@ -790,8 +790,8 @@
     },
     {
       "path": "/sdoc.md",
-      "sha256": "7f0ceaa671c09ab01f5bbfba8c89a5ea0e6eadfe7ce128090dde2d6ae7a7c007",
-      "bytes": 78080
+      "sha256": "de9dc862e0cc753bdfc0dc4a39f2cb14a191a352544efc1bc4752679da2eb19a",
+      "bytes": 78252
     },
     {
       "path": "/sdocs-app-runner.html",
