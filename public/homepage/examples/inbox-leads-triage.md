@@ -1,15 +1,5 @@
 ---
 title: Inbox triage - 48 unread emails and 3 qualified leads
-styles:
-  background: "#F9F5F0"
-  color: "#261E18"
-  h2:
-    color: "#8C4A1C"
-  blocks:
-    background: "#F1E9DF"
-    color: "#261E18"
-  chart:
-    accent: "#D97706"
 ---
 
 # Inbox triage: 48 unread emails and 3 qualified leads

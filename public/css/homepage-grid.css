@@ -199,6 +199,103 @@ a { color: inherit; }
   to   { opacity: 1; }
 }
 
+/* Root Featured Example SmallDocs (prompt-row style) */
+.hg-showcase {
+  margin-bottom: 24px;
+}
+.hg-showcase-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.hg-showcase-label {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.008em;
+  color: var(--ink);
+}
+.hg-showcase-all {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color .12s ease;
+}
+.hg-showcase-all:hover { color: var(--accent); }
+.hg-showcase-all:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.hg-showcase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hg-prompt-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color .14s ease;
+}
+.hg-prompt-item:hover {
+  background: #FAF9F7;
+}
+.hg-prompt-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.hg-prompt-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hg-prompt-text {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.44;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.hg-showcase-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.hg-showcase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.hg-showcase-tag .hg-fmt-dot {
+  width: 6.5px;
+  height: 6.5px;
+}
+.hg-prompt-item .learn-item-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+  flex-shrink: 0;
+  transition: color .14s ease;
+}
+.hg-prompt-item:hover .learn-item-icon {
+  color: var(--accent);
+}
+
 /* Root Two Big Squares */
 .hg-root-squares {
   display: grid;
@@ -1188,6 +1285,12 @@ a { color: inherit; }
     grid-auto-rows: auto;
     gap: 14px;
   }
+  .hg-prompt-item {
+    padding: 14px 15px;
+  }
+  .hg-prompt-text {
+    font-size: 15.5px;
+  }
   .hg-square { min-height: 196px; padding: 22px; border-radius: 20px; }
   .hg-tile { min-height: 144px; padding: 20px; border-radius: 18px; }
   .hg-card { padding: 22px 18px 24px; border-radius: 18px; }
@@ -1205,6 +1308,6 @@ a { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hg-view.is-active { animation: none; }
-  .hg-square, .hg-tile, .hg-square::before, .hg-tile::before, .hg-square-arrow, .hg-tile-arrow, .hg-square-arrow svg, .hg-tile-arrow svg { transition: none; }
-  .hg-square:hover::before, .hg-tile:hover::before { transform: none; }
+  .hg-square, .hg-tile, .hg-prompt-item, .hg-square::before, .hg-tile::before, .hg-square-arrow, .hg-tile-arrow, .hg-square-arrow svg, .hg-tile-arrow svg { transition: none; }
+  .hg-square:hover::before, .hg-tile:hover::before, .hg-prompt-item:hover { transform: none; }
 }

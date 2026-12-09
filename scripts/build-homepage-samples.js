@@ -24,6 +24,24 @@ const FORMAT_CLASSES = {
   math: 'hg-fmt-math',
 };
 
+const FEATURED_SAMPLES = [
+  {
+    source: 'hiring-runway-model.md',
+    promptHtml: 'Model whether we can afford two senior engineers right now in a sdoc where I can tweak growth and burn assumptions myself.',
+    formats: ['HTML widgets', 'spreadsheets', 'charts'],
+  },
+  {
+    source: 'inbox-leads-triage.md',
+    promptHtml: 'Triage my inbox in a sdoc: show leads in a chart and funnel diagram, and draft replies I can edit in a form.',
+    formats: ['charts', 'diagrams', 'spreadsheets', 'forms'],
+  },
+  {
+    source: 'auth-flow-walkthrough.md',
+    promptHtml: 'Turn what we just figured out about OAuth token refresh into a short visual sdoc I can share with the team.',
+    formats: ['slides', 'diagrams', 'code'],
+  },
+];
+
 const WHY_SAMPLE_GROUPS = [
   {
     label: 'Learn to tell your agent what you want:',
@@ -87,6 +105,29 @@ function renderWhyGroupItems(items) {
   }).join('\n');
 }
 
+function renderFeaturedSamples() {
+  return FEATURED_SAMPLES.map(sample => {
+    const url = buildUrl(fs.readFileSync(path.join(directory, sample.source), 'utf8'), { url: '/docs' }).replace('/docs/#', '/docs#');
+    const tags = sample.formats.map(fmt => {
+      const cls = FORMAT_CLASSES[fmt] || 'hg-fmt-text';
+      const label = fmt === 'HTML widgets' ? 'HTML widget'
+        : fmt === 'spreadsheets' ? 'spreadsheet'
+        : fmt === 'charts' ? 'chart'
+        : fmt === 'diagrams' ? 'diagram'
+        : fmt === 'forms' ? 'form'
+        : fmt;
+      return `<span class="hg-showcase-tag"><span class="hg-fmt-dot ${cls}"></span><span class="hg-fmt ${cls}">${escape(label)}</span></span>`;
+    }).join('');
+    return `              <a class="hg-prompt-item" data-featured-sample="${escape(sample.source)}" href="${escape(url)}" target="_blank" rel="noopener">
+                <span class="hg-prompt-body">
+                  <span class="hg-prompt-text">&ldquo;${sample.promptHtml}&rdquo;</span>
+                  <span class="hg-showcase-tags" aria-label="Formats: ${escape(sample.formats.join(', '))}">${tags}</span>
+                </span>
+                ${icon}
+              </a>`;
+  }).join('\n');
+}
+
 function renderWhySamples() {
   return {
     explicit: renderWhyGroupItems(WHY_SAMPLE_GROUPS[0].items),
@@ -117,6 +158,7 @@ ${links}
 
 if (require.main === module) {
   const rendered = `<!-- sample-links:start -->\n${renderSamples()}\n          <!-- sample-links:end -->`;
+  const renderedFeatured = `<!-- featured-samples:start -->\n${renderFeaturedSamples()}\n              <!-- featured-samples:end -->`;
   const why = renderWhySamples();
   const renderedExplicit = `<!-- why-samples-explicit:start -->\n${why.explicit}\n                  <!-- why-samples-explicit:end -->`;
   const renderedOpen = `<!-- why-samples-open:start -->\n${why.open}\n                  <!-- why-samples-open:end -->`;
@@ -124,6 +166,9 @@ if (require.main === module) {
     const file = path.join(root, rel);
     let html = fs.readFileSync(file, 'utf8');
     html = html.replace(/<!-- sample-links:start -->[\s\S]*?<!-- sample-links:end -->/, rendered);
+    if (html.includes('<!-- featured-samples:start -->')) {
+      html = html.replace(/<!-- featured-samples:start -->[\s\S]*?<!-- featured-samples:end -->/, renderedFeatured);
+    }
     if (html.includes('<!-- why-samples-explicit:start -->')) {
       html = html.replace(/<!-- why-samples-explicit:start -->[\s\S]*?<!-- why-samples-explicit:end -->/, renderedExplicit);
     }
@@ -134,4 +179,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { renderSamples, renderWhySamples };
+module.exports = { renderSamples, renderFeaturedSamples, renderWhySamples };

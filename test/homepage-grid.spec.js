@@ -9,6 +9,7 @@ test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobil
 
   await expect(page.locator('body')).toHaveClass(/home-grid/);
   await expect(page.locator('.hg-title')).toHaveText('SmallDocs');
+  await expect(page.locator('[data-featured-sample]')).toHaveCount(3);
   await expect(page.locator('.hg-square-learn')).toBeVisible();
   await expect(page.locator('.hg-square-learn .hg-square-dots > span')).toHaveCount(5);
   await expect(page.locator('.hg-square-install')).toBeVisible();
@@ -25,6 +26,7 @@ test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobil
   const layout = await page.evaluate(() => {
     const left = document.querySelector('.hg-left').getBoundingClientRect();
     const stage = document.querySelector('.hg-stage').getBoundingClientRect();
+    const showcase = document.querySelector('.hg-showcase').getBoundingClientRect();
     const sq1 = document.querySelector('.hg-square-learn').getBoundingClientRect();
     const sq2 = document.querySelector('.hg-square-install').getBoundingClientRect();
     const s1 = document.querySelector('.hg-sticker-installs').getBoundingClientRect();
@@ -32,6 +34,7 @@ test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobil
     return {
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
       verticalStack: stage.top >= left.bottom - 1,
+      showcaseAboveSquares: showcase.bottom <= sq1.top + 1,
       sideBySideSquares: Math.abs(sq1.top - sq2.top) < 4 && sq2.left > sq1.right,
       flatBaseDelta: Math.abs(s1.bottom - s2.bottom),
     };
@@ -39,6 +42,7 @@ test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobil
 
   expect(layout.overflowX).toBe(false);
   expect(layout.verticalStack).toBe(true);
+  expect(layout.showcaseAboveSquares).toBe(true);
   expect(layout.sideBySideSquares).toBe(true);
   expect(layout.flatBaseDelta).toBeLessThanOrEqual(4);
 
