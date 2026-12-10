@@ -1,6 +1,6 @@
 {
-  "commit": "4ee2964531151c13cb913966ff4294e66d56ea12",
-  "builtAt": "2026-12-09T16:52:10Z",
+  "commit": "ece378bb57485a931a2e58974d3fe2b1929b3945",
+  "builtAt": "2026-12-10T11:52:57Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -370,8 +370,8 @@
     },
     {
       "path": "/css/homepage-grid.css",
-      "sha256": "0039b3d791c67213e0e5aaac340a69d57a3291339c0a080cbfb16a1e18ca29f2",
-      "bytes": 29844
+      "sha256": "a52205201e0b4f59be75a9eacbc84cba10136c9e56deabc7e02c9de9597bd633",
+      "bytes": 31917
     },
     {
       "path": "/css/homepage-next.css",
@@ -540,8 +540,8 @@
     },
     {
       "path": "/homepage/examples/auth-flow-walkthrough.md",
-      "sha256": "33e6af7d76777b7acc486b65e8c1b8cfccc5dfec2531a1973222cb41cc43875c",
-      "bytes": 6176
+      "sha256": "a37a505cb444236195930b1563abbe6f91c5d9c18d17e6ab33cfa46353c3bbc7",
+      "bytes": 6415
     },
     {
       "path": "/homepage/examples/bayes-screening-workshop.md",
@@ -570,8 +570,8 @@
     },
     {
       "path": "/homepage/examples/hiring-runway-model.md",
-      "sha256": "8aaa65d0102caf718afbcb2b5dab09478161614629766577f3db1b048a125c6e",
-      "bytes": 10268
+      "sha256": "fb6db44eadeaee6aaec5ebfbd5f04011e3ecefea76c8d7e05c9470295384a812",
+      "bytes": 13477
     },
     {
       "path": "/homepage/examples/idempotent-order-api.md",
@@ -580,8 +580,8 @@
     },
     {
       "path": "/homepage/examples/inbox-leads-triage.md",
-      "sha256": "0fe09bc9f4f2c58b61ba25020b6ee7d4737adf6a2012aa161f18abf52c79b053",
-      "bytes": 3674
+      "sha256": "6f2489c26bfe37ddf1bd4c3e3f102ddfddd6661cafaefbd8b6a6abc2383aad53",
+      "bytes": 3508
     },
     {
       "path": "/homepage/examples/newton-convergence.md",
@@ -645,8 +645,8 @@
     },
     {
       "path": "/homepage-grid.html",
-      "sha256": "ce1f1927ba02e386fcd17e78197cac054101e71acfda1f23464ae5b1e30aa00d",
-      "bytes": 110045
+      "sha256": "fcdac6a80c617c75cc7a5c102bcdf0fa9b841794092ee1c0cc9fefc3a959fbf9",
+      "bytes": 124204
     },
     {
       "path": "/homepage-grid.js",
