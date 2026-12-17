@@ -170,6 +170,15 @@ test('combined in-cell copy controls highlight without moving the table', async 
     return rect.left >= cell.left && rect.right <= cell.right && rect.top >= cell.top && rect.bottom <= cell.bottom;
   }));
   expect(inside).toBe(true);
+  const layout = await table.evaluate(el => {
+    const cells = Array.from(el.querySelectorAll('th, td'));
+    const controls = Array.from(el.querySelectorAll('.table-part-copy-btn'));
+    return {
+      normalPadding: cells.every(cell => getComputedStyle(cell).paddingRight === '12px'),
+      topRight: controls.every(btn => getComputedStyle(btn).top === '4px'),
+    };
+  });
+  expect(layout).toEqual({ normalPadding: true, topRight: true });
 });
 
 test('table copy controls yield to table comment controls in comment mode', async ({ page }) => {
@@ -189,8 +198,11 @@ test('hover and keyboard copy a cell, row or column without changing source or i
   await loadTable(page);
   const cell = page.locator('tbody tr').first().locator('td').nth(1);
   await expect(cell.getByRole('button', { name: 'Copy cell', exact: true })).toHaveCSS('opacity', '0');
-  await cell.hover();
+  await cell.hover({ position: { x: 10, y: 12 } });
   const copyCell = cell.getByRole('button', { name: 'Copy cell', exact: true });
+  await expect(copyCell).toHaveCSS('opacity', '0.45');
+  await copyCell.hover();
+  await expect(copyCell).toHaveCSS('opacity', '1');
   await copyCell.click();
   await expect.poll(() => copiedText(page)).toBe('"Hello, world"');
   await expect(copyCell.locator('polyline')).toHaveCount(1);

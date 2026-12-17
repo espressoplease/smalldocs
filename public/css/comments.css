@@ -573,10 +573,13 @@ body.comment-mode .sdoc-element-host::before {
 #_sd_rendered .sdoc-table-host > .md-table-scroll { margin: 0; }
 #_sd_rendered .sdoc-table-host > .md-table-scroll > table { width: 100%; margin: 0; }
 body.comment-mode .sdoc-table-host :is(th, td):hover > .sdoc-table-add,
-body.comment-mode .sdoc-table-host :is(th, td):focus-within > .sdoc-table-add,
-body.comment-mode th.sdoc-table-column-commented > .sdoc-table-column-add,
-body.comment-mode tr.sdoc-table-row-commented > td:first-child > .sdoc-table-row-add,
-body.comment-mode .sdoc-table-add:focus-visible {
+body.comment-mode .sdoc-table-host :is(th, td):focus-within > .sdoc-table-add {
+  opacity: .45;
+  pointer-events: auto;
+}
+body.comment-mode .sdoc-table-host th.sdoc-table-column-commented > .sdoc-table-column-add,
+body.comment-mode .sdoc-table-host tr.sdoc-table-row-commented > td:first-child > .sdoc-table-row-add,
+body.comment-mode .sdoc-table-host :is(th, td) > .sdoc-table-add:is(:hover, :focus, :focus-visible) {
   opacity: 1;
   pointer-events: auto;
 }
@@ -584,6 +587,7 @@ body.comment-mode .sdoc-table-add:hover,
 body.comment-mode .sdoc-table-add:focus-visible {
   color: var(--text);
   background: var(--bg-hover);
+  border-color: var(--md-copy-btn-border, var(--md-table-border));
   box-shadow: 0 1px 4px rgba(0,0,0,.12);
 }
 body.comment-mode .sdoc-table-add:focus { outline: none; }

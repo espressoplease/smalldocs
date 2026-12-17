@@ -440,9 +440,8 @@ body.comment-mode #_sd_rendered .table-copy-btn {
 .sdoc-table-target-control {
   position: absolute;
   z-index: 2;
-  top: 50%;
-  right: 8px;
-  transform: translateY(-50%);
+  top: 4px;
+  right: 4px;
   width: 20px;
   height: 20px;
   display: inline-flex;
@@ -450,40 +449,38 @@ body.comment-mode #_sd_rendered .table-copy-btn {
   justify-content: center;
   padding: 2px;
   color: var(--text-2, var(--md-color));
-  background: transparent;
+  background: color-mix(in srgb, var(--md-bg, var(--bg-surface, #fff)) 55%, transparent);
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: background .12s, color .2s, opacity .15s, box-shadow .15s;
+  transition: background .12s, border-color .12s, color .2s, opacity .15s, box-shadow .15s;
+}
+:where(#_sd_rendered, .sdoc-reader) th > .sdoc-table-target-control {
+  background: color-mix(in srgb, var(--md-table-header-bg, var(--md-bg, #fff)) 55%, transparent);
 }
 .sdoc-table-target-control svg { display: block; width: 14px; height: 14px; }
 :is(.sdoc-table-control-row, .sdoc-table-control-column) { width: 32px; }
 :is(.sdoc-table-control-row, .sdoc-table-control-column) svg { width: 24px; }
-.sdoc-table-control-row { right: 32px; }
+.sdoc-table-control-row { right: 26px; }
 :is(#_sd_rendered, .sdoc-reader) :is(.sdoc-table-copy-targets, .sdoc-table-commentable) :is(th, td) {
   position: relative;
   height: 36px;
-  padding-right: 38px;
 }
-:is(#_sd_rendered, .sdoc-reader) :is(th, td):has(> :is(.sdoc-table-control-row, .sdoc-table-control-column)) {
-  padding-right: 72px;
-}
-:is(#_sd_rendered, .sdoc-reader) :is(th, td):has(> .sdoc-table-control-row):has(> .sdoc-table-control-column) {
-  padding-right: 106px;
-}
-:is(th, td):has(> :is(.sdoc-table-control-cell, .sdoc-table-control-table)) > .sdoc-table-control-column { right: 32px; }
-:is(th, td):has(> .sdoc-table-control-column) > .sdoc-table-control-row { right: 66px; }
+:is(th, td):has(> :is(.sdoc-table-control-cell, .sdoc-table-control-table)) > .sdoc-table-control-column { right: 26px; }
+:is(th, td):has(> .sdoc-table-control-column) > .sdoc-table-control-row { right: 60px; }
 .table-part-copy-status { margin-right: auto; font: 500 11px/1.2 var(--font-ui); }
 :is(#_sd_rendered, .sdoc-reader) :is(th, td):hover > .table-part-copy-btn,
 :is(#_sd_rendered, .sdoc-reader) :is(th, td):focus-within > .table-part-copy-btn {
-  opacity: 1;
+  opacity: .45;
   pointer-events: auto;
 }
-:is(#_sd_rendered, .sdoc-reader) .table-part-copy-btn:is(:hover, :focus-visible) {
+:is(#_sd_rendered, .sdoc-reader) :is(th, td) > .table-part-copy-btn:is(:hover, :focus-visible) {
+  opacity: 1;
   color: var(--text, var(--md-color));
   background: var(--bg-hover, var(--md-copy-btn-hover));
+  border-color: var(--md-copy-btn-border, var(--md-table-border));
 }
 :is(#_sd_rendered, .sdoc-reader) .table-part-copy-btn:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--md-link-color, #2563eb) 55%, transparent);

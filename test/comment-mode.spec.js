@@ -938,7 +938,7 @@ test.describe('edge-case content', () => {
     await tableButton.hover();
     expect(await previewCount()).toBe(9);
     await expect(tableButton).toHaveCSS('opacity', '1');
-    await expect(page.locator('.sdoc-table-column-add').nth(0)).toHaveCSS('opacity', '1');
+    await expect(page.locator('.sdoc-table-column-add').nth(0)).toHaveCSS('opacity', '0.45');
 
     await page.locator('th').nth(1).hover();
     await columnButton.hover();
