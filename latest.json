@@ -1,6 +1,6 @@
 {
-  "commit": "ece378bb57485a931a2e58974d3fe2b1929b3945",
-  "builtAt": "2026-12-10T11:52:57Z",
+  "commit": "3cd59055ce56b4cad7a90d853b60064144d4228a",
+  "builtAt": "2026-12-18T09:49:16Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -350,8 +350,8 @@
     },
     {
       "path": "/css/comments.css",
-      "sha256": "f9e53011a9339ac8faed44c41505f7612130119c66cf32ae3daf285237ee7dea",
-      "bytes": 39750
+      "sha256": "f9b644f23dfe735d3c699da6a5dc87f13832e2abea1ae2f7ddea1ea5410e75a1",
+      "bytes": 39946
     },
     {
       "path": "/css/diagram-comments.css",
@@ -420,8 +420,8 @@
     },
     {
       "path": "/css/prose-reader.css",
-      "sha256": "db1d566e8a2d83b3800e0404eddd499bd82058a006e1e241a5f0bf37481c546d",
-      "bytes": 18725
+      "sha256": "45a741684f29f3f5d1981b29361d6d2f89aa1bd5b53f7bd7caec1b92cb3db26b",
+      "bytes": 18746
     },
     {
       "path": "/css/published.css",
