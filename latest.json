@@ -1,6 +1,6 @@
 {
-  "commit": "3cd59055ce56b4cad7a90d853b60064144d4228a",
-  "builtAt": "2026-12-18T09:49:16Z",
+  "commit": "2fac5f7f32909e02bd5d22229ee318b0b2289e0f",
+  "builtAt": "2026-12-19T08:07:00Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -420,8 +420,8 @@
     },
     {
       "path": "/css/prose-reader.css",
-      "sha256": "45a741684f29f3f5d1981b29361d6d2f89aa1bd5b53f7bd7caec1b92cb3db26b",
-      "bytes": 18746
+      "sha256": "d295fa34afecc868e3fcc480c0fae3a8983d939c87fd5cf5c725c3665212caa7",
+      "bytes": 19414
     },
     {
       "path": "/css/published.css",
@@ -1140,8 +1140,8 @@
     },
     {
       "path": "/sdocs-prose-reader.js",
-      "sha256": "52f61337521932810ed3e8b9d63a9217d78b048bb107f69aec6966b8e8da3e2d",
-      "bytes": 25507
+      "sha256": "c6276f09a42e0a5efeea8255d39d1b420c43b331947c04c9e5ab8ded42598484",
+      "bytes": 27952
     },
     {
       "path": "/sdocs-publication-source.js",
