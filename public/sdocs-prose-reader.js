@@ -13,6 +13,9 @@
   var CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   var CHEVRON_SVG = '<span class="section-toggle"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 2l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   var COPY_FEEDBACK_MS = 1500;
+  var TABLE_WRAP_MIN_EM = 11;
+  var TABLE_PAIR_CTRL_MIN_PX = 64;
+  var TABLE_TRIPLE_CTRL_MIN_PX = 96;
   var SECTION_LEVELS = { H2: 2, H3: 3, H4: 4 };
   var TABLE_IMAGE_STYLE_PROPS = [
     'display', 'box-sizing', 'width', 'height', 'min-width', 'max-width',
@@ -91,6 +94,7 @@
       ? options.sectionIds.slice()
       : [];
     var hasRememberedState = options.restoreSectionState === true;
+    var observers = [];
 
     function root() {
       return typeof options.root === 'function' ? options.root() : options.root;
@@ -490,6 +494,57 @@
       return button;
     }
 
+    function sizeTableColumns(table) {
+      if (!table || !table.rows || !table.rows.length) return;
+      function measure() {
+        if (!active(table) || !table.offsetWidth) return false;
+        var fontSize = parseFloat(win.getComputedStyle(table).fontSize) || 14.7;
+        var maxWidths = [];
+        var anchors = [];
+        table.classList.add('sdoc-table-measuring');
+        Array.prototype.forEach.call(table.rows, function (row) {
+          var col = 0;
+          Array.prototype.forEach.call(row.cells, function (cell) {
+            var span = cell.colSpan || 1;
+            if (span === 1) {
+              var w = cell.getBoundingClientRect().width;
+              if (!maxWidths[col] || w > maxWidths[col]) maxWidths[col] = w;
+              if (!anchors[col]) anchors[col] = cell;
+            }
+            col += span;
+          });
+        });
+        table.classList.remove('sdoc-table-measuring');
+        var capPx = TABLE_WRAP_MIN_EM * fontSize;
+        var hasCopy = table.classList.contains('sdoc-table-copy-targets');
+        for (var c = 0; c < anchors.length; c++) {
+          if (!anchors[c] || !maxWidths[c]) continue;
+          var minPx = Math.min(Math.ceil(maxWidths[c]) + 2, capPx);
+          if (hasCopy && minPx < TABLE_PAIR_CTRL_MIN_PX) minPx = TABLE_PAIR_CTRL_MIN_PX;
+          anchors[c].style.minWidth = (minPx / fontSize).toFixed(2) + 'em';
+        }
+        if (hasCopy && table.rows[0] && table.rows[0].cells[0]) {
+          var corner = table.rows[0].cells[0];
+          corner.classList.toggle('sdoc-table-controls-ltr', corner.getBoundingClientRect().width < TABLE_TRIPLE_CTRL_MIN_PX);
+        }
+        return true;
+      }
+
+      if (!measure() && typeof win.ResizeObserver === 'function') {
+        var ro = new win.ResizeObserver(function () {
+          if (measure()) {
+            ro.disconnect();
+            observers = observers.filter(function (item) { return item !== ro; });
+          }
+        });
+        ro.observe(table);
+        observers.push(ro);
+      }
+      if (doc.fonts && doc.fonts.status !== 'loaded' && doc.fonts.ready) {
+        doc.fonts.ready.then(function () { measure(); });
+      }
+    }
+
     function attachTables(container) {
       container.querySelectorAll('table').forEach(function (table) {
         var parent = table.parentNode;
@@ -498,23 +553,25 @@
         wrapper.className = 'md-table-scroll';
         parent.insertBefore(wrapper, table);
         wrapper.appendChild(table);
-        if (!controls('copy') || !table.rows.length) return;
-        wrapper.classList.add('sdoc-table-copyable'); table.classList.add('sdoc-table-copy-targets');
-        var toolbar = doc.createElement('div');
-        toolbar.className = 'md-table-toolbar';
-        var status = doc.createElement('span'); status.className = 'table-copy-label table-part-copy-status';
-        status.setAttribute('role', 'status'); toolbar.appendChild(status);
-        toolbar.appendChild(tableButton(table, 'csv'));
-        toolbar.appendChild(tableButton(table, 'png'));
-        wrapper.insertBefore(toolbar, table);
-        Array.prototype.forEach.call(table.rows, function (row, index) {
-          if (!index) row.classList.add('sdoc-table-copy-header');
-          Array.prototype.forEach.call(row.cells, function (cell, column) {
-            cell.appendChild(tablePartButton('cell', table, row, cell));
-            if (!column) cell.appendChild(tablePartButton('row', table, row, cell));
-            if (!index) cell.appendChild(tablePartButton('column', table, row, cell));
+        if (controls('copy') && table.rows.length) {
+          wrapper.classList.add('sdoc-table-copyable'); table.classList.add('sdoc-table-copy-targets');
+          var toolbar = doc.createElement('div');
+          toolbar.className = 'md-table-toolbar';
+          var status = doc.createElement('span'); status.className = 'table-copy-label table-part-copy-status';
+          status.setAttribute('role', 'status'); toolbar.appendChild(status);
+          toolbar.appendChild(tableButton(table, 'csv'));
+          toolbar.appendChild(tableButton(table, 'png'));
+          wrapper.insertBefore(toolbar, table);
+          Array.prototype.forEach.call(table.rows, function (row, index) {
+            if (!index) row.classList.add('sdoc-table-copy-header');
+            Array.prototype.forEach.call(row.cells, function (cell, column) {
+              cell.appendChild(tablePartButton('cell', table, row, cell));
+              if (!column) cell.appendChild(tablePartButton('row', table, row, cell));
+              if (!index) cell.appendChild(tablePartButton('column', table, row, cell));
+            });
           });
-        });
+        }
+        sizeTableColumns(table);
 
       });
     }
@@ -566,6 +623,8 @@
       destroyed = true;
       timers.forEach(function (timer) { win.clearTimeout(timer); });
       timers = [];
+      observers.forEach(function (ro) { ro.disconnect(); });
+      observers = [];
     }
 
     return {

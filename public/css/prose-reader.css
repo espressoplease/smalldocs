@@ -352,6 +352,14 @@
   margin: 1.2em 0;
 }
 :is(#_sd_rendered, #_sd_write, .sdoc-reader) .md-table-scroll > table { margin: 0; }
+:is(#_sd_rendered, .sdoc-reader) table.sdoc-table-measuring {
+  width: auto !important;
+  table-layout: auto !important;
+}
+:is(#_sd_rendered, .sdoc-reader) table.sdoc-table-measuring :is(th, td) {
+  white-space: nowrap !important;
+  min-width: 0 !important;
+}
 :is(#_sd_rendered, .sdoc-reader) .md-table-toolbar {
   position: sticky;
   left: 0;
@@ -468,8 +476,14 @@ body.comment-mode #_sd_rendered .table-copy-btn {
   position: relative;
   height: 36px;
 }
+:is(#_sd_rendered, .sdoc-reader) :is(.sdoc-table-copy-targets, .sdoc-table-commentable) :is(th, td):is(:hover, :focus-within) {
+  z-index: 4;
+}
 :is(th, td):has(> :is(.sdoc-table-control-cell, .sdoc-table-control-table)) > .sdoc-table-control-column { right: 26px; }
 :is(th, td):has(> .sdoc-table-control-column) > .sdoc-table-control-row { right: 60px; }
+:is(th, td).sdoc-table-controls-ltr > .table-copy-row-btn { left: 4px; right: auto; }
+:is(th, td).sdoc-table-controls-ltr > .table-copy-column-btn { left: 38px; right: auto; }
+:is(th, td).sdoc-table-controls-ltr > .table-copy-cell-btn { left: 72px; right: auto; }
 .table-part-copy-status { margin-right: auto; font: 500 11px/1.2 var(--font-ui); }
 :is(#_sd_rendered, .sdoc-reader) :is(th, td):hover > .table-part-copy-btn,
 :is(#_sd_rendered, .sdoc-reader) :is(th, td):focus-within > .table-part-copy-btn {

@@ -274,3 +274,45 @@ test.describe('touch table copies', () => {
     await expect(toolbar).toHaveCSS('height', '35px');
   });
 });
+
+test('table columns keep short values unwrapped without bloating narrow columns', async ({ page }) => {
+  await loadTable(page);
+  const md = [
+    '| # | Service | Region | p95 | Error rate | Notes |',
+    '|---|---|---|---|---|---|',
+    '| 1 | API gateway | eu-west | 18 ms | 0.02% | Handles auth and rate limits for all clients |',
+    '| 2 | Worker queue | us-east | 42 ms | 0.11% | Retries webhook deliveries with backoff |',
+  ].join('\n');
+  await page.evaluate(body => { window.SDocs.loadText(body, 'wide-table.md'); window.SDocs.setAllSectionsOpen(true); }, md);
+  const stats = await page.locator('#_sd_rendered table').evaluate(table => {
+    const headerRow = Array.from(table.rows[0].cells);
+    const bodyRow = Array.from(table.rows[1].cells);
+    const singleLine = cell => {
+      const range = document.createRange();
+      range.selectNodeContents(cell.firstChild);
+      return range.getClientRects().length === 1;
+    };
+    const td0 = bodyRow[0];
+    const td0Rect = td0.getBoundingClientRect();
+    const rowBtnRect = td0.querySelector('.table-copy-row-btn').getBoundingClientRect();
+    const cornerRowBtnRect = headerRow[0].querySelector('.table-copy-row-btn').getBoundingClientRect();
+    const tableRect = table.getBoundingClientRect();
+    return {
+      indexColWidth: headerRow[0].getBoundingClientRect().width,
+      notesWidth: headerRow[5].getBoundingClientRect().width,
+      regionSingleLine: singleLine(bodyRow[2]),
+      p95SingleLine: singleLine(bodyRow[3]),
+      errorHeaderSingleLine: singleLine(headerRow[4]),
+      rowBtnInsideCell: rowBtnRect.left >= td0Rect.left && rowBtnRect.right <= td0Rect.right,
+      cornerRowBtnNotClipped: cornerRowBtnRect.left >= tableRect.left,
+    };
+  });
+  expect(stats.indexColWidth).toBeGreaterThanOrEqual(62);
+  expect(stats.indexColWidth).toBeLessThan(76);
+  expect(stats.notesWidth).toBeGreaterThanOrEqual(150);
+  expect(stats.regionSingleLine).toBe(true);
+  expect(stats.p95SingleLine).toBe(true);
+  expect(stats.errorHeaderSingleLine).toBe(true);
+  expect(stats.rowBtnInsideCell).toBe(true);
+  expect(stats.cornerRowBtnNotClipped).toBe(true);
+});
