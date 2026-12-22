@@ -1,6 +1,6 @@
 {
-  "commit": "2fac5f7f32909e02bd5d22229ee318b0b2289e0f",
-  "builtAt": "2026-12-19T08:07:00Z",
+  "commit": "2528f3c31702f1db10cb8f27a7dc7f7e970726f9",
+  "builtAt": "2026-12-22T21:33:57Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -15,8 +15,8 @@
     },
     {
       "path": "/agent-changes.md",
-      "sha256": "6ef609ba886e98b9e70788d6f407ed983a4f3a6846f78a09648fd195a8e8e660",
-      "bytes": 1465626
+      "sha256": "9b6f4ea4ce4791ec8fedca1e7f68fb07b37e7b44ef262c3a6934ea55cde14163",
+      "bytes": 1507966
     },
     {
       "path": "/authoring/apps.md",
@@ -395,8 +395,8 @@
     },
     {
       "path": "/css/layout.css",
-      "sha256": "9159180f355cd4c98cb955be466884160f0fa0244bf393027cddd5d937a7c104",
-      "bytes": 21041
+      "sha256": "98f9f353c8c093c8920f3b505d7a92d6463666442d7f9062880cbeba691376b0",
+      "bytes": 22171
     },
     {
       "path": "/css/math-reader.css",
@@ -680,8 +680,8 @@
     },
     {
       "path": "/homepage.html",
-      "sha256": "1246559c86261ae4f14f5cd80d3ebaf2b89412c48f0d2f77fa8a6ef4b328301b",
-      "bytes": 90110
+      "sha256": "3b186e81071d03114c9d946b37b57fbad715f71da179e827a0f793f55bcf3561",
+      "bytes": 90130
     },
     {
       "path": "/images/example_sdoc_pdf.webp",
@@ -790,8 +790,8 @@
     },
     {
       "path": "/sdoc.md",
-      "sha256": "de9dc862e0cc753bdfc0dc4a39f2cb14a191a352544efc1bc4752679da2eb19a",
-      "bytes": 78252
+      "sha256": "c967bb11cd5ea12fd8d1ef80d3746a21f8175070e9f67bd4d09724f06f7c7f83",
+      "bytes": 77662
     },
     {
       "path": "/sdocs-app-runner.html",
@@ -870,8 +870,8 @@
     },
     {
       "path": "/sdocs-cli-setup.js",
-      "sha256": "ccda6f802149f1867e189a3711008971267ed1043354220c662ab7b901d3f04a",
-      "bytes": 27889
+      "sha256": "fb1564916f8885652e2beeeb93696767827e7b1528cb60b33030ed6c2702a197",
+      "bytes": 27876
     },
     {
       "path": "/sdocs-cloud-account-selection.js",
@@ -880,8 +880,8 @@
     },
     {
       "path": "/sdocs-cloud-prototype.js",
-      "sha256": "e2536395dbfbb0d04ac1ecacadf79cc15310499073634416906ab7f89a86f510",
-      "bytes": 55520
+      "sha256": "76c50ce0dcc2e70f584219eeb12ab8192f79ad99d5ab98302bed5772178ac31b",
+      "bytes": 59625
     },
     {
       "path": "/sdocs-cloud-ui-lab.js",
@@ -1030,8 +1030,8 @@
     },
     {
       "path": "/sdocs-forms.js",
-      "sha256": "ac0740a8392ca19f170a5e8bab3daa097cb9632701c7009ded644b4ac32e8995",
-      "bytes": 25366
+      "sha256": "ed59e6ec40607be57c95da036a3af2ead255ae362f9f21fb64eeb1dfbf83bb4c",
+      "bytes": 25551
     },
     {
       "path": "/sdocs-highlight-core.js",
