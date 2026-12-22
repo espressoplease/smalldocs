@@ -27,17 +27,17 @@ const FORMAT_CLASSES = {
 const FEATURED_SAMPLES = [
   {
     source: 'hiring-runway-model.md',
-    promptHtml: 'Model whether we can afford two senior engineers right now in a sdoc where I can tweak growth and burn assumptions myself.',
+    promptHtml: 'Model our hiring runway in a sdoc.',
     formats: ['HTML widgets', 'spreadsheets', 'charts'],
   },
   {
     source: 'inbox-leads-triage.md',
-    promptHtml: 'Triage my inbox in a sdoc: show leads in a chart and funnel diagram, and draft replies I can edit in a form.',
+    promptHtml: 'Triage my inbox leads in a sdoc.',
     formats: ['charts', 'diagrams', 'spreadsheets', 'forms'],
   },
   {
     source: 'auth-flow-walkthrough.md',
-    promptHtml: 'Turn what we just figured out about OAuth token refresh into a short visual sdoc I can share with the team.',
+    promptHtml: 'Explain OAuth token refresh in a sdoc.',
     formats: ['slides', 'diagrams', 'code'],
   },
 ];
@@ -79,6 +79,15 @@ const WHY_SAMPLE_GROUPS = [
   },
 ];
 
+function formatLabel(fmt) {
+  return fmt === 'HTML widgets' ? 'HTML widget'
+    : fmt === 'spreadsheets' ? 'spreadsheet'
+    : fmt === 'charts' ? 'chart'
+    : fmt === 'diagrams' ? 'diagram'
+    : fmt === 'forms' ? 'form'
+    : fmt;
+}
+
 function renderFormats(formats) {
   if (!Array.isArray(formats) || !formats.length) return '';
   const dots = formats.map(fmt => {
@@ -89,7 +98,11 @@ function renderFormats(formats) {
     const cls = FORMAT_CLASSES[fmt] || 'hg-fmt-text';
     return `<span class="hg-fmt ${cls}">${escape(fmt)}</span>`;
   }).join('<span class="hg-fmt-sep">&middot;</span>');
-  return `\n                <span class="learn-item-formats" aria-label="Formats: ${escape(formats.join(', '))}"><span class="learn-item-dots" aria-hidden="true">${dots}</span><span class="learn-item-words" aria-hidden="true">${words}</span></span>`;
+  const tags = formats.map(fmt => {
+    const cls = FORMAT_CLASSES[fmt] || 'hg-fmt-text';
+    return `<span class="hg-showcase-tag"><span class="hg-fmt-dot ${cls}"></span><span class="hg-fmt ${cls}">${escape(formatLabel(fmt))}</span></span>`;
+  }).join('');
+  return `\n                <span class="learn-item-formats" aria-label="Formats: ${escape(formats.join(', '))}"><span class="learn-item-dots" aria-hidden="true">${dots}</span><span class="learn-item-words" aria-hidden="true">${words}</span><span class="learn-item-tags" aria-hidden="true">${tags}</span></span>`;
 }
 
 function renderWhyGroupItems(items) {

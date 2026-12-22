@@ -65,7 +65,7 @@ test('homepage renders sections in the expected vertical order on desktop and st
   expect(layout.ordered).toBe(true);
   expect(layout.flatBaseDelta).toBeLessThanOrEqual(4);
 
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.waitForTimeout(150);
   const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(mobileOverflow).toBe(false);
@@ -96,13 +96,6 @@ test('examples toggle, Install directly, Install MCP, and Talk to Sales all work
   const directMethod = page.locator('#start .homepage-direct:not(.homepage-mcp):not(.homepage-try-disclosure)');
   await directMethod.locator('> summary').click();
   await expect(directMethod.locator('[data-home-install]')).toBeVisible();
-
-  // Plain Markdown / Git diff toggle works interactively
-  await expect(page.locator('[data-md-panel="source"]')).toBeVisible();
-  await expect(page.locator('[data-md-panel="diff"]')).toBeHidden();
-  await page.locator('[data-md-tab="diff"]').click();
-  await expect(page.locator('[data-md-panel="diff"]')).toBeVisible();
-  await expect(page.locator('[data-md-panel="source"]')).toBeHidden();
 
   // Interactive Cloud library: search, library switch, tag chip, and sharing popover
   await page.locator('[data-lib-search]').fill('oauth');
