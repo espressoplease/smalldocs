@@ -3,16 +3,25 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ serviceWorkers: 'block' });
 
-test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobile', async ({ page }) => {
+test('homepage renders sections in the expected vertical order on desktop and stacks cleanly on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/home-grid');
 
   await expect(page.locator('body')).toHaveClass(/home-grid/);
   await expect(page.locator('.hg-title')).toHaveText('SmallDocs');
+  await expect(page.locator('.hg-left')).toContainText('Switch AI providers and keep the same document format.');
   await expect(page.locator('[data-featured-sample]')).toHaveCount(3);
-  await expect(page.locator('.hg-square-learn')).toBeVisible();
-  await expect(page.locator('.hg-square-learn .hg-square-dots > span')).toHaveCount(5);
-  await expect(page.locator('.hg-square-install')).toBeVisible();
+  await expect(page.locator('#start .homepage-google')).toBeVisible();
+  await expect(page.locator('#homepage-video #videocard')).toBeVisible();
+  await expect(page.locator('#praise .praise-card')).toHaveCount(6);
+  await expect(page.locator('#switch-agents .hg-provider-item')).toHaveCount(12);
+  await expect(page.locator('#switch-agents')).toContainText('Pi');
+  await expect(page.locator('#switch-agents')).toContainText('Zed');
+  await expect(page.locator('#cloud-library .hg-lib-row')).toHaveCount(6);
+  await expect(page.locator('#learn')).toBeVisible();
+  await expect(page.locator('#learn .learn-item')).toHaveCount(14);
+  await expect(page.locator('#start-footer .homepage-google')).toBeVisible();
+  await expect(page.locator('#talk-to-sales #teamsForm')).toBeVisible();
 
   // Clicking GitHub inside the rolling proof bubble follows the link
   await page.context().route('https://github.com/**', route => route.fulfill({ status: 200, body: 'ok' }));
@@ -24,26 +33,32 @@ test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobil
   await ghPopup.close();
 
   const layout = await page.evaluate(() => {
-    const left = document.querySelector('.hg-left').getBoundingClientRect();
-    const stage = document.querySelector('.hg-stage').getBoundingClientRect();
-    const showcase = document.querySelector('.hg-showcase').getBoundingClientRect();
-    const sq1 = document.querySelector('.hg-square-learn').getBoundingClientRect();
-    const sq2 = document.querySelector('.hg-square-install').getBoundingClientRect();
+    const selectors = [
+      '.hg-stickers',
+      '.hg-title',
+      '#samples',
+      '#start',
+      '#homepage-video',
+      '#praise',
+      '#switch-agents',
+      '#cloud-library',
+      '#learn',
+      '#start-footer',
+      '#talk-to-sales',
+    ];
+    const tops = selectors.map(sel => document.querySelector(sel).getBoundingClientRect().top);
     const s1 = document.querySelector('.hg-sticker-installs').getBoundingClientRect();
     const s2 = document.querySelector('.hg-sticker-github').getBoundingClientRect();
     return {
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
-      verticalStack: stage.top >= left.bottom - 1,
-      showcaseAboveSquares: showcase.bottom <= sq1.top + 1,
-      sideBySideSquares: Math.abs(sq1.top - sq2.top) < 4 && sq2.left > sq1.right,
+      tops,
+      ordered: tops.every((val, i) => i === 0 || val > tops[i - 1]),
       flatBaseDelta: Math.abs(s1.bottom - s2.bottom),
     };
   });
 
   expect(layout.overflowX).toBe(false);
-  expect(layout.verticalStack).toBe(true);
-  expect(layout.showcaseAboveSquares).toBe(true);
-  expect(layout.sideBySideSquares).toBe(true);
+  expect(layout.ordered).toBe(true);
   expect(layout.flatBaseDelta).toBeLessThanOrEqual(4);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -52,64 +67,21 @@ test('grid homepage keeps vertical layout on desktop and stacks cleanly on mobil
   expect(mobileOverflow).toBe(false);
 });
 
-test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 700 });
+test('examples toggle, Install directly, Install MCP, and Talk to Sales all work inline', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/home-grid');
 
-  // Scroll slightly before clicking and confirm navigation does not jump scroll position
-  await page.locator('.hg-square-learn').scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollTo({ top: Math.max(window.scrollY, 180), behavior: 'instant' }));
-  const yBefore = await page.evaluate(() => window.scrollY);
-  expect(yBefore).toBeGreaterThan(0);
+  // More examples link jumps to the full 14-sample block below Cloud library
+  await page.locator('#all-samples-toggle').click();
+  await expect(page).toHaveURL(/#learn$/);
+  await expect(page.locator('#learn')).toBeVisible();
+  await expect(page.locator('#learn .learn-item')).toHaveCount(14);
 
-  await page.locator('.hg-square-learn').click();
-  await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();
-  await expect(page.locator('[data-hg-view="learn"] .hg-install-pill')).toBeVisible();
-  expect(await page.evaluate(() => window.scrollY)).toBe(yBefore);
+  // Both CTA blocks expose Google, email, Install directly, and Install MCP
+  await expect(page.locator('[data-install-form]')).toHaveCount(2);
+  await expect(page.locator('.homepage-mcp')).toHaveCount(2);
 
-  // Why SmallDocs interactive carousel
-  await page.locator('[data-hg-goto="learn-why"]').click();
-  await expect(page.locator('[data-hg-view="learn-why"]')).toBeVisible();
-  await expect(page.locator('[data-why-counter]')).toHaveText('1 of 8');
-  await expect(page.locator('[data-why-slide="0"]')).toBeVisible();
-  await page.locator('[data-why-next]').click();
-  await expect(page.locator('[data-why-counter]')).toHaveText('2 of 8');
-  await expect(page.locator('[data-why-slide="1"]')).toContainText('Make documents frequently.');
-  await page.locator('[data-why-dot="3"]').click();
-  await expect(page.locator('[data-why-slide="3"]')).toBeVisible();
-  await expect(page.locator('[data-why-slide="3"] .learn-item')).toHaveCount(2);
-  await page.locator('[data-why-dot="4"]').click();
-  await expect(page.locator('[data-why-slide="4"] .learn-item')).toHaveCount(2);
-  await page.locator('[data-why-dot="7"]').click();
-  await expect(page.locator('[data-why-next]')).toHaveText('Back to Learn More');
-  await expect(page.locator('[data-hg-view="learn-why"] .hg-install-pill')).toBeVisible();
-  await page.locator('[data-why-next]').click();
-  await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();
-
-  // Sample documents
-  await page.locator('[data-hg-view="learn"] [data-hg-goto="learn-samples"]').click();
-  await expect(page.locator('[data-hg-view="learn-samples"] .learn-item')).toHaveCount(14);
-  await expect(page.locator('[data-hg-view="learn-samples"] .hg-install-pill')).toBeVisible();
-
-  // Escape steps back to Learn More
-  await page.keyboard.press('Escape');
-  await expect(page.locator('[data-hg-view="learn"]')).toBeVisible();
-
-  // Praise from Hacker News
-  await page.locator('[data-hg-goto="learn-praise"]').click();
-  await expect(page.locator('[data-hg-view="learn-praise"] .praise-card')).toHaveCount(6);
-  await expect(page.locator('[data-hg-view="learn-praise"] .hg-install-pill')).toBeVisible();
-
-  // Blue Install Now pill jumps straight to Install Now screen
-  await page.locator('[data-hg-view="learn-praise"] .hg-install-pill').click();
-  await expect(page.locator('[data-hg-view="install"]')).toBeVisible();
-  await expect(page.locator('[data-hg-view="install"] .homepage-google')).toBeVisible();
-  await expect(page.locator('[data-hg-view="install"] [data-install-form]')).toBeVisible();
-  await expect(page.locator('[data-hg-view="install"] .homepage-direct:not(.homepage-mcp) > summary')).toBeVisible();
-
-  // Separate top-level Install MCP option sits directly beside Install directly
-  const mcpMethod = page.locator('[data-hg-view="install"] .homepage-mcp');
-  await expect(mcpMethod).toBeVisible();
+  const mcpMethod = page.locator('#start .homepage-mcp');
   await mcpMethod.locator('> summary').click();
   await expect(mcpMethod.locator('[data-install-field="mcp-prompt"]')).toContainText('Connect SmallDocs Cloud to this agent via MCP.');
   await expect(mcpMethod.locator('[data-install-field="mcp-url"]')).toContainText('/mcp');
@@ -117,16 +89,37 @@ test('drill-down navigation, Install Now shortcut, Escape, and no scroll jump', 
   await expect(mcpMethod.locator('[data-install-field="mcp-codex"]')).toContainText('codex mcp add smalldocs --url');
   await expect(mcpMethod.locator('[data-install-field="mcp-antigravity"]')).toContainText('"mcpServers":{"smalldocs":{"url":');
 
-  // Talk to sales and back
-  await page.locator('[data-hg-view="install"] [data-hg-goto="sales"]').click();
-  await expect(page.locator('[data-hg-view="sales"] #teamsForm')).toBeVisible();
-  await page.locator('[data-hg-view="sales"] .hg-back').click();
-  await expect(page.locator('[data-hg-view="install"]')).toBeVisible();
+  const directMethod = page.locator('#start .homepage-direct:not(.homepage-mcp):not(.homepage-try-disclosure)');
+  await directMethod.locator('> summary').click();
+  await expect(directMethod.locator('[data-home-install]')).toBeVisible();
+
+  // Interactive Cloud library: search, library switch, tag chip, and sharing popover
+  await page.locator('[data-lib-search]').fill('oauth');
+  await expect(page.locator('#cloud-library .hg-lib-row')).toHaveCount(1);
+  await expect(page.locator('#cloud-library .hg-lib-row-title')).toHaveText('OAuth token refresh architecture');
+  await page.locator('[data-lib-clear]').click();
+  await expect(page.locator('#cloud-library .hg-lib-row')).toHaveCount(6);
+
+  await page.locator('[data-lib-ws-btn]').click();
+  await page.locator('[data-lib-ws="Engineering"]').click();
+  await expect(page.locator('#cloud-library .hg-lib-row')).toHaveCount(2);
+  await page.locator('[data-lib-clear]').click();
+
+  await page.locator('[data-lib-tag="finance"]').click();
+  await expect(page.locator('#cloud-library .hg-lib-row')).toHaveCount(3);
+  await page.locator('[data-lib-clear]').click();
+
+  await page.locator('[data-toggle-share="hiring"]').click();
+  await page.locator('[data-set-access="hiring"][data-access-val="Public page"]').click();
+  await expect(page.locator('[data-toggle-share="hiring"]')).toContainText('Public page');
 });
 
-test('referral link opens Install Now view directly and forwards referral code', async ({ page }) => {
+test('referral link forwards referral code to both Google sign-in buttons', async ({ page }) => {
   const code = 'AbCdEfGhIjKlMnOpQrStUvWx';
   await page.goto('/home-grid?ref=' + code);
-  await expect(page.locator('[data-hg-view="install"]')).toBeVisible();
-  await expect(page.locator('[data-hg-view="install"] .homepage-google')).toHaveAttribute('href', new RegExp('ref=' + code));
+  const links = page.locator('.homepage-google');
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('href', new RegExp('ref=' + code));
+  }
 });

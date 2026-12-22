@@ -1,175 +1,55 @@
 (function () {
   'use strict';
 
-  const stage = document.querySelector('[data-hg-stage]');
-  if (!stage) return;
-
-  const views = new Map();
-  stage.querySelectorAll('[data-hg-view]').forEach(el => {
-    views.set(el.dataset.hgView, el);
-  });
-
-  const PARENT = {
-    'learn': 'root',
-    'install': 'root',
-    'learn-why': 'learn',
-    'learn-samples': 'learn',
-    'learn-video': 'learn',
-    'learn-try': 'learn',
-    'learn-praise': 'learn',
-    'sales': 'install',
-  };
-
-  let currentView = 'root';
-  let setWhySlide = null;
-
-  function pauseVideoIfPlaying() {
-    const video = document.getElementById('intro-video');
-    if (video && !video.paused) video.pause();
-  }
-
-  function showView(name, options) {
-    options = options || {};
-    if (!views.has(name)) name = 'root';
-    if (currentView === 'learn-video' && name !== 'learn-video') {
-      pauseVideoIfPlaying();
-    }
-    if (name === 'learn-why' && currentView !== 'learn-why' && setWhySlide) {
-      setWhySlide(0);
-    }
-    views.forEach((el, key) => {
-      const active = key === name;
-      el.hidden = !active;
-      el.classList.toggle('is-active', active);
-    });
-    currentView = name;
-
-    if (options.pushHistory !== false) {
-      const url = new URL(location.href);
-      if (name === 'root') url.searchParams.delete('view');
-      else url.searchParams.set('view', name);
-      history.pushState({ view: name }, '', url.pathname + url.search + url.hash);
-    }
-
-    if (options.focus !== false) {
-      const activeEl = views.get(name);
-      const focusTarget = activeEl && (activeEl.querySelector('.hg-back') || activeEl.querySelector('.hg-square'));
-      if (focusTarget && options.fromUser) {
-        focusTarget.focus({ preventScroll: true });
-      }
-    }
-  }
-
-  stage.addEventListener('click', event => {
-    const trigger = event.target.closest('[data-hg-goto]');
-    if (!trigger) return;
-    event.preventDefault();
-    showView(trigger.dataset.hgGoto, { pushHistory: true, fromUser: true });
-  });
-
-  document.addEventListener('keydown', event => {
-    if (document.fullscreenElement || document.webkitFullscreenElement) return;
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (currentView === 'learn-why' && setWhySlide) {
-      if (event.key === 'ArrowRight') { setWhySlide(whyIndex + 1); return; }
-      if (event.key === 'ArrowLeft') { setWhySlide(whyIndex - 1); return; }
-    }
-    if (event.key !== 'Escape' || currentView === 'root') return;
-    const parent = PARENT[currentView] || 'root';
-    showView(parent, { pushHistory: true, fromUser: true });
-  });
-
-  // Interactive carousel for The why and how of SmallDocs
-  let whyIndex = 0;
-  const whyCarousel = document.querySelector('[data-why-carousel]');
-  if (whyCarousel) {
-    const slides = Array.from(whyCarousel.querySelectorAll('[data-why-slide]'));
-    const dots = Array.from(whyCarousel.querySelectorAll('[data-why-dot]'));
-    const counter = whyCarousel.querySelector('[data-why-counter]');
-    const prevBtn = whyCarousel.querySelector('[data-why-prev]');
-    const nextBtn = whyCarousel.querySelector('[data-why-next]');
-
-    setWhySlide = function (next) {
-      const clamped = Math.max(0, Math.min(slides.length - 1, next));
-      whyIndex = clamped;
-      slides.forEach((el, i) => {
-        const active = i === clamped;
-        el.hidden = !active;
-        el.classList.toggle('is-active', active);
-      });
-      dots.forEach((dot, i) => {
-        const active = i === clamped;
-        dot.classList.toggle('is-active', active);
-        dot.setAttribute('aria-selected', String(active));
-      });
-      if (counter) counter.textContent = (clamped + 1) + ' of ' + slides.length;
-      if (prevBtn) prevBtn.disabled = clamped === 0;
-      if (nextBtn) {
-        const isLast = clamped === slides.length - 1;
-        nextBtn.textContent = isLast ? 'Back to Learn More' : 'Next \u2192';
-        nextBtn.classList.remove('is-cta');
-      }
-    };
-
-    if (prevBtn) prevBtn.addEventListener('click', () => setWhySlide(whyIndex - 1));
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        if (whyIndex === slides.length - 1) {
-          showView('learn', { pushHistory: true, fromUser: true });
-        } else {
-          setWhySlide(whyIndex + 1);
-        }
-      });
-    }
-    dots.forEach((dot, i) => dot.addEventListener('click', () => setWhySlide(i)));
-
-    let swipeStartX = null;
-    whyCarousel.addEventListener('touchstart', e => {
-      if (e.touches && e.touches.length === 1) swipeStartX = e.touches[0].clientX;
-    }, { passive: true });
-    whyCarousel.addEventListener('touchend', e => {
-      if (swipeStartX === null || !e.changedTouches || !e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - swipeStartX;
-      swipeStartX = null;
-      if (Math.abs(dx) >= 48) {
-        setWhySlide(dx < 0 ? whyIndex + 1 : whyIndex - 1);
-      }
-    }, { passive: true });
-
-    setWhySlide(0);
-  }
-
-  window.addEventListener('popstate', event => {
-    const fromState = event.state && event.state.view;
-    const fromQuery = new URLSearchParams(location.search).get('view');
-    showView(fromState || fromQuery || 'root', { pushHistory: false, fromUser: false });
-  });
-
-  // Restore initial view from ?view=..., referral/install query, or section hash
+  // Handle legacy deep-link query params (?view=..., ?ref=..., ?install=google) and hashes
   const params = new URLSearchParams(location.search);
-  const initialParam = params.get('view');
-  const hashViewMap = {
-    '#install': 'install',
-    '#start': 'install',
-    '#why': 'learn-why',
-    '#learn': 'learn-samples',
-    '#try': 'learn-try',
-    '#praise': 'learn-praise',
-    '#talk-to-sales': 'sales',
-    '#teams': 'sales',
-  };
-  const initial = (initialParam && views.has(initialParam))
-    ? initialParam
-    : (params.has('ref') || params.get('install') === 'google')
-      ? 'install'
-      : hashViewMap[location.hash];
-  if (initial && views.has(initial)) {
-    showView(initial, { pushHistory: false, fromUser: false });
+  const viewParam = params.get('view');
+  const tryDetails = document.getElementById('try');
+
+  function scrollToId(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({
+      block: 'start',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
   }
 
-  // Referral code forwarding & signup handlers (matching homepage-next.js)
-  const referralCode = new URLSearchParams(location.search).get('ref');
+  const samplesToggle = document.getElementById('all-samples-toggle');
+  if (samplesToggle) {
+    samplesToggle.addEventListener('click', event => {
+      event.preventDefault();
+      if (location.hash !== '#learn') history.pushState(null, '', '#learn');
+      scrollToId('learn');
+    });
+  }
+
+  if (viewParam === 'learn-samples' || location.hash === '#learn') {
+    scrollToId('learn');
+  } else if (viewParam === 'learn-try' || location.hash === '#try') {
+    if (tryDetails) tryDetails.open = true;
+    scrollToId('try');
+  } else if (viewParam === 'learn-video') {
+    scrollToId('homepage-video');
+  } else if (viewParam === 'learn-praise') {
+    scrollToId('praise');
+  } else if (viewParam === 'sales' || location.hash === '#teams') {
+    scrollToId('talk-to-sales');
+  } else if (viewParam === 'install' || params.get('install') === 'google') {
+    scrollToId('start');
+  }
+
+  // Smooth scroll for Talk to Sales links
+  document.querySelectorAll('.homepage-sales-link a[href="#talk-to-sales"]').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      if (location.hash !== '#talk-to-sales') history.pushState(null, '', '#talk-to-sales');
+      scrollToId('talk-to-sales');
+    });
+  });
+
+  // Referral code forwarding & signup handlers
+  const referralCode = params.get('ref');
   if (referralCode && /^[A-Za-z0-9_-]{24}$/.test(referralCode)) {
     document.querySelectorAll('.homepage-google').forEach(link => {
       const target = new URL(link.href);
@@ -211,7 +91,7 @@
     }
   }));
 
-  // Hydrate Install Directly and Try Without Installing blocks
+  // Hydrate Install Directly, Install MCP, and Try Without Installing blocks
   document.querySelectorAll('[data-home-install]').forEach(card => {
     card.outerHTML = window.SDocCliSetup.cloudInstallMarkup({
       origin: location.origin,
@@ -298,7 +178,320 @@
   }
 })();
 
-/* Flat-base rolling physics for the two proof bubbles on the left third.
+/* Interactive Cloud Library showcase on the homepage */
+(function () {
+  'use strict';
+
+  const root = document.querySelector('[data-home-library]');
+  if (!root) return;
+
+  const wsBtn = root.querySelector('[data-lib-ws-btn]');
+  const wsLabel = root.querySelector('[data-lib-ws-label]');
+  const wsMenu = root.querySelector('[data-lib-ws-menu]');
+  const wsOptions = Array.from(root.querySelectorAll('[data-lib-ws]'));
+  const searchInput = root.querySelector('[data-lib-search]');
+  const chipsEl = root.querySelector('[data-lib-chips]');
+  const resultsEl = root.querySelector('[data-lib-results]');
+  const countEl = root.querySelector('[data-lib-count]');
+  const tagButtons = Array.from(root.querySelectorAll('[data-lib-tag]'));
+  const starredBtn = root.querySelector('[data-lib-starred]');
+  const clearBtn = root.querySelector('[data-lib-clear]');
+
+  function sampleHref(sampleKey) {
+    const link = document.querySelector('[data-featured-sample="' + sampleKey + '"], [data-sample="' + sampleKey + '"]');
+    return link ? link.getAttribute('href') : '/docs';
+  }
+
+  const docs = [
+    {
+      id: 'oauth',
+      title: 'OAuth token refresh architecture',
+      library: 'Engineering',
+      tags: ['architecture', 'slides'],
+      access: 'Everyone',
+      when: '12m ago',
+      starred: true,
+      agent: 'Claude Code',
+      sample: 'auth-flow-walkthrough.md',
+      snippet: 'Single-flight refresh lock, 30s grace window, sequence diagram, slides',
+    },
+    {
+      id: 'hiring',
+      title: 'Hiring runway: two senior engineers',
+      library: 'Personal',
+      tags: ['finance'],
+      access: 'Only you',
+      when: '2h ago',
+      starred: true,
+      agent: 'Codex',
+      sample: 'hiring-runway-model.md',
+      snippet: 'Interactive runway simulator, cash flow sheet, burn assumptions',
+    },
+    {
+      id: 'inbox',
+      title: 'Inbox leads triage and draft replies',
+      library: 'Product',
+      tags: ['review'],
+      access: '3 people',
+      when: '4h ago',
+      starred: false,
+      agent: 'Cursor',
+      sample: 'inbox-leads-triage.md',
+      snippet: 'Lead funnel diagram, response form, outbound reply drafts',
+    },
+    {
+      id: 'cache',
+      title: 'Cache migration RFC',
+      library: 'Engineering',
+      tags: ['architecture', 'review'],
+      access: 'Everyone',
+      when: 'Yesterday',
+      starred: false,
+      agent: 'Pi',
+      sample: 'cache-migration-rfc.md',
+      snippet: 'Rollout plan, dual-write diagram, service selection form',
+    },
+    {
+      id: 'pricing',
+      title: 'Q3 pricing tier proposal',
+      library: 'Product',
+      tags: ['finance', 'review'],
+      access: 'Public page',
+      when: '2d ago',
+      starred: false,
+      agent: 'Gemini CLI',
+      sample: 'q3-pricing-decision.md',
+      snippet: 'Editable revenue model, conversion chart, pricing tiers',
+    },
+    {
+      id: 'capital',
+      title: 'Working capital in five slides',
+      library: 'Personal',
+      tags: ['finance', 'slides'],
+      access: 'Private link',
+      when: '4d ago',
+      starred: false,
+      agent: 'Zed',
+      sample: 'working-capital-in-five-slides.md',
+      snippet: 'Five-slide deck, live cash conversion sheet, chart',
+    },
+  ];
+
+  const SHARE_MODES = ['Only you', 'Everyone', '3 people', 'Private link', 'Public page'];
+  const state = { library: 'all', query: '', tags: new Set(), starred: false, openShareId: null };
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+
+  function accessIcon(mode) {
+    if (mode === 'Public page') return '<span class="hg-lib-access-dot" aria-hidden="true"></span>';
+    if (mode === 'Private link') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+    }
+    if (mode === 'Only you') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+  }
+
+  function render() {
+    const q = state.query.trim().toLowerCase();
+    const filtered = docs.filter(doc => {
+      if (state.library !== 'all' && doc.library !== state.library) return false;
+      if (state.starred && !doc.starred) return false;
+      for (const tag of state.tags) {
+        if (!doc.tags.includes(tag)) return false;
+      }
+      if (q) {
+        const hay = (doc.title + ' ' + doc.library + ' ' + doc.tags.join(' ') + ' ' + doc.agent + ' ' + doc.access + ' ' + doc.snippet).toLowerCase();
+        if (!q.split(/\s+/).every(word => hay.includes(word))) return false;
+      }
+      return true;
+    });
+
+    if (countEl) {
+      countEl.textContent = filtered.length === 1 ? '1 document' : filtered.length + ' documents';
+    }
+
+    // Active chips inside the search box
+    const chips = [];
+    state.tags.forEach(tag => {
+      chips.push('<span class="hg-lib-chip">#' + escapeHtml(tag) + '<button type="button" data-remove-tag="' + escapeHtml(tag) + '" aria-label="Remove ' + escapeHtml(tag) + '">&times;</button></span>');
+    });
+    if (state.starred) {
+      chips.push('<span class="hg-lib-chip">Starred<button type="button" data-remove-starred aria-label="Remove starred filter">&times;</button></span>');
+    }
+    if (chipsEl) chipsEl.innerHTML = chips.join('');
+
+    tagButtons.forEach(btn => btn.classList.toggle('is-active', state.tags.has(btn.dataset.libTag)));
+    if (starredBtn) starredBtn.classList.toggle('is-active', state.starred);
+    if (clearBtn) clearBtn.hidden = !(state.query || state.tags.size || state.starred || state.library !== 'all');
+
+    if (!filtered.length) {
+      resultsEl.innerHTML = '<div class="hg-lib-empty">No matching documents. Try clearing a filter or switching libraries.</div>';
+      return;
+    }
+
+    resultsEl.innerHTML = filtered.map(doc => {
+      const href = sampleHref(doc.sample);
+      const tagsHtml = doc.tags.map(t => '<span class="hg-lib-row-tag' + (state.tags.has(t) ? ' is-match' : '') + '">#' + escapeHtml(t) + '</span>').join('');
+      const shareOpen = state.openShareId === doc.id;
+      const shareOptions = SHARE_MODES.map(mode => (
+        '<button type="button" class="hg-lib-share-opt' + (doc.access === mode ? ' is-selected' : '') + '" data-set-access="' + escapeHtml(doc.id) + '" data-access-val="' + escapeHtml(mode) + '">' + escapeHtml(mode) + (doc.access === mode ? '<span>&#10003;</span>' : '') + '</button>'
+      )).join('');
+      return (
+        '<div class="hg-lib-row" role="listitem">'
+          + '<div class="hg-lib-row-main">'
+            + '<a class="hg-lib-row-title" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' + escapeHtml(doc.title) + '</a>'
+            + '<div class="hg-lib-row-meta">'
+              + '<span class="hg-lib-row-lib">' + escapeHtml(doc.library) + '</span>'
+              + '<span>&middot;</span>'
+              + '<span>' + escapeHtml(doc.agent) + '</span>'
+              + tagsHtml
+            + '</div>'
+          + '</div>'
+          + '<div class="hg-lib-row-side">'
+            + '<span class="hg-lib-when">' + escapeHtml(doc.when) + '</span>'
+            + '<div class="hg-lib-access-wrap">'
+              + '<button type="button" class="hg-lib-access" data-toggle-share="' + escapeHtml(doc.id) + '" aria-expanded="' + String(shareOpen) + '">'
+                + accessIcon(doc.access)
+                + '<span>' + escapeHtml(doc.access) + '</span>'
+              + '</button>'
+              + '<div class="hg-lib-share-menu" role="menu"' + (shareOpen ? '' : ' hidden') + '>' + shareOptions + '</div>'
+            + '</div>'
+            + '<button type="button" class="hg-lib-star' + (doc.starred ? ' is-starred' : '') + '" data-toggle-star="' + escapeHtml(doc.id) + '" aria-label="' + (doc.starred ? 'Unstar' : 'Star') + ' ' + escapeHtml(doc.title) + '">'
+              + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (doc.starred ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+            + '</button>'
+          + '</div>'
+        + '</div>'
+      );
+    }).join('');
+  }
+
+  function closeWsMenu() {
+    if (!wsMenu || !wsBtn) return;
+    wsMenu.hidden = true;
+    wsBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (wsBtn && wsMenu) {
+    wsBtn.addEventListener('click', event => {
+      event.stopPropagation();
+      const next = wsMenu.hidden;
+      wsMenu.hidden = !next;
+      wsBtn.setAttribute('aria-expanded', String(next));
+      state.openShareId = null;
+      render();
+    });
+  }
+
+  wsOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+      state.library = opt.dataset.libWs;
+      wsOptions.forEach(o => {
+        const selected = o === opt;
+        o.classList.toggle('is-selected', selected);
+        o.setAttribute('aria-checked', String(selected));
+      });
+      if (wsLabel) wsLabel.textContent = state.library === 'all' ? 'All libraries' : state.library;
+      closeWsMenu();
+      render();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      state.query = searchInput.value;
+      render();
+    });
+  }
+
+  tagButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.libTag;
+      if (state.tags.has(tag)) state.tags.delete(tag);
+      else state.tags.add(tag);
+      render();
+    });
+  });
+
+  if (starredBtn) {
+    starredBtn.addEventListener('click', () => {
+      state.starred = !state.starred;
+      render();
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      state.library = 'all';
+      state.query = '';
+      state.tags.clear();
+      state.starred = false;
+      state.openShareId = null;
+      if (searchInput) searchInput.value = '';
+      if (wsLabel) wsLabel.textContent = 'All libraries';
+      wsOptions.forEach(o => {
+        const selected = o.dataset.libWs === 'all';
+        o.classList.toggle('is-selected', selected);
+        o.setAttribute('aria-checked', String(selected));
+      });
+      render();
+    });
+  }
+
+  root.addEventListener('click', event => {
+    const removeTag = event.target.closest('[data-remove-tag]');
+    if (removeTag) {
+      state.tags.delete(removeTag.dataset.removeTag);
+      render();
+      return;
+    }
+    if (event.target.closest('[data-remove-starred]')) {
+      state.starred = false;
+      render();
+      return;
+    }
+    const starBtn = event.target.closest('[data-toggle-star]');
+    if (starBtn) {
+      const doc = docs.find(d => d.id === starBtn.dataset.toggleStar);
+      if (doc) doc.starred = !doc.starred;
+      render();
+      return;
+    }
+    const shareBtn = event.target.closest('[data-toggle-share]');
+    if (shareBtn) {
+      event.stopPropagation();
+      closeWsMenu();
+      const id = shareBtn.dataset.toggleShare;
+      state.openShareId = state.openShareId === id ? null : id;
+      render();
+      return;
+    }
+    const accessOpt = event.target.closest('[data-set-access]');
+    if (accessOpt) {
+      const doc = docs.find(d => d.id === accessOpt.dataset.setAccess);
+      if (doc) doc.access = accessOpt.dataset.accessVal;
+      state.openShareId = null;
+      render();
+    }
+  });
+
+  document.addEventListener('click', event => {
+    if (wsMenu && !wsMenu.hidden && !event.target.closest('.hg-lib-ws-wrap')) {
+      closeWsMenu();
+    }
+    if (state.openShareId && !event.target.closest('.hg-lib-access-wrap')) {
+      state.openShareId = null;
+      render();
+    }
+  });
+
+  render();
+})();
+
+/* Flat-base rolling physics for the two proof bubbles at the top.
    Both bubbles rest evenly on the same horizontal baseline and stay still at
    rest. Moving the pointer across them (or dragging/flicking) rolls them along
    the floor with coupled rotation (dTheta = dx / r) and elastic ball-to-ball
@@ -317,8 +510,8 @@
   const FLOOR_PAD = 6;
   const RESTITUTION = 0.68;
   const WALL_BOUNCE = 0.52;
-  const SPRING_K = 6.5;       // gentle gravitational pull back to resting spot
-  const DAMPING = 2.6;        // smooth viscous damping so oscillations settle cleanly
+  const SPRING_K = 6.5;
+  const DAMPING = 2.6;
   const MAX_SPEED = 620;
 
   let width = 320;
@@ -343,15 +536,12 @@
     balls[1].mass = balls[1].r * balls[1].r;
     floorY = Math.max(balls[0].r * 2, balls[1].r * 2) + FLOOR_PAD;
 
-    // Exact tangent distance for two circles resting on the same flat baseline:
-    // sqrt((r1 + r2)^2 - (r1 - r2)^2) = 2 * sqrt(r1 * r2)
     minDist = 2 * Math.sqrt(balls[0].r * balls[1].r) + 2;
 
     const clusterW = balls[0].r + minDist + balls[1].r;
     const startLeft = Math.max(2, Math.min(8, (width - clusterW) * 0.25));
     balls[0].homeX = startLeft + balls[0].r;
     balls[1].homeX = Math.min(width - balls[1].r - 2, balls[0].homeX + minDist);
-    // Keep exact non-overlapping baseline fit on very narrow widths
     if (balls[1].homeX - balls[0].homeX < minDist) {
       balls[0].homeX = Math.max(balls[0].r, balls[1].homeX - minDist);
     }
@@ -391,7 +581,6 @@
     const dt = Math.min(0.032, Math.max(0.004, (now - lastTime) / 1000));
     lastTime = now;
 
-    // 1. Gravitational restoring force toward resting position + damping
     for (let i = 0; i < balls.length; i++) {
       const b = balls[i];
       if (b.dragged) continue;
@@ -400,7 +589,6 @@
       b.vx += acc * dt;
       b.x += b.vx * dt;
 
-      // Soft stage walls
       const minX = b.r;
       const maxX = Math.max(minX, width - b.r);
       if (b.x < minX) {
@@ -412,7 +600,6 @@
       }
     }
 
-    // 2. Elastic collision between the two balls resting on the flat floor
     const a = balls[0];
     const b = balls[1];
     const dx = b.x - a.x;
@@ -431,13 +618,10 @@
           b.vx += j * invB;
         }
       }
-      // Re-clamp to stage bounds after separation
       a.x = Math.min(Math.max(a.r, width - a.r), Math.max(a.r, a.x));
       b.x = Math.min(Math.max(b.r, width - b.r), Math.max(b.r, b.x));
     }
 
-    // 3. Coupled rolling without slipping: rolling back to homeX automatically
-    // unwinds rotation right back to homeDeg so text always settles upright.
     let settled = !drag;
     for (let i = 0; i < balls.length; i++) {
       const ball = balls[i];
@@ -461,8 +645,6 @@
     rafId = requestAnimationFrame(step);
   }
 
-  // Hover sweep nudge: brushing the mouse across a bubble rolls it gently
-  // in the pointer's direction; slow hovers barely budge it so GitHub stays easy to click.
   container.addEventListener('pointermove', event => {
     if (reducedMotion.matches || drag || event.pointerType === 'touch') return;
     const now = performance.now();
@@ -494,7 +676,6 @@
     lastPointer = null;
   });
 
-  // Pointer drag + flick along the flat floor (clicks < 6px still follow links)
   balls.forEach(ball => {
     let suppressClick = false;
     ball.el.addEventListener('click', event => {
@@ -569,4 +750,3 @@
     resizeTimer = setTimeout(() => measure(false), 80);
   }, { passive: true });
 })();
-

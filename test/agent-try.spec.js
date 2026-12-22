@@ -53,17 +53,17 @@ test('full zero-install agent try flow: homepage copy -> guide -> curl upload ->
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const srv = await startIsolatedServer();
   try {
-    // 1. Main homepage renders the vertical grid layout without horizontal overflow
+    // 1. Main homepage renders the scrollable single-column layout without horizontal overflow
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(srv.origin + '/');
     await expect(page.locator('body')).toHaveClass(/home-grid/);
-    await expect(page.locator('.hg-square-learn')).toBeVisible();
-    await expect(page.locator('.hg-square-install')).toBeVisible();
+    await expect(page.locator('#start')).toBeVisible();
+    await expect(page.locator('#switch-agents')).toBeVisible();
+    await expect(page.locator('#cloud-library')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
-    // 2. Navigate Learn More -> Try without installing, copy prompt, and post prompt_copy event
-    await page.locator('.hg-square-learn').click();
-    await page.locator('[data-hg-view="learn"] [data-hg-goto="learn-try"]').click();
+    // 2. Open Try without installing inside the CTA block, copy prompt, and post prompt_copy event
+    await page.locator('#try > summary').click();
     await expect(page.locator('#try [data-home-try]')).toBeVisible();
     const eventPromise = page.waitForResponse((r) => r.url().endsWith('/api/try/event') && r.status() === 204);
     await page.locator('#try [data-install-copy]').click();

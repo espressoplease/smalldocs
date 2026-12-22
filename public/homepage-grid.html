@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>SmallDocs - a document format and store for coding agents</title>
-<meta name="description" content="A new type of document which lets coding agents explain themselves better: feature rich, flexible, but lightweight." />
+<meta name="description" content="A new type of document built for coding agents. Switch AI providers while keeping the same document format and encrypted Cloud library." />
 <link rel="canonical" href="https://smalldocs.org/" />
 
 <!-- Open Graph -->
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="SmallDocs" />
 <meta property="og:url" content="https://smalldocs.org/" />
 <meta property="og:title" content="SmallDocs - a document format and store for coding agents" />
-<meta property="og:description" content="A new type of document which lets coding agents explain themselves better: feature rich, flexible, but lightweight." />
+<meta property="og:description" content="A new type of document built for coding agents. Switch AI providers while keeping the same document format and encrypted Cloud library." />
 <meta property="og:image" content="https://smalldocs.org/public/homepage/og-preview.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -24,7 +24,7 @@
 <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="SmallDocs - a document format and store for coding agents" />
-<meta name="twitter:description" content="A new type of document which lets coding agents explain themselves better: feature rich, flexible, but lightweight." />
+<meta name="twitter:description" content="A new type of document built for coding agents. Switch AI providers while keeping the same document format and encrypted Cloud library." />
 <meta name="twitter:image" content="https://smalldocs.org/public/homepage/og-preview.png" />
 <meta name="twitter:image:alt" content="SmallDocs - a document format and store for coding agents" />
 
@@ -47,9 +47,10 @@
 <main class="hg-main">
   <div class="hg-wrap">
     __HOME_REFERRAL_NOTICE__
-    <div class="hg-grid">
-      <!-- LEFT THIRD: overlapping proof bubbles + headline + two paragraphs -->
-      <aside class="hg-left" aria-label="About SmallDocs">
+
+    <div class="hg-stack">
+      <!-- 1. TOTALS + 2. INTRO PARAGRAPHS -->
+      <section class="hg-left" aria-label="About SmallDocs">
         <div class="hg-stickers">
           <p class="hg-sticker hg-sticker-installs">
             <span class="hg-sticker-copy">Installed by <strong>__HOME_NPM_DOWNLOADS__</strong> developers,<br>financiers and<br>scientists</span>
@@ -60,22 +61,19 @@
         </div>
 
         <h1 class="hg-title">SmallDocs</h1>
-        <h2 class="hg-sub">A new type of document built for coding agents. Your agent writes them and they open instantly in the browser. They combine all traditional formats into one, which lets LLMs communicate ideas without restrictions.</h2>
+        <p class="hg-sub">A new type of document built for coding agents. Your agent writes them and they open instantly in the browser. They combine all traditional formats into one, which lets LLMs communicate ideas without restrictions.</p>
         <p class="hg-explainer">Ask your agent: "Explain this to me in a sdoc" and escape the limits and rush of the chat interface. Use the chat to get work done. Use SmallDocs to understand that work.</p>
-      </aside>
+        <p class="hg-explainer">Switch AI providers and keep the same document format. Claude Code, Codex, Cursor, Gemini, and other agents all read, edit, and save the same files in the same encrypted Cloud library.</p>
+      </section>
 
-      <!-- Interactive square drill-down stage -->
-      <section class="hg-stage" id="install" data-hg-stage aria-live="polite">
-
-        <!-- VIEW: root (featured examples + two main squares) -->
-        <div class="hg-view is-active" data-hg-view="root">
-          <div class="hg-showcase" aria-labelledby="hg-showcase-heading">
-            <div class="hg-showcase-bar">
-              <span class="hg-showcase-label" id="hg-showcase-heading">Try prompts like:</span>
-              <button type="button" class="hg-showcase-all" data-hg-goto="learn-samples">More examples &rarr;</button>
-            </div>
-            <div class="hg-showcase-list">
-              <!-- featured-samples:start -->
+      <!-- 3. EXAMPLES -->
+      <section class="hg-showcase" id="samples" aria-labelledby="hg-showcase-heading">
+        <div class="hg-showcase-bar">
+          <span class="hg-showcase-label" id="hg-showcase-heading">Try prompts like:</span>
+          <a class="hg-showcase-all" id="all-samples-toggle" href="#learn">More examples &rarr;</a>
+        </div>
+        <div class="hg-showcase-list">
+          <!-- featured-samples:start -->
               <a class="hg-prompt-item" data-featured-sample="hiring-runway-model.md" href="/docs#md=G6Q0ICwG7MblAwdtmHIR8TYASPthWtJjhCSzftlaf-dyerMThzBFTqh_2bdGouYb0lbSbL6pq-_TVC80O94ojiRDvFhUl9wnOkJ_5FIAOc3p6-uivfCZih7TtwRzpCVctOKkC7latQk_8PP59ctSwRmFEJigCVyFDB2oixuQm37d83V_Zvd8c0kh7iqk8MPOXVbIGamMFIu7zLigyxTJ7KBA53yYGnhIVNZlrKza4kzP-e7WqiQ8AUMgjHWvovu-2Li8wnOYz64sR-ZmP-gi78NIMxah5eGg_bAbRccpI0GtI65-hV1ubJtBPE0NjWnXeHV3ZTTRxgesZSNWJ4ShmmzJYkFLd_EhDx1fJdZrQsQpu8sWqY1QqCTYBKaZkyVF9CBMgtlN7UaTSTqSNJV9HuYoPSLdyt2TCLtxHkVMP6kSWfXZ2DiWnFkYjktzPBayFqD2bbdBnrKqvQQxJnCwrIHFxA6BCZ2YPuV0g6OmqKZU2ezf5iRgG29ZRAv9ll3dYEvctCRhhJLQtk7eXFpY8XMZsR2rL9MrJVrhwl5bkKc47xDF545DTOjTxBH9NrKOtOsM4FCKkjFv-HQW713JKQ3oKNM9ta4V34V4FOxFmf_9fl9a3mhKjxlZCycUs07dQCyHI2nHPR0aaYkzSktvVlIr506NtwESJzsmf7dzzd2HHE32hyKELBi05CmbjsAzrHCEBpVpjWojZMF1pvbRYOLAdlqZpOyaSusqz9fJuSQJG14fwZoWSkCX6j5ULWTM8TmQO6NB9YqUtSfrmZLOS4p6v5auVJf-fs4IkQsdTXlAgOvPymzwR8dVQcyR96Acy1iTa6akluBSaNZih3WZgnFRHifMiNZV_nqSRA8TalPr6_E6SAHZzBj3uepcmcuztYlWsmruk2dUTOzT-_gTIHdBpDXlWcE3eevtJMxJURNYsqqxLeqdSrKuZE_074BEFbyUe9v5PwJNRfEbhxjYn4WsFgYB37V0mvClHQ3sBmdt-qlH9sdlHfqOF0CeX-49xWUNaV2dnGjvpCuNOQfiK6W-QdhBLq-O59GHi02pFV7NjZ9RYX-X_Oy4Fb1mrj2CQaSEAlG22LA0JY33Jxqiu2pc_UDEIhBxOxirVk0BxA2s11snhPgiIYSPPxMDsF8cGKrEEgD15xA2pkRzFR5itYlRSo2KqlqZKNtzD17SssROhy6vhp9dvlvYa-Ac7e30HvvowmGFILD8FH1SxouLl_IiI-7S9QrVkrhdmTMTuQ0PnJgzZah06LUJFlzrFNb2BHJekETCOIlFDdCq0V4gr1QMuwSpBg3lq-oC_k50dAk7bFChwBVEinN28Lku9jfu3JfWua5LJfq79xN5Z1zWoQrchjBwd3E5S6gDBcLI8aEv5E_3jZAyb4W7UeIEEuRays5pp8i_KAepeS4WzGswTRn1IxVvaIVi5etBxTABvs38JU34hcf2vaIhT-flwze2905NEMwpoEaZH4KHS1zvLZIJ5v-98TWBk5wvp8vPcpJSx7RAMu2o-SE4GWn1zqLmu_mI-MUb4HV-sb2wBe9LeazkzSDoFfJCbSOKUKCIckGn2KiriPqVyp4KEd2uvHQK07FOx2ui7B0NNqZ46pgxj_smk7EQKKUifH43QTJLdHaa3mk-Zt2oeVemDFYLT88q_2BwLi4pxt3WLKeCj1fX0Y8-nb-FfMv8CrUdU5hZIbwkqvQ8M-3RjLzKiJu9zkp8gEKKw10BwC4dU1pckKkuBSRZRixkM0Llu_U187dqMCRRJPqSzt9BaeSrFRJEpFFUdqoOminPyclvGzjA9v92-EOXGxM1XhbzaKKfVrwvnnmM39axwLJ3yp-ADK7Ql4oMDg6JlRfRCYeqSOojtPT9SZSR_tuNcHS2b7hYTpa5bq5EZF1IPktSmn89wzqEUgcbe43FEDTRVZ-2Q_4nD3i6XQ8QQHgGjFwhlVC2v__7W-PvsE3HKcc4s7YOlxqSTkTiGYZd0MQCZLgjfs9F2Hym5wEK9S20EVURqud15HYwkceewF7k-KKN7JvswnM8eDPHA3u3HBO28kyzaKZjKCqrtRQ56I5RSZoPz_vwsI-DzUXPdKoD8NP6D3YoZI30e_2zF5PCgcKB8s9QccXC5Qom2Xzl3wqW5KEAvP167ejcDgqZNS1NeoGWQak3yJf4ckwqaetoSf73Hb9-PdmtjerfwAYRhgqQNoiur12UIqSY2csCAdg-kkBUWFCJ_ySFCJf-Ow1Xvl-PPgLr7FvMXOaChFwTbKDaRW8ipEqRCCEH66B-xvB6uru2V0tbENmlYODaEPvIcFh8RshLCr4UyKTRrja2dikQVbr-4ZGfoEcEPq0unVW0sc-2k5f5EIYKXLp38kFXwA0v0L9VFsiGY5BtR9RSK6zUXLRVxO_iAjZwvsLENRx0OkY_sCf_vCUUfTO3MrcJf3VkDVsdzJGUwekRXym7SpF78_jzWQxgwx3aHINZXImWKTzjkIsjhAKDWrRGs-UIQy0ABYvfQru-ExEZjenImahhhOlOCisRT7fYPGCEZFUKa4T6n12cc1I-GTl2GlKJztgeWah_sijZhP9LOAknKuPOi9Qrgy9PcNi6RVcv40UyTJlcG0_XzJQZXU0M6IS1UwXFG8zQ2Gk8VcAS29b5rAuqKWJRQqdXlMOpRMVU9Smk-2hPlgMBYjY_OOziqrvZUd8aMPnhfZi5g1CItggBHp_F9qy6Mkw4XewyI6wk6LOaZ2xmzsweg2JnHocvn5_wbZYHhk5sFs7y4puxmTUzQ9O53SF4baKPpButRCIAcjpTFWU8VGcVbQiFgZamHprva455NJGjLe6KBXfeVI7eGzBr7nNhpzY69KqgeuGhmLYnBYTeKqPUK7WKk6yYwE4l7N_9DY8IAxlNTqGIi_vUzCb9Ms_BEwF-Q17FIPPwOz79wIujSUdzplFFRSWi6Qu_pzgw04tLvbJ0Du3gsQD41EAgeboSZw65D6TUvoIC93QPPwwDLfgUPjgD9VaXHqCKaqkLJHEBOLYK9QgY-38KHvCouAxSWt33Ccc8lXQ1mD9wnt_W0TEn-wKhgtpvpXCFRzjkv7ZBQuQDkoGFw3rb_qfw01EaLsgeftiSnUItLiCQKkNLpnxMHzSsqxxL4dNvm4EZNCWn9qflBrisMmfn6xKMMLfsit_LXPvddc0-WAQqYNm8ZjNewKan3jbcKx-rXeUECYa1uEKnhSUCNVWrRh0Ntm46KCszNqjNWnuwt-v1RjfudNi7AF7Lj5s3trHuc11dWbtctlm3lPYnXu-GMjDHwGu5B2zsH9xYqbllcW2EjlVKZMCohRKphQIp0kblubitn9e31y_AUSPN5xog8vMMLTZeKSDpXPKBfWoVX_do_BKhmnuYLersnAYB1cmJXAdIkWhRfeAZT_dFREnoVTDC5nkyyolT6PQEsYESc1viFY_OWHebAdmpATCvBFGBXN_8xlEllr8WPhhcdM3XhZliMkIz6qICfO7A44WCOvV6XFCAA5Kj5JuOSrEpCfiKJLUTVgHruLQo84HZdGS3HE-mMPGrd95j4_t6SfBhltdReVqkJmpRv9xs5uto9kmN2NDUzVX_WsE-lcoedhVmgpKq0ThwnTSFBoXLCjddqBegziKodFD9VIV7BEpGM_qspSrtCuOWjVmyZSlNfRNhL29BEnB4HlW2s6wr_aRjwR12-N9k6ZCwEDTHlGUbSafN5pKYYjN9cteQIO3mFpNo6YeDjyAWQdefldM16n2aJ7RsqRM_VhmOcBc0aVQJgQNxC0gzK1gQO9emWjjS7qgI9Ukz_ZI2_NPEdSZqcXJfFWh1BIMa1i5NVq6ghNSA9bqPMTegLnLA_VCeCMIT5B9BGtyJT-zJ0T-C1uUT2nBDrAeW-edcXvWRTI-dzY2HCXL8vsVYtfidC-cKQVGR6aW6mcsopGSFQ49IaDvzUcZm1pKLpX4Ys8Wi5xfqiUi1oj7FWvZ6WJtslZKaUj_KvVazPpiD0pYhidrO0kTVbptKb9rAWlBxI3BR6xPVrUZQP4nj00RzULBJfltylm68kmbhVRNH36qa6ppxNzvgvv9DUkwtxaPYbjQUbVCNp0Xl-RdA1hixkLt7o3_ozmA2A6hSf6XlZpi8_uSBlgS6hdkMcpDXEpvK2a17L9PuAfs7XtayuyeaQfQCPiDoQIG2PmZ3L3AFbDYqmHACDZgCPhsncOhgBrhAzEYHCRN4QArkbEzQsEEG1JWxGMBnun6yOIO7RZ0EwuaaQdR8fvdg-7ul3eN29-uUdl3kvXY_ggsv2AFX0Ou19_EnWPVgBdcEHk8BHn9c8BhKKPVgDZRC6b3yEWpfDWWgFmrv1Y_Q9XWhapfNevJaE4DzlRR_o304q8jUk28p61kXO6NyIcr_1kxbvkfGyQYtL3zYqhH-6k6zPbOIjpoiqbupbatoU3bHQjhB5RZNIgON90Yrlf2m0NHgaZao2gEvedvM_X-RopCf7yO1I9IgQaMg0vxlHZrlSMJpxIeuuqVgkpD2HGCZ0Irh7Y3FyxZR6FBfZ-DlGpKoo9zcbbVqbAUaVljhU7ki3UscterT3nFYq4bUCp6Ox4xcCk0u0ofDCQrVGQ" target="_blank" rel="noopener">
                 <span class="hg-prompt-body">
                   <span class="hg-prompt-text">&ldquo;Model whether we can afford two senior engineers right now in a sdoc where I can tweak growth and burn assumptions myself.&rdquo;</span>
@@ -98,253 +96,239 @@
                 <svg class="learn-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg>
               </a>
               <!-- featured-samples:end -->
+        </div>
+
+      </section>
+
+      <!-- 4. CTA / SIGN UP / INSTALL -->
+      <section class="hg-card hg-card-install" id="start" aria-labelledby="start-heading">
+        <span id="install"></span>
+        <h2 class="hg-card-title" id="start-heading">Start using SmallDocs</h2>
+        <p class="hg-card-lead homepage-price">Two months free, then <span data-cloud-plan="standard"><span data-cloud-price-primary>$2.99</span> per user per month, billed annually</span>.</p>
+
+        <div class="homepage-start">
+          <a class="homepage-google" href="/api/cloud/auth/oauth/google?return_to=%2Fcloud%2Fprofile">
+            <svg class="homepage-google-icon" viewBox="0 0 18 18" aria-hidden="true">
+              <path fill="#4285F4" d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.797 2.716v2.258h2.909c1.703-1.568 2.684-3.878 2.684-6.614Z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.468-.806 5.956-2.181l-2.909-2.258c-.806.54-1.836.859-3.047.859-2.344 0-4.328-1.585-5.037-3.714H.957v2.332A9 9 0 0 0 9 18Z"/>
+              <path fill="#FBBC05" d="M3.963 10.706A5.41 5.41 0 0 1 3.681 9c0-.592.102-1.168.282-1.706V4.962H.957A9 9 0 0 0 0 9c0 1.452.347 2.827.957 4.038l3.006-2.332Z"/>
+              <path fill="#EA4335" d="M9 3.58c1.321 0 2.507.454 3.441 1.346l2.581-2.581C13.464.892 11.426 0 9 0A9 9 0 0 0 .957 4.962l3.006 2.332C4.672 5.165 6.656 3.58 9 3.58Z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </a>
+
+          <div class="homepage-signup-divider"><span>or</span></div>
+
+          <form class="teams-form homepage-email" data-install-form>
+            <div class="tf-field"><input name="email" type="email" aria-label="your email" autocomplete="email" placeholder="your@email.com" required></div>
+            <button class="btn btn-primary" type="submit">Continue with email</button>
+          </form>
+
+          <div class="homepage-signup-divider"><span>or</span></div>
+
+          <details class="homepage-direct">
+            <summary>Install directly<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
+            <div class="homepage-direct-panel">__HOME_INSTALL_CTA__</div>
+          </details>
+
+          <details class="homepage-direct homepage-mcp" data-install-method="mcp">
+            <summary>Install MCP<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
+            <div class="homepage-direct-panel">__HOME_MCP_CTA__</div>
+          </details>
+
+          <details class="homepage-direct homepage-try-disclosure" id="try">
+            <summary>Try without installing<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
+            <div class="homepage-direct-panel hg-card-try">
+              <p class="hg-try-lead">Paste this prompt into Claude Code, Codex, Cursor, or another coding agent with shell access. Your agent fetches our guide, writes a SmallDoc, sends the Markdown over curl to create an encrypted link, and opens it in your browser.</p>
+              <div data-home-try></div>
             </div>
-          </div>
+          </details>
 
-          <div class="hg-root-squares">
-            <button type="button" class="hg-square hg-square-learn" data-hg-goto="learn">
-              <span class="hg-square-top">
-                <span class="hg-square-dots" aria-hidden="true">
-                  <span style="background:#E9E0FA;border-color:#C5B3EA"></span>
-                  <span style="background:#D8ECEF;border-color:#A8CDD4"></span>
-                  <span style="background:#E2EED8;border-color:#B4CFA0"></span>
-                  <span style="background:#F6E5C4;border-color:#DFC48F"></span>
-                  <span style="background:#FF6600;border-color:#FF6600"></span>
-                </span>
-              </span>
-              <span class="hg-square-bottom">
-                <strong class="hg-square-title">Learn More</strong>
-                <span class="hg-square-desc">New to SmallDocs. Read sample docs, try it out, watch the demo, or see what others say.</span>
-                <span class="hg-square-arrow" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </span>
-              </span>
-            </button>
+          <p class="homepage-sales-link">or <a href="#talk-to-sales">talk to sales</a> (or <a href="/cloud/sign-in?return=%2Flibrary%3Fscope%3Dcloud">log in</a>)</p>
+          <p class="tf-status start-status" role="status"></p>
+        </div>
+      </section>
 
-            <button type="button" class="hg-square hg-square-install" data-hg-goto="install">
-              <span class="hg-square-top">
-                <span class="hg-square-pill">2 months free</span>
-              </span>
-              <span class="hg-square-bottom">
-                <strong class="hg-square-title">Install Now</strong>
-                <span class="hg-square-desc">Ready to experiment seriously with a new document format for your agents. Start here to set it up.</span>
-                <span class="hg-square-arrow" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </span>
-              </span>
-            </button>
+      <!-- 5. VIDEO -->
+      <section class="hg-card hg-card-video" id="homepage-video" aria-labelledby="video-heading">
+        <h2 class="hg-card-title" id="video-heading">Watch the demo</h2>
+        <p class="hg-card-lead">Prompting an agent, inspecting diagrams and live sheets, leaving comments, and searching your library.</p>
+        <div class="hg-video-wrap">
+          <div class="videocard teaser" id="videocard">
+            <video class="vid" id="intro-video" width="1920" height="1196" playsinline preload="none" src="https://pub-2f643f8894234288bc4ec244aec40c51.r2.dev/homepage/demo-2026-11-17-prompting.mp4" poster="/public/homepage/demo-2026-11-17-poster.jpg" aria-label="SmallDocs demo"><track kind="captions" src="/public/homepage/demo-2026-11-17-prompting.vtt" srclang="en" label="English" default></video>
+            <video class="vid-teaser" id="heroTeaser" muted autoplay playsinline preload="metadata" src="https://pub-2f643f8894234288bc4ec244aec40c51.r2.dev/homepage/demo-2026-11-17-teaser.mp4" aria-hidden="true"></video>
+            <button class="vid-play intro-play" id="playOverlay" type="button" aria-label="Play the SmallDocs demo"><span><svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.1l8 4.9-8 4.9z" fill="#1B1815"/></svg></span><em>Watch the demo</em></button>
           </div>
         </div>
+      </section>
 
-        <!-- VIEW: learn (4 sub-squares) -->
-        <div class="hg-view" data-hg-view="learn" hidden>
-          <div class="hg-bar">
-            <button type="button" class="hg-back" data-hg-goto="root">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Back</span>
-            </button>
-            <button type="button" class="hg-install-pill" data-hg-goto="install">Install Now</button>
-          </div>
-
-          <div class="hg-learn-grid">
-            <button type="button" class="hg-tile hg-tile-why" data-hg-goto="learn-why">
-              <span class="hg-tile-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-              </span>
-              <span class="hg-tile-body">
-                <strong>The why and how of SmallDocs</strong>
-                <span>The ideas behind SmallDocs and how to use them well.</span>
-              </span>
-              <span class="hg-tile-arrow" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </span>
-            </button>
-
-            <button type="button" class="hg-tile hg-tile-samples" data-hg-goto="learn-samples">
-              <span class="hg-tile-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              </span>
-              <span class="hg-tile-body">
-                <strong>See sample docs</strong>
-                <span>Open 14 real SmallDocs across engineering, science, finance, and math.</span>
-              </span>
-              <span class="hg-tile-arrow" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </span>
-            </button>
-
-            <button type="button" class="hg-tile hg-tile-try" data-hg-goto="learn-try">
-              <span class="hg-tile-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-              </span>
-              <span class="hg-tile-body">
-                <strong>Try it on your machine without installing</strong>
-                <span>Copy one short prompt for your agent. Sends Markdown via curl and opens in your browser.</span>
-              </span>
-              <span class="hg-tile-arrow" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </span>
-            </button>
-
-            <button type="button" class="hg-tile hg-tile-video" data-hg-goto="learn-video">
-              <span class="hg-tile-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-              </span>
-              <span class="hg-tile-body">
-                <strong>Watch the video</strong>
-                <span>A walkthrough of prompting, diagrams, sheets, slides, and comments.</span>
-              </span>
-              <span class="hg-tile-arrow" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </span>
-            </button>
-
-            <button type="button" class="hg-tile hg-tile-praise" data-hg-goto="learn-praise">
-              <span class="hg-tile-icon hg-tile-icon-hn" aria-hidden="true">Y</span>
-              <span class="hg-tile-body">
-                <strong>Hear what others have said</strong>
-                <span>Praise for SmallDocs from Hacker News threads.</span>
-              </span>
-              <span class="hg-tile-arrow" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-              </span>
-            </button>
+      <!-- 6. HN PRAISE -->
+      <section class="hg-card hg-card-praise" id="praise" aria-labelledby="praise-heading">
+        <div class="hg-praise-head">
+          <span class="hn-badge" aria-hidden="true">Y</span>
+          <div>
+            <h2 class="hg-card-title" id="praise-heading">Praise for SmallDocs on Hacker News</h2>
+            <p class="hg-card-lead">Comments from threads where SmallDocs has been discussed.</p>
           </div>
         </div>
+        <div class="praise-grid">
+          <figure class="praise-card">
+            <blockquote>&ldquo;Great job on this. I can see this being extremely useful for my teams.&rdquo;</blockquote>
+            <a class="praise-context" href="https://news.ycombinator.com/item?id=48810851" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
+          </figure>
 
-        <!-- VIEW: learn-why -->
-        <div class="hg-view" data-hg-view="learn-why" hidden>
-          <div class="hg-bar">
-            <button type="button" class="hg-back" data-hg-goto="learn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Back to Learn More</span>
-            </button>
-            <button type="button" class="hg-install-pill" data-hg-goto="install">Install Now</button>
-          </div>
+          <figure class="praise-card">
+            <blockquote>&ldquo;Very good and well done. I found an immediate use-case for this.&rdquo;</blockquote>
+            <a class="praise-context" href="https://news.ycombinator.com/item?id=48811944" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
+          </figure>
 
-          <div class="hg-card hg-card-why" id="why" data-why-carousel>
-            <div class="hg-why-head">
-              <span class="hg-why-step" data-why-counter>1 of 8</span>
-              <div class="hg-why-dots" role="tablist" aria-label="The why and how of SmallDocs">
-                <button type="button" class="hg-why-dot is-active" role="tab" aria-selected="true" aria-label="Slide 1: Rethink documents" data-why-dot="0"></button>
-                <button type="button" class="hg-why-dot" role="tab" aria-selected="false" aria-label="Slide 2: Make documents frequently" data-why-dot="1"></button>
-                <button type="button" class="hg-why-dot" role="tab" aria-selected="false" aria-label="Slide 3: Blended formats" data-why-dot="2"></button>
-                <button type="button" class="hg-why-dot" role="tab" aria-selected="false" aria-label="Slide 4: Tell your agent what you want" data-why-dot="3"></button>
-                <button type="button" class="hg-why-dot" role="tab" aria-selected="false" aria-label="Slide 5: Let your agent figure it out" data-why-dot="4"></button>
-                <button type="button" class="hg-why-dot" role="tab" aria-selected="false" aria-label="Slide 6: Company brain" data-why-dot="5"></button>
-                <button type="button" class="hg-why-dot" role="tab" aria-selected="false" aria-label="Slide 7: Share internally or externally" data-why-dot="6"></button>
-                <button type="button" class="hg-why-dot" role="tab" aria-selected="false" aria-label="Slide 8: Inline comments" data-why-dot="7"></button>
+          <figure class="praise-card">
+            <blockquote>&ldquo;This is super cool - so many uses.&rdquo;</blockquote>
+            <a class="praise-context" href="https://news.ycombinator.com/item?id=48812725" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
+          </figure>
+
+          <figure class="praise-card">
+            <blockquote>&ldquo;You&rsquo;ve clearly put a lot of thought into making it useful.&rdquo;</blockquote>
+            <a class="praise-context" href="https://news.ycombinator.com/item?id=48812874" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
+          </figure>
+
+          <figure class="praise-card">
+            <blockquote>&ldquo;I think agents making Word docs and PowerPoints is going to go away. [SmallDocs] is the future.&rdquo;</blockquote>
+            <a class="praise-context" href="https://news.ycombinator.com/item?id=48809212" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
+          </figure>
+
+          <figure class="praise-card">
+            <blockquote>&ldquo;So amusing that small devs get it so right, while a trillion-dollar company still can&rsquo;t figure out what Copilot is to their ecosystem.&rdquo;</blockquote>
+            <a class="praise-context" href="https://news.ycombinator.com/item?id=48814273" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 7. SWITCH AGENTS / PROVIDER LOGOS -->
+      <section class="hg-card hg-card-providers" id="switch-agents" aria-labelledby="providers-heading">
+        <h2 class="hg-card-title" id="providers-heading">Switch agents, keep your documents</h2>
+        <p class="hg-card-lead">Move between AI providers and custom harnesses without changing your document format or library.</p>
+
+        <ul class="hg-provider-grid" aria-label="Supported AI providers and coding harnesses">
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg></span>
+            <span class="hg-provider-name">Claude</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"></path></svg></span>
+            <span class="hg-provider-name">OpenAI / Codex</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"></stop><stop offset="1" stop-color="#08B962" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"></stop><stop offset="1" stop-color="#F94543" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"></stop><stop offset=".46" stop-color="#FABC12" stop-opacity="0"></stop></linearGradient></defs></svg></span>
+            <span class="hg-provider-name">Gemini</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.106 5.68L12.5.135a.998.998 0 00-.998 0L1.893 5.68a.84.84 0 00-.419.726v11.186c0 .3.16.577.42.727l9.607 5.547a.999.999 0 00.998 0l9.608-5.547a.84.84 0 00.42-.727V6.407a.84.84 0 00-.42-.726zm-.603 1.176L12.228 22.92c-.063.108-.228.064-.228-.061V12.34a.59.59 0 00-.295-.51l-9.11-5.26c-.107-.062-.063-.228.062-.228h18.55c.264 0 .428.286.296.514z"></path></svg></span>
+            <span class="hg-provider-name">Cursor</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" xmlns="http://www.w3.org/2000/svg" viewBox="140 140 520 520"> <path fill="#F09082" d="M165.29 165.29H517.36V400H400V282.65H165.29Z"/> <path fill="#4D9ABF" d="M165.29 282.65H282.65V400H400V517.36H282.65V634.72H165.29Z"/> <path fill="#F1BE58" d="M517.36 400H634.72V634.72H517.36Z"/> </svg></span>
+            <span class="hg-provider-name">Pi</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" fill="#084CCF" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2.25 1.5a.75.75 0 0 0-.75.75v16.5H0V2.25A2.25 2.25 0 0 1 2.25 0h20.095c1.002 0 1.504 1.212.795 1.92L10.764 14.298h3.486V12.75h1.5v1.922a1.125 1.125 0 0 1-1.125 1.125H9.264l-2.578 2.578h11.689V9h1.5v9.375a1.5 1.5 0 0 1-1.5 1.5H5.185L2.562 22.5H21.75a.75.75 0 0 0 .75-.75V5.25H24v16.5A2.25 2.25 0 0 1 21.75 24H1.655C.653 24 .151 22.788.86 22.08L13.19 9.75H9.75v1.5h-1.5V9.375A1.125 1.125 0 0 1 9.375 8.25h5.314l2.625-2.625H5.625V15h-1.5V5.625a1.5 1.5 0 0 1 1.5-1.5h13.19L21.438 1.5z"/></svg></span>
+            <span class="hg-provider-name">Zed</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><mask id="lobe-icons-antigravity-0-_R_0_" maskUnits="userSpaceOnUse" x="0" y="1"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z" fill="#fff"></path></mask><g mask="url(#lobe-icons-antigravity-0-_R_0_)"><g filter="url(#lobe-icons-antigravity-1-_R_0_)"><path d="M-1.018-3.992c-.408 3.591 2.686 6.89 6.91 7.37 4.225.48 7.98-2.043 8.387-5.633.408-3.59-2.686-6.89-6.91-7.37-4.225-.479-7.98 2.043-8.387 5.633z" fill="#FFE432"></path></g><g filter="url(#lobe-icons-antigravity-2-_R_0_)"><path d="M15.269 7.747c1.058 4.557 5.691 7.374 10.348 6.293 4.657-1.082 7.575-5.653 6.516-10.21-1.058-4.556-5.691-7.374-10.348-6.292-4.657 1.082-7.575 5.653-6.516 10.21z" fill="#FC413D"></path></g><g filter="url(#lobe-icons-antigravity-3-_R_0_)"><path d="M-12.443 10.804c1.338 4.703 7.36 7.11 13.453 5.378 6.092-1.733 9.947-6.95 8.61-11.652C8.282-.173 2.26-2.58-3.833-.848-9.925.884-13.78 6.1-12.443 10.804z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-4-_R_0_)"><path d="M-12.443 10.804c1.338 4.703 7.36 7.11 13.453 5.378 6.092-1.733 9.947-6.95 8.61-11.652C8.282-.173 2.26-2.58-3.833-.848-9.925.884-13.78 6.1-12.443 10.804z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-5-_R_0_)"><path d="M-7.608 14.703c3.352 3.424 9.126 3.208 12.896-.483 3.77-3.69 4.108-9.459.756-12.883C2.69-2.087-3.083-1.871-6.853 1.82c-3.77 3.69-4.108 9.458-.755 12.883z" fill="#00B95C"></path></g><g filter="url(#lobe-icons-antigravity-6-_R_0_)"><path d="M9.932 27.617c1.04 4.482 5.384 7.303 9.7 6.3 4.316-1.002 6.971-5.448 5.93-9.93-1.04-4.483-5.384-7.304-9.7-6.301-4.316 1.002-6.971 5.448-5.93 9.93z" fill="#3186FF"></path></g><g filter="url(#lobe-icons-antigravity-7-_R_0_)"><path d="M2.572-8.185C.392-3.329 2.778 2.472 7.9 4.771c5.122 2.3 11.042.227 13.222-4.63 2.18-4.855-.205-10.656-5.327-12.955-5.122-2.3-11.042-.227-13.222 4.63z" fill="#FBBC04"></path></g><g filter="url(#lobe-icons-antigravity-8-_R_0_)"><path d="M-3.267 38.686c-5.277-2.072 3.742-19.117 5.984-24.83 2.243-5.712 8.34-8.664 13.616-6.592 5.278 2.071 11.533 13.482 9.29 19.195-2.242 5.713-23.613 14.298-28.89 12.227z" fill="#3186FF"></path></g><g filter="url(#lobe-icons-antigravity-9-_R_0_)"><path d="M28.71 17.471c-1.413 1.649-5.1.808-8.236-1.878-3.135-2.687-4.531-6.201-3.118-7.85 1.412-1.649 5.1-.808 8.235 1.878s4.532 6.2 3.119 7.85z" fill="#749BFF"></path></g><g filter="url(#lobe-icons-antigravity-10-_R_0_)"><path d="M18.163 9.077c5.81 3.93 12.502 4.19 14.946.577 2.443-3.612-.287-9.727-6.098-13.658-5.81-3.931-12.502-4.19-14.946-.577-2.443 3.612.287 9.727 6.098 13.658z" fill="#FC413D"></path></g><g filter="url(#lobe-icons-antigravity-11-_R_0_)"><path d="M-.915 2.684c-1.44 3.473-.97 6.967 1.05 7.804 2.02.837 4.824-1.3 6.264-4.772 1.44-3.473.97-6.967-1.05-7.804-2.02-.837-4.824 1.3-6.264 4.772z" fill="#FFEE48"></path></g></g><defs><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-1-_R_0_" x="-3.288" y="-11.917"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="1.117"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-2-_R_0_" x="4.251" y="-13.493"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="5.4"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-3-_R_0_" x="-21.889" y="-10.592"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-4-_R_0_" x="-21.889" y="-10.592"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-5-_R_0_" x="-19.099" y="-10.278"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.591"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-6-_R_0_" x=".981" y="8.758"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="4.363"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-7-_R_0_" x="-6.143" y="-21.659"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.954"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-8-_R_0_" x="-11.96" y="-.46"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.531"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-9-_R_0_" x="10.485" y=".58"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.159"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-10-_R_0_" x="5.833" y="-12.467"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="2.669"></feGaussianBlur></filter><filter color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" id="lobe-icons-antigravity-11-_R_0_" x="-8.355" y="-8.876"><feFlood flood-opacity="0" result="BackgroundImageFix"></feFlood><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"></feBlend><feGaussianBlur result="effect1_foregroundBlur_977_115" stdDeviation="3.303"></feGaussianBlur></filter></defs></svg></span>
+            <span class="hg-provider-name">Antigravity</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M23.78 5.004h-.228a2.187 2.187 0 00-2.18 2.196v4.912c0 .98-.804 1.775-1.76 1.775a1.818 1.818 0 01-1.472-.773L13.168 5.95a2.197 2.197 0 00-1.81-.95c-1.134 0-2.154.972-2.154 2.173v4.94c0 .98-.797 1.775-1.76 1.775-.57 0-1.136-.289-1.472-.773L.408 5.098C.282 4.918 0 5.007 0 5.228v4.284c0 .216.066.426.188.604l5.475 7.889c.324.466.8.812 1.351.938 1.377.316 2.645-.754 2.645-2.117V11.89c0-.98.787-1.775 1.76-1.775h.002c.586 0 1.135.288 1.472.773l4.972 7.163a2.15 2.15 0 001.81.95c1.158 0 2.151-.973 2.151-2.173v-4.939c0-.98.787-1.775 1.76-1.775h.194c.122 0 .22-.1.22-.222V5.225a.221.221 0 00-.22-.222z"></path></svg></span>
+            <span class="hg-provider-name">Windsurf</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 256 321" xmlns="http://www.w3.org/2000/svg"><path fill="#cfcecd" d="M191.985 256.287H63.983V128.144h128.002z"/><path fill="#211e1e" d="M192.001 64.072H63.999v192.214h128.002zM256 320.357H0V0h256z"/></svg></span>
+            <span class="hg-provider-name">OpenCode</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.035 3.991c2.75 0 4.98 2.24 4.98 5.003v1.667l1.45 2.896a1.01 1.01 0 01-.002.909l-1.448 2.864v1.668c0 2.762-2.23 5.002-4.98 5.002H7.074c-2.751 0-4.98-2.24-4.98-5.002V17.33l-1.48-2.855a1.01 1.01 0 01-.003-.927l1.482-2.887V8.994c0-2.763 2.23-5.003 4.98-5.003h9.962zM8.265 9.6a2.274 2.274 0 00-2.274 2.274v4.042a2.274 2.274 0 004.547 0v-4.042A2.274 2.274 0 008.265 9.6zm7.326 0a2.274 2.274 0 00-2.274 2.274v4.042a2.274 2.274 0 104.548 0v-4.042A2.274 2.274 0 0015.59 9.6z"></path><path d="M12.054 5.558a2.779 2.779 0 100-5.558 2.779 2.779 0 000 5.558z"></path></svg></span>
+            <span class="hg-provider-name">Cline</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.245 5.364c1.322 1.36 1.877 3.216 2.11 5.817.622 0 1.2.135 1.592.654l.73.964c.21.278.323.61.323.955v2.62c0 .339-.173.669-.453.868C20.239 19.602 16.157 21.5 12 21.5c-4.6 0-9.205-2.583-11.547-4.258-.28-.2-.452-.53-.453-.868v-2.62c0-.345.113-.679.321-.956l.73-.963c.392-.517.974-.654 1.593-.654l.029-.297c.25-2.446.81-4.213 2.082-5.52 2.461-2.54 5.71-2.851 7.146-2.864h.198c1.436.013 4.685.323 7.146 2.864zm-7.244 4.328c-.284 0-.613.016-.962.05-.123.447-.305.85-.57 1.108-1.05 1.023-2.316 1.18-2.994 1.18-.638 0-1.306-.13-1.851-.464-.516.165-1.012.403-1.044.996a65.882 65.882 0 00-.063 2.884l-.002.48c-.002.563-.005 1.126-.013 1.69.002.326.204.63.51.765 2.482 1.102 4.83 1.657 6.99 1.657 2.156 0 4.504-.555 6.985-1.657a.854.854 0 00.51-.766c.03-1.682.006-3.372-.076-5.053-.031-.596-.528-.83-1.046-.996-.546.333-1.212.464-1.85.464-.677 0-1.942-.157-2.993-1.18-.266-.258-.447-.661-.57-1.108-.32-.032-.64-.049-.96-.05zm-2.525 4.013c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zm5 0c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zM7.635 5.087c-1.05.102-1.935.438-2.385.906-.975 1.037-.765 3.668-.21 4.224.405.394 1.17.657 1.995.657h.09c.649-.013 1.785-.176 2.73-1.11.435-.41.705-1.433.675-2.47-.03-.834-.27-1.52-.63-1.813-.39-.336-1.275-.482-2.265-.394zm6.465.394c-.36.292-.6.98-.63 1.813-.03 1.037.24 2.06.675 2.47.968.957 2.136 1.104 2.776 1.11h.044c.825 0 1.59-.263 1.995-.657.555-.556.765-3.187-.21-4.224-.45-.468-1.335-.804-2.385-.906-.99-.088-1.875.058-2.265.394zM12 7.615c-.24 0-.525.015-.84.044.03.16.045.336.06.526l-.001.159a2.94 2.94 0 01-.014.25c.225-.022.425-.027.612-.028h.366c.187 0 .387.006.612.028-.015-.146-.015-.277-.015-.409.015-.19.03-.365.06-.526a9.29 9.29 0 00-.84-.044z"></path></svg></span>
+            <span class="hg-provider-name">Copilot</span>
+          </li>
+          <li class="hg-provider-item">
+            <span class="hg-provider-logo" aria-hidden="true"><svg width="26" height="26" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.688 2.343a2.588 2.588 0 00-3.61 0l-9.626 9.44a.863.863 0 01-1.203 0 .823.823 0 010-1.18l9.626-9.44a4.313 4.313 0 016.016 0 4.116 4.116 0 011.204 3.54 4.3 4.3 0 013.609 1.18l.05.05a4.115 4.115 0 010 5.9l-8.706 8.537a.274.274 0 000 .393l1.788 1.754a.823.823 0 010 1.18.863.863 0 01-1.203 0l-1.788-1.753a1.92 1.92 0 010-2.754l8.706-8.538a2.47 2.47 0 000-3.54l-.05-.049a2.588 2.588 0 00-3.607-.003l-7.172 7.034-.002.002-.098.097a.863.863 0 01-1.204 0 .823.823 0 010-1.18l7.273-7.133a2.47 2.47 0 00-.003-3.537z"></path><path d="M14.485 4.703a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a4.115 4.115 0 000 5.9 4.314 4.314 0 006.016 0l7.12-6.982a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a2.588 2.588 0 01-3.61 0 2.47 2.47 0 010-3.54l7.12-6.982z"></path></svg></span>
+            <span class="hg-provider-name">Any MCP client</span>
+          </li>
+        </ul>
+
+        <p class="hg-provider-foot">Connect via the <code>sdoc</code> CLI or remote MCP at <code>smalldocs.org/mcp</code>.</p>
+      </section>
+
+      <!-- 8. CLOUD LIBRARY + MULTIPLE LIBRARIES + SHARING (REAL INTERACTIVE UI) -->
+      <section class="hg-card hg-card-library" id="cloud-library" aria-labelledby="cloud-library-heading">
+        <h2 class="hg-card-title" id="cloud-library-heading">One searchable Cloud library</h2>
+        <p class="hg-card-lead">Separate Personal and Team libraries. Search every document by text or tag, and share privately or publicly.</p>
+
+        <div class="hg-lib-shell" data-home-library>
+          <div class="hg-lib-topbar">
+            <div class="hg-lib-ws-wrap">
+              <button type="button" class="hg-lib-ws-btn" data-lib-ws-btn aria-expanded="false" aria-haspopup="menu">
+                <span class="hg-lib-ws-mark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </span>
+                <span data-lib-ws-label>All libraries</span>
+                <svg class="hg-lib-chev" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="hg-lib-ws-menu" data-lib-ws-menu role="menu" hidden>
+                <div class="hg-lib-ws-menu-label">Libraries</div>
+                <button type="button" class="hg-lib-ws-option is-selected" role="menuitemradio" aria-checked="true" data-lib-ws="all">
+                  <span><strong>All libraries</strong><small>Personal + 2 team libraries</small></span>
+                  <span class="hg-lib-check" aria-hidden="true">&#10003;</span>
+                </button>
+                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Personal">
+                  <span><strong>Personal</strong><small>Only you</small></span>
+                  <span class="hg-lib-check" aria-hidden="true">&#10003;</span>
+                </button>
+                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Engineering">
+                  <span><strong>Engineering</strong><small>Team library &middot; 8 members</small></span>
+                  <span class="hg-lib-check" aria-hidden="true">&#10003;</span>
+                </button>
+                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Product">
+                  <span><strong>Product</strong><small>Team library &middot; 5 members</small></span>
+                  <span class="hg-lib-check" aria-hidden="true">&#10003;</span>
+                </button>
               </div>
             </div>
 
-            <div class="hg-why-slides">
-              <article class="hg-why-slide is-active" data-why-slide="0" role="tabpanel">
-                <h2 class="hg-card-title">Don&#39;t think of a document as a big thing.</h2>
-                <p class="hg-why-copy">To use SmallDocs well, change your approach to documents.</p>
-                <p class="hg-why-copy">SmallDocs are lightweight and fast. Use them for any small thing you want to understand clearly, or any agent output you want stored for later.</p>
-              </article>
+            <span class="hg-lib-count" data-lib-count>6 documents</span>
+          </div>
 
-              <article class="hg-why-slide" data-why-slide="1" role="tabpanel" hidden>
-                <h2 class="hg-card-title">Make documents frequently.</h2>
-                <p class="hg-why-copy">Top SmallDocs users create an average of 10 SmallDocs per day.</p>
-              </article>
-
-              <article class="hg-why-slide" data-why-slide="2" role="tabpanel" hidden>
-                <h2 class="hg-card-title">Get creative with one flexible format.</h2>
-                <p class="hg-why-copy">SmallDocs blend <span class="hg-fmt hg-fmt-text">text</span>, <span class="hg-fmt hg-fmt-code">code</span>, <span class="hg-fmt hg-fmt-sheets">spreadsheets</span>, <span class="hg-fmt hg-fmt-charts">charts</span>, <span class="hg-fmt hg-fmt-slides">slides</span>, <span class="hg-fmt hg-fmt-diagrams">diagrams</span>, <span class="hg-fmt hg-fmt-forms">interactive forms</span>, and <span class="hg-fmt hg-fmt-widgets">HTML widgets</span> in one file.</p>
-              </article>
-
-              <article class="hg-why-slide" data-why-slide="3" role="tabpanel" hidden>
-                <h2 class="hg-card-title">Tell your agent what you want.</h2>
-                <p class="hg-why-copy">Specify the combinations of formats you want when prompting:</p>
-                <div class="learn-items hg-why-samples">
-                  <!-- why-samples-explicit:start -->
-                  <a class="learn-item" data-why-sample="queue-refactor-options.md" href="/docs#md=G9QOABwH5aYzxVt8CsI47W8_rX9-vt7g3p0NJ6Ju4aplSyso3MYUyEBM2dYgCixdSyHN_3f5bWX-ForrxmDsOqSCd99NOJPM_-dMQptZSu15lNLUHhR6JbI6LKtsdSYvRieU1WbcSP4AIQRB_4zB17Luaz2ECXwh5xmIpjKlmhF9Ljg8fMFSRPNL7GzFW9lWjgNxkz9vEK_RLCm-61MG7xN_Sbey3jrFPhGIfWNB7uLnD26mm-XWKt5JXEr0v5oDMX8edjqBHHdTbp7mzkKR6oLpVJZUJZtEcFOTYgqmEBhz9W6QSqC2A0sE0ZJvu75JLHI71XAbHngDW2FSKmJyeWoL0mxkI5cDNkLl9WRu-ova12jVQPCFahUhtVifaqi2IL0kMk40hEIDF-zNNlTcanW2kcjzOO6VSiqb-rlDiKHfedPP16UnZxHKcVZCrrE16W-KZL4D-fpy3ViaMW8Fok4oFLcdnCEA29Vd7x-E_B5Xqelitl7r5tWXRi-9fy3wAwB5fJ-f7MKAIkQZOpjTexcQ5VytB54oxCXJfWm0Qr98fCGVCHl54eiJMylaW5bKUOcrRoVCKwFzP1u4Il4HKEWx99ovL13C2pjrz0_P5ytH5WaoSyCA6uD0Y7Z05WUHfFwLXoTJYAXtl6EI-D5mNwbufo_5fp8K31ByDgUEpqVSz0dQ_ABlAvwwrDJD5E_fqlcjeH9MqC1HHVSz9EkNzNerYvMJmeg5apC6CAKYoxEx7c-7WhqPx5UkVFju1p2xc9UjKgVo4OlxE4kqVFXir1bAKGXAiVhYXgbZiLrEL7GwPBA_1M_cTVpFw1U7U8-fEKAJBymN2g5wd2A3P4Q6-1DlbhRyBnLcjThH62fS8HclvbypfAkW5J_sUE6bPpKPRgRJc1CKpWiKo6Xb9VAvwc75ZIKOIIfVY66mJ5kM9_IiAyTTzS-MqKue5LmaH9jaQfKoLMKm50MD9FPvIOowoOs-Pe8IcJW8iHprQ9ROtns_QfD5lCgqjetDhCLvgfnRxS03dFPadHKyg7uCgaEQKLvi2U_4UgSLCMKxAh5aEZa5ny6lmtop1V8LfPpyQSvkeKJT_N_25ZJ5mfefV97fu88XSDTiZLNXCa0d6o33CLeDT9UR5Ns5Tg8okiJUy6k5fIdUkuamN_XiTYsbHndXQbLYA21yD3rBl7kV6FHsNSMbPeJziCnxWbJgqk6GsexhgE7KKQkpIX9iit9O6Dg9KH-erRL65wq5Gwd6IiT7x0Py-iB0OFcLYUy_tajyJIwqomqfK_gScGk0TMMMbc49Zutyd8XbRq_3PaIymTD5rN9F4hfppytHpau2V2nMwCsN_DHqx1F2Pkb9NEh_cdXlvWg9iDOES01Mxt25WVCs-jG9bvpttnTVdBVSQHshnaWnN8ynCuCCtH3xXUlg-u1Q82nTB_2fApQBgUOdWELDJwNJy7vqBSH8T6UbC-VIdwK0gRcrdFOJpLyERgUzAWEEezuUZipLN0QVFv0i7l5QAI38hXxypni4eZomJlk3xe6CLewxUd4SUcAT0ppPsAAZkleYX5CfjN0L9V_wN4ySCx3sGGVEy_kmuxWZ4l9XZJLvy-gfW8EtdVnyyZmHBzoDBVfjEhRln4F1yd1lB-W919GVJeDPVM4_ChOpx8NQWOj101uYd78HEgsuA6ruS-m7K-JK0cr-3KoMDRZSNecWHjJ8jVlyiQ2VZ4fFmyIx9ofyjpsdGulXGCzOXZDxsu59fOIRIwfHfPEsls27mkLmsOUQlgTC7CHtviXIbLAQuLto3Com_nUlX8TsLNYnppnYP57FSPY2Lt5SNFcz3N3Il8dr2lQGC7Fqd6lQzDi8yRDXsuRcj_XsdbhVS2JaAAUei-bVcp_Yl_3UaZPJrxY1dMNVF9LAiFCL8lIbRREuu9kQKIj-zecJgqX43PRYCXsekDJGtQ5uNpMst_F5W76FHMzywHtqthPM-oh5Jw" style="--sample-background: #F1F5FA" target="_blank" rel="noopener">
-                    <span class="learn-item-content">
-                      <span class="learn-item-prompt">&ldquo;Compare three webhook fixes in a sdoc: <span class="hg-fmt hg-fmt-diagrams">diagram</span>, <span class="hg-fmt hg-fmt-code">code</span>, cost <span class="hg-fmt hg-fmt-sheets">spreadsheet</span>, and a <span class="hg-fmt hg-fmt-forms">form</span> to pick what to build.&rdquo;</span>
-                <span class="learn-item-formats" aria-label="Formats: text, diagrams, code, spreadsheets, forms"><span class="learn-item-dots" aria-hidden="true"><span class="hg-fmt-dot hg-fmt-text"></span><span class="hg-fmt-dot hg-fmt-diagrams"></span><span class="hg-fmt-dot hg-fmt-code"></span><span class="hg-fmt-dot hg-fmt-sheets"></span><span class="hg-fmt-dot hg-fmt-forms"></span></span><span class="learn-item-words" aria-hidden="true"><span class="hg-fmt hg-fmt-text">text</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-diagrams">diagrams</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-code">code</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-sheets">spreadsheets</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-forms">forms</span></span></span>
-                    </span>
-                    <svg class="learn-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg>
-                  </a>
-                  <a class="learn-item" data-why-sample="inbox-leads-triage.md" href="/docs#md=G7MNICwH7Gbym9CskmXciKlBCP2Nqi9sO4IfIUlngrTI5EiSn2_z1V3L9M6Zfk44pJe1r674o9i4CAeR0sAhR3rDzxNPgi5127tMj1qSayesZphNX_QRDRO0AstTnwZR6JkK_9V-b5EoRWysSfl7unsqb4LvB5AWeBZRYfnohfII5VevMH5rALGxZ33vqr42LFRwwL7FcuT4b054OslfkCWFqaBGHOFdi4QIqi8woEZwbL2xmCRisWWF8Qzh_4GcfN2gYC2zHI-QM_FoFbSsJyoKQKF2Nv_AhL6ARUBaPqDAC0jf3lNJwr3ks1AW-7P0oLEIZgMc9Rbh4BeyH7DwHklhp0MOY0XV9pnlEmNiHb5ROCStmEQymT4k5vLKGIuIZNlUVJR37Y6dmQ_ftT2BqBqS0fCd5qoxYeiwLNk-JoEu4SUJz_jOpWcRx81OJpzsM0TlHQxYNMNIpWkixVkmoSo2R1nL_LmG6CTqAP0qgDTnLHZOID3BKPNrk6kuv125Howk3z1P5pr63G3fGpu0GY_1-6YZ0oytZzGSTd_KMZ_6daC1IY91N5NOO4NgVbUnTeqPIwoA4BeTEmXrnuGb4sTdGSpDa5tBe9R8dEQdDCA04yr5NcaxdMN79fX-FzJ845ea_rOF3JNF0crTS4ssO2slZRVSJJEEinrVcKwA_V42VQNkN6tv1LrNliaLBNDffdrY8Opc1uLC1YS5YdqK5Ep2AOjpXW7DmbZ6rXldbHSSSLjDiElTBauJrLEFV0hEAQZHHoVFhMoAJqxSZOIGtSVVV1YiJXfAsQzc7KE8_9QJvY0zGx63D9vvKnJ4lL8P1XiMGRHmrbjfW8w2Wla76L-Mn3fkHr8DQlIGZArbjumU_WO2z_zAc1tnm7eM8lgF-0Hw-AxLWyQUg73VIkvYpA0L77yZv5OTqBpmGJj8O-BimeRyVoCmllarbxYNQWbaJPES7R_nTWb3RZ2d6KLxebPZbKYyUE7DxzEbDiVcv7aTGJETZ2vP6lgQRtx8OMlf7Ksw0lpX-N-VY83gV0SmFrri2-OZwqlCwo_1oyizOkx-5VRVFypWiCq4ZUrxRJqp7vS5JFuDt3kSoHabpujkz6M6BpPq8k0xBIJXuekSi2TgOBLX79X7fPnZ2zqJkWsqc_275oLGzbWVbtVhnV6YLff_RlXmFHl8fLQK3yGXAlZ0opfmZWRGwg6jhu3D-CZ0fkMKuQlL16N6ApXQ_H9lEcClsIe5PzZOU_LnykPELn281y5We-Mm7E8G45rfI_balu91HZ1E3cr5keqgYzrvgk2JdGwjw8eiOexjhTXOOsGQbb2kU9dvIZh32FK2kujzAi9doDkr6BUHy71KhudafDfk3zUXthBUn8_3E6yvVpbYAuutIy8yhr88jvSPrqZaZsMfePJKi0dtVwOWE6b59JxFI_S652TYcjVMgGlRVfosTQBzWOoA6l_al3XJUfWkgYBOKyvxPqu1HJF4wLiG9yhrysitHtdf3bV1Gjcpth9JxXcNhPDOJFQLoAApe9ZJhxVUvstl8XSRWVANs2visxXUtIrGWjGHz9dfKB5y-pRtQDnV8s4EF9iawGMRADOt6tkJMkynEhnEl-4WNHNzYpzvX4BB6WW5FxCeTh-SPW_Iaqn206jY_k72R3CBqvxlsv-ILN-gyi_SCkJ7vJwfQgOpRvpN-Q0V47Kf6ntMkrmO2dapKE1JuaKMVq_olVoRyh5rDKueqKc1Gopo-zZwz5-8rJIArAY9hmbm1y8iytB4HJ5dXpzXnYhhIl2wbLiIpHeUnDIXVCmKZIaSiZ7KF929rJaOGQSey88RibErAFMiU8Zb32wC57PJoLTmDlQA" style="--sample-background: #F9F5F0" target="_blank" rel="noopener">
-                    <span class="learn-item-content">
-                      <span class="learn-item-prompt">&ldquo;Triage my inbox in a sdoc: show leads in a <span class="hg-fmt hg-fmt-charts">chart</span> and funnel <span class="hg-fmt hg-fmt-diagrams">diagram</span>, and draft replies I can edit in a <span class="hg-fmt hg-fmt-forms">form</span>.&rdquo;</span>
-                <span class="learn-item-formats" aria-label="Formats: text, charts, diagrams, spreadsheets, forms"><span class="learn-item-dots" aria-hidden="true"><span class="hg-fmt-dot hg-fmt-text"></span><span class="hg-fmt-dot hg-fmt-charts"></span><span class="hg-fmt-dot hg-fmt-diagrams"></span><span class="hg-fmt-dot hg-fmt-sheets"></span><span class="hg-fmt-dot hg-fmt-forms"></span></span><span class="learn-item-words" aria-hidden="true"><span class="hg-fmt hg-fmt-text">text</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-charts">charts</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-diagrams">diagrams</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-sheets">spreadsheets</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-forms">forms</span></span></span>
-                    </span>
-                    <svg class="learn-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg>
-                  </a>
-                  <!-- why-samples-explicit:end -->
-                </div>
-              </article>
-
-              <article class="hg-why-slide" data-why-slide="4" role="tabpanel" hidden>
-                <h2 class="hg-card-title">Or let your agent figure it out.</h2>
-                <p class="hg-why-copy">You do not have to name formats. Describe the outcome you need and your agent chooses the right blend.</p>
-                <div class="learn-items hg-why-samples">
-                  <!-- why-samples-open:start -->
-                  <a class="learn-item" data-why-sample="hiring-runway-model.md" href="/docs#md=G6Q0ICwG7MblAwdtmHIR8TYASPthWtJjhCSzftlaf-dyerMThzBFTqh_2bdGouYb0lbSbL6pq-_TVC80O94ojiRDvFhUl9wnOkJ_5FIAOc3p6-uivfCZih7TtwRzpCVctOKkC7latQk_8PP59ctSwRmFEJigCVyFDB2oixuQm37d83V_Zvd8c0kh7iqk8MPOXVbIGamMFIu7zLigyxTJ7KBA53yYGnhIVNZlrKza4kzP-e7WqiQ8AUMgjHWvovu-2Li8wnOYz64sR-ZmP-gi78NIMxah5eGg_bAbRccpI0GtI65-hV1ubJtBPE0NjWnXeHV3ZTTRxgesZSNWJ4ShmmzJYkFLd_EhDx1fJdZrQsQpu8sWqY1QqCTYBKaZkyVF9CBMgtlN7UaTSTqSNJV9HuYoPSLdyt2TCLtxHkVMP6kSWfXZ2DiWnFkYjktzPBayFqD2bbdBnrKqvQQxJnCwrIHFxA6BCZ2YPuV0g6OmqKZU2ezf5iRgG29ZRAv9ll3dYEvctCRhhJLQtk7eXFpY8XMZsR2rL9MrJVrhwl5bkKc47xDF545DTOjTxBH9NrKOtOsM4FCKkjFv-HQW713JKQ3oKNM9ta4V34V4FOxFmf_9fl9a3mhKjxlZCycUs07dQCyHI2nHPR0aaYkzSktvVlIr506NtwESJzsmf7dzzd2HHE32hyKELBi05CmbjsAzrHCEBpVpjWojZMF1pvbRYOLAdlqZpOyaSusqz9fJuSQJG14fwZoWSkCX6j5ULWTM8TmQO6NB9YqUtSfrmZLOS4p6v5auVJf-fs4IkQsdTXlAgOvPymzwR8dVQcyR96Acy1iTa6akluBSaNZih3WZgnFRHifMiNZV_nqSRA8TalPr6_E6SAHZzBj3uepcmcuztYlWsmruk2dUTOzT-_gTIHdBpDXlWcE3eevtJMxJURNYsqqxLeqdSrKuZE_074BEFbyUe9v5PwJNRfEbhxjYn4WsFgYB37V0mvClHQ3sBmdt-qlH9sdlHfqOF0CeX-49xWUNaV2dnGjvpCuNOQfiK6W-QdhBLq-O59GHi02pFV7NjZ9RYX-X_Oy4Fb1mrj2CQaSEAlG22LA0JY33Jxqiu2pc_UDEIhBxOxirVk0BxA2s11snhPgiIYSPPxMDsF8cGKrEEgD15xA2pkRzFR5itYlRSo2KqlqZKNtzD17SssROhy6vhp9dvlvYa-Ac7e30HvvowmGFILD8FH1SxouLl_IiI-7S9QrVkrhdmTMTuQ0PnJgzZah06LUJFlzrFNb2BHJekETCOIlFDdCq0V4gr1QMuwSpBg3lq-oC_k50dAk7bFChwBVEinN28Lku9jfu3JfWua5LJfq79xN5Z1zWoQrchjBwd3E5S6gDBcLI8aEv5E_3jZAyb4W7UeIEEuRays5pp8i_KAepeS4WzGswTRn1IxVvaIVi5etBxTABvs38JU34hcf2vaIhT-flwze2905NEMwpoEaZH4KHS1zvLZIJ5v-98TWBk5wvp8vPcpJSx7RAMu2o-SE4GWn1zqLmu_mI-MUb4HV-sb2wBe9LeazkzSDoFfJCbSOKUKCIckGn2KiriPqVyp4KEd2uvHQK07FOx2ui7B0NNqZ46pgxj_smk7EQKKUifH43QTJLdHaa3mk-Zt2oeVemDFYLT88q_2BwLi4pxt3WLKeCj1fX0Y8-nb-FfMv8CrUdU5hZIbwkqvQ8M-3RjLzKiJu9zkp8gEKKw10BwC4dU1pckKkuBSRZRixkM0Llu_U187dqMCRRJPqSzt9BaeSrFRJEpFFUdqoOminPyclvGzjA9v92-EOXGxM1XhbzaKKfVrwvnnmM39axwLJ3yp-ADK7Ql4oMDg6JlRfRCYeqSOojtPT9SZSR_tuNcHS2b7hYTpa5bq5EZF1IPktSmn89wzqEUgcbe43FEDTRVZ-2Q_4nD3i6XQ8QQHgGjFwhlVC2v__7W-PvsE3HKcc4s7YOlxqSTkTiGYZd0MQCZLgjfs9F2Hym5wEK9S20EVURqud15HYwkceewF7k-KKN7JvswnM8eDPHA3u3HBO28kyzaKZjKCqrtRQ56I5RSZoPz_vwsI-DzUXPdKoD8NP6D3YoZI30e_2zF5PCgcKB8s9QccXC5Qom2Xzl3wqW5KEAvP167ejcDgqZNS1NeoGWQak3yJf4ckwqaetoSf73Hb9-PdmtjerfwAYRhgqQNoiur12UIqSY2csCAdg-kkBUWFCJ_ySFCJf-Ow1Xvl-PPgLr7FvMXOaChFwTbKDaRW8ipEqRCCEH66B-xvB6uru2V0tbENmlYODaEPvIcFh8RshLCr4UyKTRrja2dikQVbr-4ZGfoEcEPq0unVW0sc-2k5f5EIYKXLp38kFXwA0v0L9VFsiGY5BtR9RSK6zUXLRVxO_iAjZwvsLENRx0OkY_sCf_vCUUfTO3MrcJf3VkDVsdzJGUwekRXym7SpF78_jzWQxgwx3aHINZXImWKTzjkIsjhAKDWrRGs-UIQy0ABYvfQru-ExEZjenImahhhOlOCisRT7fYPGCEZFUKa4T6n12cc1I-GTl2GlKJztgeWah_sijZhP9LOAknKuPOi9Qrgy9PcNi6RVcv40UyTJlcG0_XzJQZXU0M6IS1UwXFG8zQ2Gk8VcAS29b5rAuqKWJRQqdXlMOpRMVU9Smk-2hPlgMBYjY_OOziqrvZUd8aMPnhfZi5g1CItggBHp_F9qy6Mkw4XewyI6wk6LOaZ2xmzsweg2JnHocvn5_wbZYHhk5sFs7y4puxmTUzQ9O53SF4baKPpButRCIAcjpTFWU8VGcVbQiFgZamHprva455NJGjLe6KBXfeVI7eGzBr7nNhpzY69KqgeuGhmLYnBYTeKqPUK7WKk6yYwE4l7N_9DY8IAxlNTqGIi_vUzCb9Ms_BEwF-Q17FIPPwOz79wIujSUdzplFFRSWi6Qu_pzgw04tLvbJ0Du3gsQD41EAgeboSZw65D6TUvoIC93QPPwwDLfgUPjgD9VaXHqCKaqkLJHEBOLYK9QgY-38KHvCouAxSWt33Ccc8lXQ1mD9wnt_W0TEn-wKhgtpvpXCFRzjkv7ZBQuQDkoGFw3rb_qfw01EaLsgeftiSnUItLiCQKkNLpnxMHzSsqxxL4dNvm4EZNCWn9qflBrisMmfn6xKMMLfsit_LXPvddc0-WAQqYNm8ZjNewKan3jbcKx-rXeUECYa1uEKnhSUCNVWrRh0Ntm46KCszNqjNWnuwt-v1RjfudNi7AF7Lj5s3trHuc11dWbtctlm3lPYnXu-GMjDHwGu5B2zsH9xYqbllcW2EjlVKZMCohRKphQIp0kblubitn9e31y_AUSPN5xog8vMMLTZeKSDpXPKBfWoVX_do_BKhmnuYLersnAYB1cmJXAdIkWhRfeAZT_dFREnoVTDC5nkyyolT6PQEsYESc1viFY_OWHebAdmpATCvBFGBXN_8xlEllr8WPhhcdM3XhZliMkIz6qICfO7A44WCOvV6XFCAA5Kj5JuOSrEpCfiKJLUTVgHruLQo84HZdGS3HE-mMPGrd95j4_t6SfBhltdReVqkJmpRv9xs5uto9kmN2NDUzVX_WsE-lcoedhVmgpKq0ThwnTSFBoXLCjddqBegziKodFD9VIV7BEpGM_qspSrtCuOWjVmyZSlNfRNhL29BEnB4HlW2s6wr_aRjwR12-N9k6ZCwEDTHlGUbSafN5pKYYjN9cteQIO3mFpNo6YeDjyAWQdefldM16n2aJ7RsqRM_VhmOcBc0aVQJgQNxC0gzK1gQO9emWjjS7qgI9Ukz_ZI2_NPEdSZqcXJfFWh1BIMa1i5NVq6ghNSA9bqPMTegLnLA_VCeCMIT5B9BGtyJT-zJ0T-C1uUT2nBDrAeW-edcXvWRTI-dzY2HCXL8vsVYtfidC-cKQVGR6aW6mcsopGSFQ49IaDvzUcZm1pKLpX4Ys8Wi5xfqiUi1oj7FWvZ6WJtslZKaUj_KvVazPpiD0pYhidrO0kTVbptKb9rAWlBxI3BR6xPVrUZQP4nj00RzULBJfltylm68kmbhVRNH36qa6ppxNzvgvv9DUkwtxaPYbjQUbVCNp0Xl-RdA1hixkLt7o3_ozmA2A6hSf6XlZpi8_uSBlgS6hdkMcpDXEpvK2a17L9PuAfs7XtayuyeaQfQCPiDoQIG2PmZ3L3AFbDYqmHACDZgCPhsncOhgBrhAzEYHCRN4QArkbEzQsEEG1JWxGMBnun6yOIO7RZ0EwuaaQdR8fvdg-7ul3eN29-uUdl3kvXY_ggsv2AFX0Ou19_EnWPVgBdcEHk8BHn9c8BhKKPVgDZRC6b3yEWpfDWWgFmrv1Y_Q9XWhapfNevJaE4DzlRR_o304q8jUk28p61kXO6NyIcr_1kxbvkfGyQYtL3zYqhH-6k6zPbOIjpoiqbupbatoU3bHQjhB5RZNIgON90Yrlf2m0NHgaZao2gEvedvM_X-RopCf7yO1I9IgQaMg0vxlHZrlSMJpxIeuuqVgkpD2HGCZ0Irh7Y3FyxZR6FBfZ-DlGpKoo9zcbbVqbAUaVljhU7ki3UscterT3nFYq4bUCp6Ox4xcCk0u0ofDCQrVGQ" style="--sample-background: #F7F5EE" target="_blank" rel="noopener">
-                    <span class="learn-item-content">
-                      <span class="learn-item-prompt">&ldquo;Model whether we can afford two senior engineers right now in a sdoc where I can tweak growth and burn assumptions myself.&rdquo;</span>
-                <span class="learn-item-formats" aria-label="Formats: text, HTML widgets, spreadsheets, charts"><span class="learn-item-dots" aria-hidden="true"><span class="hg-fmt-dot hg-fmt-text"></span><span class="hg-fmt-dot hg-fmt-widgets"></span><span class="hg-fmt-dot hg-fmt-sheets"></span><span class="hg-fmt-dot hg-fmt-charts"></span></span><span class="learn-item-words" aria-hidden="true"><span class="hg-fmt hg-fmt-text">text</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-widgets">HTML widgets</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-sheets">spreadsheets</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-charts">charts</span></span></span>
-                    </span>
-                    <svg class="learn-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg>
-                  </a>
-                  <a class="learn-item" data-why-sample="auth-flow-walkthrough.md" href="/docs#md=Gw4ZAByD4-5injaUy_NS3m8iym5bqn8-L92RdLgxLe6Y-11kW07IQDmEO1YqgKiYNi0egubhtZHtrQnbZun5wy5eqv__-31DpZo205B9dVKZzD5n388z5L0R8z-D6L33jymSxBpNQ2ERyYRIKB0iEX-Mfa7b9-8VKj4RiOq2pjy_bal_ttUFfwC3Ee4P_9NAxMoioaNEEMYZXpBOTPZpSR8MBEC8Gz7wCTDAFg3iWi-iM_EqZD17V6CFhFWbJO5LXuSEiV7NYmVvcPV8VH3o5UxT5Xyo4eiN5SscMK06kwJR87hNBhVL6mV_MSmG3f5BMG0TbHEF6XC8NiLU5VccKi9kYioV0F5XlW1_0U2N_-ztbKeh2AjHRDOrySoDxrm0CCYGPexZuw1ab1zaeS7xgS49lSv1_0G-DVUX_QObsYmyv6t9-u4WwWKJOcHGtzUV_NK0K23JIl4vE8EtYbvyXa2nodUKfuElf9FWpUtlg9vdKmPt6pss7jcXFCwzwbIk6ITlITR-PN7VXr35gKTII9rVo8-09EcatOx7S5SIiLVv5aHEbEU13E6XiT1OXIu1_ln28FbC4Zfp44dDX42A46OqN30l7AMrtHT7TxxdrTn6Fpi72LvME_hrazQUjAkFK5ap0BLfr1gbFgFJXhDr1yFnUhy8gARpyygYDSHWqBAO6iQygkLlGuWpNKT5DrOUw-opzznavcIyaA7Llku2SlhqfOcKQwmPprPW8OmpCLbiYcrBnDzmMv1tXzB3I5fRE08Cd6wiXmOkVFjAem4tmSfT0eXmVuR8jTbaSfuuXftUBltCrfdtaKR3HpGs3jVMIWxS6-b9Ax6ZxtmTW4gtmVZMeJAfJvTWUYq161s2vq0J457nuOIH-pxR5F5j0g3a-ownklKra0oqDx72J8cS0uG35X9Ygn-C_QceFjYJ1QHmMvRGfwdcCg0C_sEwuKXxn_kV45ik6gzYMxuaY4pcUMWBkNyAIRp2sD-vy_Nv7y6HYWhauyIKgQ41_0Rxdb6jilXKXRTgOE6AhyLTEzHIg3I2AefEaTLisUZw4QuG8wtXL8tSHzpZSrCCcom9e7UVViScVKS74gpzV4RN5kzhC31KGeUnF8JHn6mZ2hRaH5FlKDFO0cHScs3fJS219sTXxEo77Hfg44DRI6e30GtTkF9YJHJQcz-um7RsiSPBN5MXSVwI6_wwNhr6x30y-XAnWOFEBHoXP9CLtIyIzlWQhBddSTg0wY2c7SDDDai4TfFaZBGPcYRmjKMvV6Q_G-CySBFH7e1MWYgszGyGWbIkdvhxahTEkbX75n5t3b2Rsjo3LQrpZA2p_dQ-kWVKvAqhLJgLPX_WplCsK6W50L462QFD5hjbSdJlbpEVo8VKKnXY-0KqchFQXdDr_61WBmuMHuglPqwvriWhju7iJiJj2us1i6rNOnFnbHIQ9lZs8RSSFZnjWoYvSznsfPIgiJTiV1lEltv-2uc1AXb4HM5oQaijfjZmfSlG94yRg5dMtrNUvSy3AaWa1WU-NOdJ7hkeSLXsZpQeSSm0YJ2xwcXlhgaCAjfH5V6sCm3K3vGg3HiGgrhgX2WDoB7VDof4xIcSrT06zF7YqY1BRJIJyhOBhzOCUtKWQ-NW7eHDvbhauIW4vtGSqmVF9DX6g-PqXcuBiLCCLXyII8y1ybKTMZvhgpCF6orhrQyHcqsHug5sPDWlkN0_2g7Dl5TG-RKg4c8tI_SCKC4aZ0c95ZQNrDo0eDsIz9gfmRi8fuyd4gR9reqEQcxfpgAc8fPhxQIFZDbvbzcV5zsKb27cYvQlEuVNCYoWh0O_-wFe7G1v7-aQxIyiRqnH7y-m6II5exdHVCwquEmKOYdbFkeHRWphTgsKqZEyzmc84a60pljQ7WCuSNjzokdPRSjM65awm_q8JtXoP4s0jfgewNjOES0r_Ijf7ZhbXMIi2FZwiHBj8MIFipLszDLwFKQaMM4VIyxCGEKf5hs9SQJbJ5X1GPSA4mnjg9sR0agqfbAhMsUgzaqB0oCbSNC5nRN4T4i2jM6uni77QHDM2mknJ6Ztr7WsFAP00W9RNMpsqCyyHCzm4BIQmA-pDYHGuPAIN43pMHw1rQwy5eYUGQ4z22IO5WgYyVhe-jdPMApdUYwJcBQEzlSp306ougP4b7ueS2IoKRGGQRmj0JBbXWF4K_XJP9y2edFBh3-jLWn01kbX0jGdRwlLnsor3HW-r9lmc7k5M5PTmvm9HAH_gYZS1TmPny2v-Knu5q2_nQYWac_BnXUy_2_m0jN3gt295xkBzZJCAhRd_apEPO89A0wh0uhqXj7Y90x3k8s6dMVh5JBl8ooYMfzCSeX5fOR2gstD4pyVaZjP6XVhL0FXgTB4-gcSmsoRGbsIRpNEoDF9HTQS0ZeV3TLWJXj85LaNheRYwlVkcmU5EzryPAyEam5A1gqQVlaT9ea6kKXYRjuy5dMH08fkiZHQ3uWIphplYAWEDSrPk0Dji8McQYwYsGCO-OQ8ccZR1Dd9tHClYXvYjDAbyoGFxKWo12wsBDFxjCc4QwUaYiL_sjDRbMeR5IyZP9vLkCeZlDbTkAoQnis-IaQJEyBMyU3OeKJV68C4MQmZsFu4_NlC" style="--sample-background: #F5F3FA" target="_blank" rel="noopener">
-                    <span class="learn-item-content">
-                      <span class="learn-item-prompt">&ldquo;Turn what we just figured out about OAuth token refresh into a short visual sdoc I can share with the team.&rdquo;</span>
-                <span class="learn-item-formats" aria-label="Formats: text, slides, diagrams, code"><span class="learn-item-dots" aria-hidden="true"><span class="hg-fmt-dot hg-fmt-text"></span><span class="hg-fmt-dot hg-fmt-slides"></span><span class="hg-fmt-dot hg-fmt-diagrams"></span><span class="hg-fmt-dot hg-fmt-code"></span></span><span class="learn-item-words" aria-hidden="true"><span class="hg-fmt hg-fmt-text">text</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-slides">slides</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-diagrams">diagrams</span><span class="hg-fmt-sep">&middot;</span><span class="hg-fmt hg-fmt-code">code</span></span></span>
-                    </span>
-                    <svg class="learn-item-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg>
-                  </a>
-                  <!-- why-samples-open:end -->
-                </div>
-              </article>
-
-              <article class="hg-why-slide" data-why-slide="5" role="tabpanel" hidden>
-                <h2 class="hg-card-title">An effortless &ldquo;company brain&rdquo;.</h2>
-                <p class="hg-why-copy">Every SmallDoc you save is automatically tagged and stored in our encrypted cloud.</p>
-                <p class="hg-why-copy">Teammates and future agents can search and build on it.</p>
-              </article>
-
-              <article class="hg-why-slide" data-why-slide="6" role="tabpanel" hidden>
-                <h2 class="hg-card-title">Share internally or externally.</h2>
-                <p class="hg-why-copy">Share inside your team library or send anyone an encrypted link.</p>
-                <p class="hg-why-copy">SmallDocs can also be published on the web for search engines to index.</p>
-              </article>
-
-              <article class="hg-why-slide" data-why-slide="7" role="tabpanel" hidden>
-                <h2 class="hg-card-title">Comment on anything.</h2>
-                <p class="hg-why-copy">Use comments for fast feedback loops with your agents.</p>
-                <p class="hg-why-copy">People can comment on each other&#39;s SmallDocs too.</p>
-                <div class="hg-why-actions">
-                  <button type="button" class="hg-why-btn" data-hg-goto="learn-samples">See sample docs &rarr;</button>
-                  <button type="button" class="hg-why-btn" data-hg-goto="learn-try">Try without installing &rarr;</button>
-                </div>
-              </article>
+          <div class="hg-lib-input-block">
+            <div class="hg-lib-input-row">
+              <svg viewBox="0 0 16 16" width="15" height="15" class="hg-lib-search-ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M14 14l-3.5-3.5"/></svg>
+              <div class="hg-lib-chips" data-lib-chips></div>
+              <input type="search" class="hg-lib-search" data-lib-search placeholder="Search documents, tags, or content..." autocomplete="off" aria-label="Search library documents" />
             </div>
-
-            <div class="hg-why-nav">
-              <button type="button" class="hg-why-nav-btn" data-why-prev disabled>&larr; Previous</button>
-              <button type="button" class="hg-why-nav-btn hg-why-nav-next" data-why-next>Next &rarr;</button>
+            <div class="hg-lib-filter-strip">
+              <span class="hg-lib-filter-label">filter by</span>
+              <button type="button" class="hg-lib-facet" data-lib-tag="architecture">#architecture</button>
+              <button type="button" class="hg-lib-facet" data-lib-tag="finance">#finance</button>
+              <button type="button" class="hg-lib-facet" data-lib-tag="review">#review</button>
+              <button type="button" class="hg-lib-facet" data-lib-tag="slides">#slides</button>
+              <button type="button" class="hg-lib-facet" data-lib-starred>Starred</button>
+              <button type="button" class="hg-lib-clear" data-lib-clear hidden>Clear</button>
             </div>
           </div>
+
+          <div class="hg-lib-results" data-lib-results role="list"></div>
         </div>
+      </section>
 
-        <!-- VIEW: learn-samples -->
-        <div class="hg-view" data-hg-view="learn-samples" hidden>
-          <div class="hg-bar">
-            <button type="button" class="hg-back" data-hg-goto="learn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Back to Learn More</span>
-            </button>
-            <button type="button" class="hg-install-pill" data-hg-goto="install">Install Now</button>
-          </div>
-
-          <div class="hg-card" id="learn">
-            <h2 class="hg-card-title">Read sample SmallDocs</h2>
-            <p class="hg-card-lead">SmallDocs blend multiple formats in one file: <span class="hg-fmt hg-fmt-text">text</span>, <span class="hg-fmt hg-fmt-code">code</span>, <span class="hg-fmt hg-fmt-sheets">spreadsheets</span>, <span class="hg-fmt hg-fmt-charts">charts</span>, <span class="hg-fmt hg-fmt-slides">slides</span>, <span class="hg-fmt hg-fmt-diagrams">diagrams</span>, <span class="hg-fmt hg-fmt-forms">forms</span>, <span class="hg-fmt hg-fmt-math">math</span>.</p>
-            <div class="learn-items">
-              <!-- sample-links:start -->
+      <!-- 9. ALL SAMPLE SMALLDOCS -->
+      <section class="hg-card" id="learn" aria-labelledby="all-samples-heading">
+        <h2 class="hg-card-title" id="all-samples-heading">Read sample SmallDocs</h2>
+        <p class="hg-card-lead">SmallDocs blend multiple formats in one file: <span class="hg-fmt hg-fmt-text">text</span>, <span class="hg-fmt hg-fmt-code">code</span>, <span class="hg-fmt hg-fmt-sheets">spreadsheets</span>, <span class="hg-fmt hg-fmt-charts">charts</span>, <span class="hg-fmt hg-fmt-slides">slides</span>, <span class="hg-fmt hg-fmt-diagrams">diagrams</span>, <span class="hg-fmt hg-fmt-forms">forms</span>, <span class="hg-fmt hg-fmt-math">math</span>.</p>
+        <div class="learn-items">
+          <!-- sample-links:start -->
           <div class="sample-group" role="group" aria-labelledby="samples-engineering">
             <h3 class="sample-group-heading" id="samples-engineering">For engineers:</h3>
             <a class="learn-item" data-sample="idempotent-order-api.md" href="/docs#md=G4EVABwHdqyxJJxZnu_bTN3fn5cYO3aPLzsk7JkWUBPRuEMulsJYFHjrV9JHKtRuEy6-_9NX2rFgeBEqZo2urnQa2_9nzaHnLqfI6RwsJ6yAli6I-1hqrzmNCQgI6O5NWWtN6JmVclLXupA1hcH0_EC5Ib38QiCSRk9ijn2Lpo7L4B3QjYRG_Q_M_TyWvqQe3dngXIhyl4DWBBOhJXTqk8nwbJ1frlE0CbgpxW02mSqTxtP6EYBMtm8aG7C4qIfaAm4e_hat--MEYf81GgclLr9gQF-AsnTzD5ChZ3wffB11vXQHKFnc0BkphSTt1EdDFSFpI5IlRVJTFWiIZhIbrc-6o0SlCvp1HCKuEnrIwTJC9lQkdWGPoBEmmk4W4ffnQbQX6eri2JXVGHuJK5ptxVd2iFCQCdIg1gVlP_-fTo0ojtBXhv3ZW9unTFDjYBkyQFlGc9lfb6SNMwIr-7iRW624wybI7MZGumLu6OCfklabjpLG-JXTLpybIA16LVdxIaBAjjgyi6V7_Fg5OkZr2KAirbC6U2YMu3R2cnJw_bsW-5mZA0_kQbjSxUvS-KXQO6X-eATIr-LycyXHqQqhWu9uZOLjhzj3q5IkGDSmmFVKbkybiQKH0nnIeEFe3rqrviTwdwwvB-R_zx5Nv7hSv6fzMYwplYhAvoslEVpkDgn8PtMHLsO0bsH39HpSdii_PwHRW-kOuGRyNYS90vTRGNX2oSC2w6MZSWMJ3ez3-PV-y0_gyke_f5iy1sJ3-M3gKX3AiGajRmCNXzp5uda0MuZVUgfxmHMekbnm7REmqeuDhGrPrciey-Nys_EBGbDWcpf6anPP1eRzCYw46wcMGOOo9YlseGOHXNRaVCEGqUuM5OcK-yTke2VgzWblF45JN4XUxzYZQs_5whaPQ_9N03pdhF_jKmO_THMChQgWgXChMz-H4C1VKMX9sMiQ53DsWwf06rOi0liwwjO8tKsiKUGDi55IVjr7y-WNoRLa_83AyMtOFKstjhU6vIcMbQlr_p33sgT1FxAq-jmgJXX0wcOs-E7hG-ynMDLI3JdxjVbFHpr7WnsJp0H6JUT9oYixtYRlqcMDNgs9DkFvYuzMrHW5pitlRKmNnieJyEVP-ctciQxDFOuKhV1Dgo6keCnSEkyDBzoQ8p1peRua7ZDGxufq6SrPZtHovEke_ObZV9D1Pc8Kp2fXW9tbUzbwEaXPv3pUbc-k_mPT-CoICe7q5xqljoBX46fVgzRhimcGp1ch_TMYXgyBtu6fqMqNPaPW9enT73Pxvzt0kcPH_MJBNuH3S0c7DzAPezOB9AUJZNML5moOop1HCl-ajtyofEeq0lq6CtDbPPdc-z-4005s-qXul5JUlQr14mCX6l7duxSz9cWxcm4wazjiZXnNxDyyrPXAAa0o_zza7eXJESlOgoP1sdUX2R14G02lzX8xbksT8mLdT3MVG6rvyCAb5ktgJ9yltXZRxwiSniGAucxoI92m_7ZSN9pbX2xHcHrys38xUp-vfknSLZrAv_oME9FcXqnY5wI8syIgJ_IjfonMhvwpVGJkGLMf_z3yoe0moKFQlNxv7oAsn38kNVm92gJkq1x2ghD2p8FgPY2oNqX5X2FUrY9-YrWnnqpGW8x1dgKF6m5230sYYnZEgiNfw5IiT-qLBbPVPYARz5XVqRm7J1aEW7eQDhCJqDt8ZB4xIpXIspyE3sDdvYZpnMTGVxABh0OjSRVh5eDqCzEvVfjoi4Y9CZd3GHPaVtp3rsBaRE_a5PzcsNrzd9SQvA3NccmIi1ZuX22BNmW9BIt709R9ml3bSew37bT9zy-UplWkh15YuhD5QBfdBZ7xsRjehszplqs2Mki-ozBBtBjBcNpzCWQ5Vk-A0eOjO5Bmgpq0zTMgjM1zTQ1x0Lcgw4x2w2cTe0qRTUNSQNh-VzbMM5BYipWJl85PL7ySu8X8-2yzm3M1jZUpRaMRsGwO69_1mtDomy6j2dhVwRF_SImlJn4TuHpPHV-aIC3OFFkCSDJu63ihR7eLO9BGsJJQSx3B9mNfVlSS4Y5EKbQCoxxwM-vJC2gd0nAvIW_m3TtFGwYiUBMhxNSzW9xUXhEvEh3srTHB0Zlv7uaZ0BAKI4xwX5sndrBq4vWq6qZ7Ls1EHR3h1wEZzDufzqY8snVfRZ1wqSjROBjGL9foocHlNC5EA0rIFYMkWvmc43LK3LfJ9qoVXZPO5S7sEj-KanRM0SzBETNNjkY7BoEphRTuVopHNO2s-kOu6Yes2-1bR3519QzUaHkx4sVO3OIcQHTQ2XxAh6vEozEXWIPGPIIefy9CI9oah0JEgLXFOWUaq_IHceHRALNs26zY-BmHCF4lXUC37vGadG7nfAmTO_-TWNJTlXO3n8BdS8gWZgQaBnvY0aQHjq8u4iO0bDDWRXV3paZzKjLqHo82h7De1jnEufRB5OUm10ov5zQ3LWRgMTzTqCvlHtcYyUH4UUpA5F0zpuEuwaLrzFunBK5cotI-VitH_DXPQx920lANY_m3jz-JMlHvLaZpjVLrt-5_hAiK9O5qTsBkhCOTNl3wsIbsbxg_ZIdZsI9rMxTFemPzlvu4sE6MTVbwlSzdVqxVetim5wfSWnAA" data-sample-standard target="_blank" rel="noopener">
@@ -459,196 +443,75 @@
             </a>
           </div>
           <!-- sample-links:end -->
-            </div>
-          </div>
         </div>
+      </section>
 
-        <!-- VIEW: learn-video -->
-        <div class="hg-view" data-hg-view="learn-video" hidden>
-          <div class="hg-bar">
-            <button type="button" class="hg-back" data-hg-goto="learn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Back to Learn More</span>
-            </button>
-            <button type="button" class="hg-install-pill" data-hg-goto="install">Install Now</button>
-          </div>
+      <!-- 10. SECOND CTA / SIGN UP / INSTALL -->
+      <section class="hg-card hg-card-install" id="start-footer" aria-labelledby="start-footer-heading">
+        <h2 class="hg-card-title" id="start-footer-heading">Start using SmallDocs</h2>
+        <p class="hg-card-lead homepage-price">Two months free, then <span data-cloud-plan="standard"><span data-cloud-price-primary>$2.99</span> per user per month, billed annually</span>.</p>
 
-          <div class="hg-card hg-card-video">
-            <h2 class="hg-card-title">Watch the demo</h2>
-            <p class="hg-card-lead">Prompting an agent, inspecting diagrams and live sheets, leaving comments, and searching your library.</p>
-            <div class="hg-video-wrap" id="homepage-video">
-              <div class="videocard teaser" id="videocard">
-                <video class="vid" id="intro-video" width="1920" height="1196" playsinline preload="none" src="https://pub-2f643f8894234288bc4ec244aec40c51.r2.dev/homepage/demo-2026-11-17-prompting.mp4" poster="/public/homepage/demo-2026-11-17-poster.jpg" aria-label="SmallDocs demo"><track kind="captions" src="/public/homepage/demo-2026-11-17-prompting.vtt" srclang="en" label="English" default></video>
-                <video class="vid-teaser" id="heroTeaser" muted autoplay playsinline preload="metadata" src="https://pub-2f643f8894234288bc4ec244aec40c51.r2.dev/homepage/demo-2026-11-17-teaser.mp4" aria-hidden="true"></video>
-                <button class="vid-play intro-play" id="playOverlay" type="button" aria-label="Play the SmallDocs demo"><span><svg width="24" height="24" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.1l8 4.9-8 4.9z" fill="#1B1815"/></svg></span><em>Watch the demo</em></button>
-              </div>
-            </div>
-          </div>
+        <div class="homepage-start">
+          <a class="homepage-google" href="/api/cloud/auth/oauth/google?return_to=%2Fcloud%2Fprofile">
+            <svg class="homepage-google-icon" viewBox="0 0 18 18" aria-hidden="true">
+              <path fill="#4285F4" d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.797 2.716v2.258h2.909c1.703-1.568 2.684-3.878 2.684-6.614Z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.468-.806 5.956-2.181l-2.909-2.258c-.806.54-1.836.859-3.047.859-2.344 0-4.328-1.585-5.037-3.714H.957v2.332A9 9 0 0 0 9 18Z"/>
+              <path fill="#FBBC05" d="M3.963 10.706A5.41 5.41 0 0 1 3.681 9c0-.592.102-1.168.282-1.706V4.962H.957A9 9 0 0 0 0 9c0 1.452.347 2.827.957 4.038l3.006-2.332Z"/>
+              <path fill="#EA4335" d="M9 3.58c1.321 0 2.507.454 3.441 1.346l2.581-2.581C13.464.892 11.426 0 9 0A9 9 0 0 0 .957 4.962l3.006 2.332C4.672 5.165 6.656 3.58 9 3.58Z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </a>
+
+          <div class="homepage-signup-divider"><span>or</span></div>
+
+          <form class="teams-form homepage-email" data-install-form>
+            <div class="tf-field"><input name="email" type="email" aria-label="your email" autocomplete="email" placeholder="your@email.com" required></div>
+            <button class="btn btn-primary" type="submit">Continue with email</button>
+          </form>
+
+          <div class="homepage-signup-divider"><span>or</span></div>
+
+          <details class="homepage-direct">
+            <summary>Install directly<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
+            <div class="homepage-direct-panel">__HOME_INSTALL_CTA__</div>
+          </details>
+
+          <details class="homepage-direct homepage-mcp" data-install-method="mcp">
+            <summary>Install MCP<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
+            <div class="homepage-direct-panel">__HOME_MCP_CTA__</div>
+          </details>
+
+          <p class="homepage-sales-link">or <a href="#talk-to-sales">talk to sales</a> (or <a href="/cloud/sign-in?return=%2Flibrary%3Fscope%3Dcloud">log in</a>)</p>
+          <p class="tf-status start-status" role="status"></p>
         </div>
+      </section>
 
-        <!-- VIEW: learn-try -->
-        <div class="hg-view" data-hg-view="learn-try" hidden>
-          <div class="hg-bar">
-            <button type="button" class="hg-back" data-hg-goto="learn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Back to Learn More</span>
-            </button>
-            <button type="button" class="hg-install-pill" data-hg-goto="install">Install Now</button>
+      <!-- TALK TO SALES -->
+      <section class="hg-card" id="talk-to-sales" aria-labelledby="sales-heading">
+        <h2 class="hg-card-title" id="sales-heading">Talk to Sales</h2>
+        <form class="teams-form" id="teamsForm" novalidate>
+          <div class="tf-field">
+            <label for="tf-name">Name</label>
+            <input id="tf-name" name="name" type="text" required autocomplete="name" maxlength="200" />
           </div>
-
-          <div class="hg-card hg-card-try" id="try">
-            <h2 class="hg-card-title">Try it without installing anything</h2>
-            <p class="hg-card-lead">Paste this prompt into Claude Code, Codex, Cursor, or another coding agent with shell access. Your agent fetches our guide, builds a SmallDoc, sends the Markdown over curl to create an encrypted link, and opens it in your browser.</p>
-            <div data-home-try></div>
+          <div class="tf-field">
+            <label for="tf-email">Work email</label>
+            <input id="tf-email" name="email" type="email" required autocomplete="email" />
           </div>
-        </div>
-
-        <!-- VIEW: learn-praise -->
-        <div class="hg-view" data-hg-view="learn-praise" hidden>
-          <div class="hg-bar">
-            <button type="button" class="hg-back" data-hg-goto="learn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Back to Learn More</span>
-            </button>
-            <button type="button" class="hg-install-pill" data-hg-goto="install">Install Now</button>
+          <div class="tf-field">
+            <label for="tf-message">Anything else? <span class="tf-opt">optional</span></label>
+            <textarea id="tf-message" name="message" rows="4"></textarea>
           </div>
-
-          <div class="hg-card hg-card-praise" id="praise">
-            <div class="hg-praise-head">
-              <span class="hn-badge" aria-hidden="true">Y</span>
-              <div>
-                <h2 class="hg-card-title">Praise for SmallDocs on Hacker News</h2>
-                <p class="hg-card-lead">Comments from threads where SmallDocs has been discussed.</p>
-              </div>
-            </div>
-            <div class="praise-grid">
-
-        <figure class="praise-card">
-          <blockquote>&ldquo;Great job on this. I can see this being extremely useful for my teams.&rdquo;</blockquote>
-          <a class="praise-context" href="https://news.ycombinator.com/item?id=48810851" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
-        </figure>
-
-        <figure class="praise-card">
-          <blockquote>&ldquo;Very good and well done. I found an immediate use-case for this.&rdquo;</blockquote>
-          <a class="praise-context" href="https://news.ycombinator.com/item?id=48811944" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
-        </figure>
-
-        <figure class="praise-card">
-          <blockquote>&ldquo;This is super cool - so many uses.&rdquo;</blockquote>
-          <a class="praise-context" href="https://news.ycombinator.com/item?id=48812725" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
-        </figure>
-
-        <figure class="praise-card">
-          <blockquote>&ldquo;You&rsquo;ve clearly put a lot of thought into making it useful.&rdquo;</blockquote>
-          <a class="praise-context" href="https://news.ycombinator.com/item?id=48812874" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
-        </figure>
-
-        <figure class="praise-card">
-          <blockquote>&ldquo;I think agents making Word docs and PowerPoints is going to go away. [SmallDocs] is the future.&rdquo;</blockquote>
-          <a class="praise-context" href="https://news.ycombinator.com/item?id=48809212" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
-        </figure>
-
-        <figure class="praise-card">
-          <blockquote>&ldquo;So amusing that small devs get it so right, while a trillion-dollar company still can&rsquo;t figure out what Copilot is to their ecosystem.&rdquo;</blockquote>
-          <a class="praise-context" href="https://news.ycombinator.com/item?id=48814273" target="_blank" rel="noopener" title="View this comment on Hacker News" aria-label="View this comment on Hacker News"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="m10 14 11-11"/></svg></a>
-        </figure>
-
-
-
-
-
-
-
-      </div><!-- /praise-grid -->
+          <div class="tf-hp" aria-hidden="true">
+            <label for="tf-website">Website</label>
+            <input id="tf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
           </div>
-        </div>
-
-        <!-- VIEW: install -->
-        <div class="hg-view" data-hg-view="install" hidden>
-          <div class="hg-bar">
-            <button type="button" class="hg-back" data-hg-goto="root">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Back</span>
-            </button>
+          <div class="tf-actions">
+            <button class="btn btn-primary" type="submit" id="tf-submit">Send a request</button>
+            <span class="tf-status" id="tf-status" aria-live="polite"></span>
           </div>
-
-          <div class="hg-card hg-card-install" id="start">
-            <h2 class="hg-card-title">Start using SmallDocs</h2>
-            <p class="hg-card-lead homepage-price">Two months free, then <span data-cloud-plan="standard"><span data-cloud-price-primary>$2.99</span> per user per month, billed annually</span>.</p>
-
-            <div class="homepage-start">
-              <a class="homepage-google" href="/api/cloud/auth/oauth/google?return_to=%2Fcloud%2Fprofile">
-                <svg class="homepage-google-icon" viewBox="0 0 18 18" aria-hidden="true">
-                  <path fill="#4285F4" d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.797 2.716v2.258h2.909c1.703-1.568 2.684-3.878 2.684-6.614Z"/>
-                  <path fill="#34A853" d="M9 18c2.43 0 4.468-.806 5.956-2.181l-2.909-2.258c-.806.54-1.836.859-3.047.859-2.344 0-4.328-1.585-5.037-3.714H.957v2.332A9 9 0 0 0 9 18Z"/>
-                  <path fill="#FBBC05" d="M3.963 10.706A5.41 5.41 0 0 1 3.681 9c0-.592.102-1.168.282-1.706V4.962H.957A9 9 0 0 0 0 9c0 1.452.347 2.827.957 4.038l3.006-2.332Z"/>
-                  <path fill="#EA4335" d="M9 3.58c1.321 0 2.507.454 3.441 1.346l2.581-2.581C13.464.892 11.426 0 9 0A9 9 0 0 0 .957 4.962l3.006 2.332C4.672 5.165 6.656 3.58 9 3.58Z"/>
-                </svg>
-                <span>Continue with Google</span>
-              </a>
-
-              <div class="homepage-signup-divider"><span>or</span></div>
-
-              <form class="teams-form homepage-email" data-install-form>
-                <div class="tf-field"><input name="email" type="email" aria-label="your email" autocomplete="email" placeholder="your@email.com" required></div>
-                <button class="btn btn-primary" type="submit">Continue with email</button>
-              </form>
-
-              <div class="homepage-signup-divider"><span>or</span></div>
-
-              <details class="homepage-direct">
-                <summary>Install directly<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
-                <div class="homepage-direct-panel">__HOME_INSTALL_CTA__</div>
-              </details>
-
-              <details class="homepage-direct homepage-mcp" data-install-method="mcp">
-                <summary>Install MCP<svg class="sdoc-install-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></summary>
-                <div class="homepage-direct-panel">__HOME_MCP_CTA__</div>
-              </details>
-
-              <p class="homepage-sales-link">or <button type="button" class="hg-link-btn" data-hg-goto="sales">talk to sales</button> (or <a href="/cloud/sign-in?return=%2Flibrary%3Fscope%3Dcloud">log in</a>)</p>
-              <p class="tf-status start-status" role="status"></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- VIEW: sales -->
-        <div class="hg-view" data-hg-view="sales" hidden>
-          <div class="hg-bar">
-            <button type="button" class="hg-back" data-hg-goto="install">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Back to Install Now</span>
-            </button>
-          </div>
-
-          <div class="hg-card" id="talk-to-sales">
-            <h2 class="hg-card-title">Talk to Sales</h2>
-            <form class="teams-form" id="teamsForm" novalidate>
-              <div class="tf-field">
-                <label for="tf-name">Name</label>
-                <input id="tf-name" name="name" type="text" required autocomplete="name" maxlength="200" />
-              </div>
-              <div class="tf-field">
-                <label for="tf-email">Work email</label>
-                <input id="tf-email" name="email" type="email" required autocomplete="email" />
-              </div>
-              <div class="tf-field">
-                <label for="tf-message">Anything else? <span class="tf-opt">optional</span></label>
-                <textarea id="tf-message" name="message" rows="4"></textarea>
-              </div>
-              <div class="tf-hp" aria-hidden="true">
-                <label for="tf-website">Website</label>
-                <input id="tf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-              </div>
-              <div class="tf-actions">
-                <button class="btn btn-primary" type="submit" id="tf-submit">Send a request</button>
-                <span class="tf-status" id="tf-status" aria-live="polite"></span>
-              </div>
-              <p class="tf-note">We store what you submit and use it only to reply.</p>
-            </form>
-          </div>
-        </div>
-
+          <p class="tf-note">We store what you submit and use it only to reply.</p>
+        </form>
       </section>
     </div>
   </div>
