@@ -424,6 +424,9 @@ function handleSubmit(form, block, buttonSpec, token) {
     S.saveCloudNow().then(function () {
       if (S.cloudPublicationSource && !S.cloudPublicationSource().saved) throw new Error('Not saved');
       form._sdocPendingSubmission = null;
+      if (typeof S.notifyCloudHandoff === 'function') {
+        S.notifyCloudHandoff({ type: 'form_submit', form_id: block.id, button: buttonSpec.name }).catch(function () {});
+      }
       if (!button.isConnected) return;
       setButtonState(button, 'sent'); recordSavedLine(button, 'Cloud');
       setTimeout(function () { if (button.isConnected) setButtonState(button, 'idle'); }, 1200);

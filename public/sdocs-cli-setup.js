@@ -19,7 +19,7 @@
     )
     .replace(
       "`sdoc setup` writes one canonical copy to `~/.agents/skills/smalldocs/SKILL.md`. Agents using that universal location read it directly; other detected agents receive a symlink in their own skills directory (for example, `~/.claude/skills/smalldocs`).",
-      "The cross-agent installer installs the standard skill with `npx skills@latest add https://smalldocs.org/agent-skills/standard --global`. If `npx skills` is unavailable, `sdoc setup` provides a built-in standard-edition fallback and removes configuration written by older SmallDocs releases."
+      "The cross-agent installer installs the SmallDocs Cloud skill with `npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --yes`. If `npx skills` is unavailable, `sdoc setup` provides a built-in fallback and removes configuration written by older SmallDocs releases."
     )
     .replace(
       "First, if `~/.agents/skills/smalldocs/SKILL.md` already exists, copy it aside and note its `v=N` version number (the `<!-- sdocs-skill: v=N -->` line). This snapshot is how you will spot exactly what a new release adds. On a fresh install there is no such file yet, which is fine.",
@@ -27,11 +27,11 @@
     )
     .replace(
       "Then run: `sdoc setup --yes`",
-      "Then run: `npx skills@latest add https://smalldocs.org/agent-skills/standard --global`"
+      "Then run: `npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --yes`"
     )
     .replace(
       "This installs (or refreshes) the SmallDocs skill at ~/.agents/skills/smalldocs/SKILL.md. Agents using that universal location read it directly; other detected agents receive a symlink. The skill is bumped to match the CLI version you just installed, so you pick up the newest capabilities. It is the canonical writer; do not hand-roll the skill yourself, the wording is kept in sync with the CLI version.",
-      "This installs or refreshes the standard SmallDocs skill for every supported coding agent it detects. Use `sdoc setup --yes` only when `npx skills` is unavailable; that fallback installs the standard edition at `~/.agents/skills/smalldocs/SKILL.md` and links agent-specific skill directories to it. Do not hand-roll the skill. After a Cloud login, use the Cloud-aware replacement command printed by the CLI."
+      "This installs or refreshes the SmallDocs Cloud skill for every supported coding agent it detects. Use `sdoc setup --yes` only when `npx skills` is unavailable; that fallback installs the Cloud skill at `~/.agents/skills/smalldocs/SKILL.md` and links agent-specific skill directories to it. Do not hand-roll the skill. Run `sdoc cloud login` to connect this computer to SmallDocs Cloud."
     )
     .replace(
       "If it does not open, check that `~/.agents/skills/smalldocs/SKILL.md` exists and, for an agent with its own skills directory, that a `smalldocs` symlink points to it. Tell me what is missing.",

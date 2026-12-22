@@ -22,6 +22,10 @@ var cloudSavePromise = null;
 var cloudSaveQueued = false;
 var cloudDraftMergeBase = null;
 var cloudDeferredRichUpdate = null;
+var cloudWatchEventSource = null;
+var cloudWatchDocId = null;
+var cloudWatchStatus = { waiting: false, watch_count: 0, message: null };
+var cloudHandoffBusy = false;
 var cloudSaveBlocked = false;
 var cloudLastSavedMarkdown = null;
 var cloudTargetRevisionId = null;
@@ -206,6 +210,7 @@ function installCloudSaveHook() {
   };
   S._cloudSaveHooked = true;
   S.saveCloudNow = flushCloudSave;
+  S.notifyCloudHandoff = notifyCloudHandoff;
   S.cloudPublicationSource = function () {
     return { id:S.cloudDocument && S.cloudDocument.id,
       markdown:cloudLastSavedMarkdown,
@@ -279,6 +284,104 @@ async function fetchAccountData(accountId) {
   return data;
 }
 
+function notifyCloudHandoff(detail) {
+  if (!S.cloudDocument || !S.cloudDocument.id) return Promise.resolve(null);
+  var payload = {
+    type: detail && detail.type === 'form_submit' ? 'form_submit' : 'done',
+    revision_id: S.cloudDocument.current_revision_id || null,
+  };
+  if (detail && detail.form_id) payload.form_id = detail.form_id;
+  if (detail && detail.button) payload.button = detail.button;
+  return jsonRequest('/api/cloud/v1/documents/' + encodeURIComponent(S.cloudDocument.id) + '/handoff', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+}
+
+function disconnectCloudWatchStatus() {
+  if (cloudWatchEventSource) {
+    try { cloudWatchEventSource.close(); } catch (_) {}
+    cloudWatchEventSource = null;
+  }
+  cloudWatchDocId = null;
+  cloudWatchStatus = { waiting: false, watch_count: 0, message: null };
+  renderCloudWatchBar();
+}
+
+function renderCloudWatchBar() {
+  var bar = document.getElementById('_sd_cloud-watch-bar');
+  if (!S.cloudDocument || !cloudWatchStatus || !cloudWatchStatus.waiting) {
+    if (bar) bar.hidden = true;
+    return;
+  }
+  if (!bar) {
+    var rendered = document.getElementById('_sd_rendered');
+    if (!rendered || !rendered.parentNode) return;
+    bar = document.createElement('div');
+    bar.id = '_sd_cloud-watch-bar';
+    bar.className = 'sdoc-cloud-watch-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span class="sdoc-cloud-watch-dot" aria-hidden="true"></span>'
+      + '<span class="sdoc-cloud-watch-text"></span>'
+      + '<button type="button" class="sdoc-cloud-watch-btn" data-cloud-handoff-btn>Send to agent</button>';
+    bar.querySelector('[data-cloud-handoff-btn]').addEventListener('click', async function () {
+      if (cloudHandoffBusy || !S.cloudDocument) return;
+      var btn = bar.querySelector('[data-cloud-handoff-btn]');
+      cloudHandoffBusy = true;
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        await flushCloudSave();
+        await notifyCloudHandoff({ type: 'done' });
+        btn.textContent = 'Sent';
+        setTimeout(function () {
+          if (btn.isConnected && !btn.closest('[hidden]')) {
+            btn.textContent = 'Send to agent';
+            btn.disabled = false;
+          }
+          cloudHandoffBusy = false;
+        }, 1200);
+      } catch (_) {
+        btn.textContent = 'Try again';
+        btn.disabled = false;
+        cloudHandoffBusy = false;
+      }
+    });
+    rendered.parentNode.insertBefore(bar, rendered);
+  }
+  var textEl = bar.querySelector('.sdoc-cloud-watch-text');
+  if (textEl) {
+    textEl.textContent = cloudWatchStatus.message
+      ? 'Agent waiting: ' + cloudWatchStatus.message
+      : 'Agent is waiting for your feedback on this document.';
+  }
+  bar.hidden = false;
+}
+
+function connectCloudWatchStatus(documentId) {
+  if (!documentId || typeof window.EventSource !== 'function') return;
+  if (cloudWatchDocId === documentId && cloudWatchEventSource) return;
+  disconnectCloudWatchStatus();
+  cloudWatchDocId = documentId;
+  try {
+    var es = new EventSource('/api/cloud/v1/documents/' + encodeURIComponent(documentId) + '/events?mode=browser');
+    cloudWatchEventSource = es;
+    es.addEventListener('watch_status', function (event) {
+      if (cloudWatchDocId !== documentId) return;
+      try {
+        var next = JSON.parse(event.data || '{}');
+        cloudWatchStatus = {
+          waiting: Boolean(next.waiting),
+          watch_count: Number(next.watch_count) || 0,
+          message: typeof next.message === 'string' && next.message ? next.message : null,
+        };
+        renderCloudWatchBar();
+      } catch (_) {}
+    });
+  } catch (_) {}
+}
+
 async function loadCloudDocument(id) {
   var requestedMode = new URLSearchParams(location.hash.slice(1)).get('mode');
   if (S.setDocumentLoadState) S.setDocumentLoadState('loading');
@@ -304,6 +407,7 @@ async function loadCloudDocument(id) {
     if (S.refreshCommentIdentity) S.refreshCommentIdentity();
     if (S.setMode) S.setMode(['read', 'comment', 'style', 'share', 'history', 'write', 'raw', 'export', 'info'].indexOf(requestedMode) >= 0 ? requestedMode : 'read', true);
     insertRow();
+    connectCloudWatchStatus(data.document.id);
     if (data.document.workspace_id) loadAccountData(data.document.workspace_id).catch(function () {});
     if (S.setDocumentLoadState) S.setDocumentLoadState('ready');
   } catch (error) {
@@ -966,6 +1070,7 @@ function ensureDialog() {
   backdrop.innerHTML = '<section class="sdoc-cloud-proto-dialog" role="dialog" aria-modal="true" aria-labelledby="sdoc-cloud-title"></section>';
   backdrop.addEventListener('click', function (event) { if (event.target === backdrop) closeDialog(); });
   document.body.appendChild(backdrop);
+  window.addEventListener('beforeunload', disconnectCloudWatchStatus);
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && !backdrop.hidden) closeDialog();
   });
@@ -1085,6 +1190,7 @@ function start() {
   insertRow();
   var navigation=document.getElementById('_sd_sidebar');
   if (!S.publicationSource || navigation && navigation.dataset.cloudAuthenticated === 'true') loadAccountData().catch(function () {});
+  window.addEventListener('beforeunload', disconnectCloudWatchStatus);
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && cloudState.panel) closeCloudPanel();
   });

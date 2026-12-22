@@ -1029,8 +1029,8 @@ footer {
             </summary>
             <div class="trouble-body">
               <div class="trouble-step">
-                <p style="margin-top: 0;">Run <code>npx skills@latest add https://smalldocs.org/agent-skills/standard --global</code> to install the standard SmallDocs skill for supported coding agents. Its short description sits in the agent&rsquo;s context and the full reference loads on demand only when relevant.</p>
-                <p>After that you can ask your agent to build a "sdoc" or "SmallDoc" and it knows what to do. If <code>npx skills</code> is unavailable, <code>sdoc setup</code> installs the standard edition through a built-in fallback and removes agent configuration written by older SmallDocs releases.</p>
+                <p style="margin-top: 0;">Run <code>npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --yes</code> to install the SmallDocs Cloud skill for supported coding agents. Its short description sits in the agent&rsquo;s context and the full reference loads on demand only when relevant.</p>
+                <p>After that you can ask your agent to build a "sdoc" or "SmallDoc" and it knows what to do. If <code>npx skills</code> is unavailable, <code>sdoc setup</code> installs the Cloud skill through a built-in fallback and removes agent configuration written by older SmallDocs releases.</p>
               </div>
             </div>
           </details>
@@ -1151,8 +1151,8 @@ footer {
           <div class="install-cmd-comment" id="install-cmd-comment"># then, install the agent skill:</div>
           <div class="install-cmd-line">
             <span class="pr">$</span>
-            <span class="cmd">npx skills@latest add https://smalldocs.org/agent-skills/standard --global</span>
-            <button class="copy" data-copy="npx skills@latest add https://smalldocs.org/agent-skills/standard --global" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <span class="cmd">npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --yes</span>
+            <button class="copy" data-copy="npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --yes" title="Copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
           </div>
         </div>
 
@@ -1184,7 +1184,7 @@ footer {
 
               <p>On Windows, or via npm, install with <code>npm i -g sdocs-dev</code>.</p>
 
-              <p>Install the standard SmallDocs skill with <code>npx skills@latest add https://smalldocs.org/agent-skills/standard --global</code>. The current <code>skills</code> installer requires Node 22.20 or newer. If it is unavailable, run <code>sdoc setup</code>. The built-in fallback installs the standard edition and removes the always-on configuration block written by older SmallDocs releases.</p>
+              <p>Install the SmallDocs Cloud skill with <code>npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --yes</code>. The current <code>skills</code> installer requires Node 22.20 or newer. If it is unavailable, run <code>sdoc setup</code>. The built-in fallback installs the Cloud skill and removes the always-on configuration block written by older SmallDocs releases.</p>
             </div>
           </div>
         </details>

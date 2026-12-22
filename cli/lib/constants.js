@@ -26,40 +26,29 @@ exports.GITHUB_REPO_URL   = 'https://github.com/espressoplease/SDocs';
 // once and write valid form blocks afterwards. Short, dense, and every
 // supported field type appears in the example.
 exports.FORM_DSL_REFERENCE = `\
-sdoc feedback — interactive form DSL
-====================================
+sdoc feedback - interactive forms and live Cloud feedback
+=========================================================
 
-Create a form in a Markdown document for the reader to complete.
+Create a form (or review document) in SmallDocs Cloud and receive structured
+answers, submissions, and reviewer comments back in the terminal.
 
-CLOUD FORMS
-  Run sdoc feedback with no file to read this reference. Write a fenced form
-  block, then save the document:
+LIVE CLOUD FEEDBACK
+  sdoc feedback review.md --json
+  sdoc feedback review.md --message "Pick one option or leave comments" --json
+  sdoc feedback review.md --keep-open --json
+  sdoc cloud wait DOCUMENT_ID --json
+  sdoc cloud feedback DOCUMENT_ID --since REVISION_ID --json
 
-    sdoc review.md --cloud --json +review
-
-  Open the returned Cloud URL. The reader can fill in the form in read mode.
-  Draft fields autosave to answers: inside the form block. A submit button
-  also appends a record to submissions: with its button, time, scope and values.
-  Wait for the Cloud save to finish. Answers and submissions survive reloads
-  and are readable by the agent with:
-
-    sdoc cloud read DOCUMENT_ID --section 'Review' --json
+  Saves the Markdown file to SmallDocs Cloud, opens the Cloud URL in the
+  browser, and displays an "Agent waiting" bar with a "Send to agent" button.
+  Draft fields autosave to answers: inside the form block. Clicking a form
+  submit button or "Send to agent" wakes the waiting CLI and emits one JSON
+  payload containing form answers, new submissions, and new or updated comments.
+  Add --keep-open to stream NDJSON across multiple rounds, or --timeout 30m to
+  bound wait time (default 30m; exits 2 on timeout).
 
   Responses are shared document content and use existing editing permissions.
-  Independent field changes merge; when two people change the same field, the
-  later save supplies its current value. Earlier values remain in revision
-  history, and both submitted records are kept. A Cloud form is shared state,
-  not a separate private response per participant. final: true does not end a
-  Cloud session.
-
-LOCAL LIVE FEEDBACK
-  sdoc feedback file.md                # exits on first submit, emits JSON
-  sdoc feedback file.md --keep-open    # emits each submission while running
-  sdoc feedback file.md --keep-open --log-file /tmp/sdoc.jsonl
-
-  Local submissions write answers and submission history into the file.
-  Keep the command running when consuming its stdout events. In this local
-  session, final: true ends the connection.
+  Independent field changes merge; earlier values remain in revision history.
 
 Author id, fields and buttons. SmallDocs maintains answers and submissions.
 

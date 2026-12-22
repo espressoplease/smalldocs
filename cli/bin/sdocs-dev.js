@@ -26,15 +26,12 @@ const agentBlock  = require('../lib/agent-block');
 const agentFiles  = require('../lib/agent-files');
 const updateCheck = require('../lib/update-check');
 const setup       = require('../lib/setup');
-const safe        = require('../lib/safe');
 const styles      = require('../lib/styles');
 const io          = require('../lib/io');
 const helpText    = require('../lib/help-text');
 const commands    = require('../lib/commands');
 const cellsVerify = require('../lib/cells-verify');
 const slidesVerify = require('../lib/slides-verify');
-const bridgeCommands = require('../lib/bridge-commands');
-const libraryCommands = require('../lib/library-commands');
 const cloudCommands = require('../lib/cloud-commands');
 
 // ── Router ────────────────────────────────────────────────
@@ -63,76 +60,65 @@ function buildRouter() {
   r.register('code',     { help: helpText.CODE_HELP,     handler: () => { console.log(helpText.CODE_HELP);     process.exit(0); } });
   r.register('comments', { help: helpText.COMMENTS_HELP, handler: () => { console.log(helpText.COMMENTS_HELP); process.exit(0); } });
 
-  // Setup / refresh / auto-update.
+  // Setup / refresh / auto-update (Cloud-first unified skill).
   r.register('setup',       { help: setup.SETUP_HELP, handler: async (opts) => {
     await setup.runSetup({
-    force: true, yes: !!opts.yesFlag, dryRun: !!opts.dryRunFlag,
-    edition: opts.skillEdition, accountId: opts.accountFlag,
-  }); process.exit(0); } });
+      force: true, yes: !!opts.yesFlag, dryRun: !!opts.dryRunFlag,
+      edition: 'cloud', accountId: opts.accountFlag,
+    }); process.exit(0); } });
   r.register('refresh',     { handler: async () => { await setup.runRefresh(); process.exit(0); } });
   r.register('auto-update', { handler: (opts) => {
-    // Sub-arg lives in opts.file (positional). Accept on/off/empty.
     setup.runAutoUpdateSubcommand((opts.file || '').toLowerCase());
     process.exit(0);
   } });
   r.register('upgrade',     { handler: () => { updateCheck.runUpgrade(); process.exit(0); } });
 
-  // Trust verification (calls process.exit internally with a result code).
-  r.register('safe',     { handler: (opts) => safe.runSafe(opts) });
-
-  // Defaults: show / reset.
-  r.register('defaults', { handler: (opts) => { commands.defaultsCommand(opts); process.exit(0); } });
-
-  // `sdoc color-analysis <file>` — WCAG contrast lint for custom palettes.
-  // Exits 1 on unreadable pairs (the handler calls process.exit itself).
+  // `sdoc color-analysis <file>` - WCAG contrast lint for custom palettes.
   r.register('color-analysis', { handler: (opts) => commands.colorAnalysisCommand(opts) });
 
-  // `sdoc new`: open blank /new editor.
-  r.register('new',      { handler: (opts) => { commands.newCommand(opts); process.exit(0); } });
-
-  // `sdoc bridge <file>` — live editing session. Starts a local bridge so the
-  // browser is connected to the file on disk (autosave back, external changes
-  // pushed to the page). Blocks the terminal until the tab closes or Ctrl-C.
-  // The browser will ask to talk to a local process ("Apps on device" /
-  // local-network permission); the user must accept for the live link to work.
-  r.register('bridge',   { handler: (opts) => bridgeCommands.runBridgedOpen(opts) });
-
-  // `sdoc feedback <file> --message "..."` — agent handoff. Bridge in
-  // feedback mode: Done returns 0, close-without-Done returns 2.
-  r.register('feedback', { handler: (opts) => bridgeCommands.feedbackCommand(opts) });
+  // `sdoc feedback [file.md|DOCUMENT_ID]` - Cloud live feedback handoff + form DSL reference.
+  r.register('feedback', { handlesHelp: true, handler: async (opts) => {
+    await cloudCommands.feedbackCommand(opts);
+  } });
 
   // `sdoc slides` family - reference text + helper subcommands.
   r.register('slides',  { handlesHelp: true, handler: (opts) => {
     if (!opts.helpFlag && (opts.file || '').toLowerCase() === 'verify') return slidesVerify.slidesVerifyCommand(opts);
     commands.slidesCommand(opts); process.exit(0);
   } });
-  // `sdoc present <file>` - same as the default open flow but enters
-  // fullscreen slide view on load.
-  r.register('present', { help: helpText.PRESENT_HELP, handler: (opts) => commands.presentCommand(opts) });
+  // `sdoc present <file>` - save to Cloud and open fullscreen slides (or local with --local).
+  r.register('present', { help: helpText.PRESENT_HELP, handler: async (opts) => {
+    if (opts.localFlag) return commands.presentCommand(opts);
+    const cloudFirst = setup.cloudFirstSettings();
+    return cloudCommands.openCloudDocument(opts, {
+      accountId: cloudFirst && cloudFirst.accountId,
+      hashSuffix: '#present=0',
+    });
+  } });
 
-  // `sdoc share <file>` (URL-only, non-blocking) and the default file-open
-  // flow. The default handler starts a Bridge when given a real file path,
-  // and falls back to URL-encoded snapshot for stdin / no-file.
+  // `sdoc share <file>` - encrypted one-off snapshot link.
   r.register('share',    { handler: (opts) => commands.shareCommand(opts) });
 
-  // `sdoc library [enable|disable|status|rebuild]`. No sub-arg opens
-  // the library UI.
-  r.register('library',  { handlesHelp: true, handler: async (opts) => { await libraryCommands.libraryCommand(opts); /* libraryOpen blocks */ } });
+  // `sdoc cloud ...` - Cloud library, search, edit, comments, feedback, wait, billing, sharing.
   r.register('cloud',    { handlesHelp: true, handler: async (opts) => { await cloudCommands.runCloudCommand(opts); } });
 
+  // Tombstones for legacy v1 local-only commands removed in CLI 2.0.
+  function removedVerb(name, replacement) {
+    console.error(`sdoc: \`sdoc ${name}\` was removed in SmallDocs CLI 2.0 (Cloud-first). ${replacement}`);
+    console.error('To keep using legacy v1 local commands, pin v1: npm i -g sdocs-dev@1');
+    process.exit(2);
+  }
+  r.register('library',  { handler: () => removedVerb('library',  'Use `sdoc cloud ls`, `sdoc cloud search`, and `sdoc cloud tags` instead.') });
+  r.register('bridge',   { handler: () => removedVerb('bridge',   'Use `sdoc <file.md>` to sync to Cloud, or `sdoc feedback <file.md>` for live review handoff.') });
+  r.register('safe',     { handler: () => removedVerb('safe',     'Inspect the open-source repo directly at https://github.com/espressoplease/smalldocs.') });
+  r.register('new',      { handler: () => removedVerb('new',      'Create a Markdown file and run `sdoc <file.md> +tag` to open it in Cloud.') });
+  r.register('defaults', { handler: () => removedVerb('defaults', 'Put `styles:` in your document YAML front matter (`sdoc schema`).') });
+
+  // Default file-open flow: always Cloud-first (quiet `--local` escape hatch for dev/testing).
   r.register(null,       { handler: async (opts) => {
+    if (opts.localFlag) return commands.openCommand(opts);
     const cloudFirst = setup.cloudFirstSettings();
-    if (opts.skillEdition === 'cloud') {
-      return cloudCommands.openCloudDocument(opts, { accountId: cloudFirst && cloudFirst.accountId });
-    }
-    if (cloudFirst && opts.skillEdition !== 'standard') {
-      await cloudCommands.autoSyncOpen(opts, { accountId: cloudFirst.accountId });
-    } else {
-      // Index-on-open tap: fires before the open so any +tag CLI args land
-      // in the file's front matter before the browser receives the content.
-      libraryCommands.tapOpen(opts);
-    }
-    return commands.openCommand(opts);
+    return cloudCommands.openCloudDocument(opts, { accountId: cloudFirst && cloudFirst.accountId });
   } });
 
   return r;

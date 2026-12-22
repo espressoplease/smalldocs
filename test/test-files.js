@@ -178,31 +178,22 @@ module.exports = function(harness) {
     assert.ok(fs.existsSync(htmlPath), 'public/index.html not found');
   });
 
-  test('public setup copy leads with the standard cross-agent skill installer', () => {
+  test('public setup copy leads with the Cloud cross-agent skill installer', () => {
     const setup = require(path.join(__dirname, '..', 'public', 'sdocs-cli-setup.js'));
     const homepage = fs.readFileSync(path.join(__dirname, '..', 'public',
       'homepage.html'), 'utf8');
     const docs = fs.readFileSync(path.join(__dirname, '..', 'public', 'sdoc.md'), 'utf8');
-    const upgrade = fs.readFileSync(path.join(__dirname, '..', 'public',
-      'upgrade.md'), 'utf8');
-    const newHome = fs.readFileSync(path.join(__dirname, '..', 'public', 'blogs',
-      'new-home.md'), 'utf8');
-    const explainer = fs.readFileSync(path.join(__dirname, '..', 'public', 'blogs',
-      'what-is-a-smalldoc.md'), 'utf8');
-    const command = 'npx skills@latest add https://smalldocs.org/agent-skills/standard --global';
+    const command = 'npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --yes';
     assert.ok(setup.SETUP_PROMPT.includes(command));
     assert.ok(setup.SETUP_PROMPT.includes('save a document to SmallDocs Cloud'));
     assert.ok(!setup.SETUP_PROMPT.includes('Then run: `sdoc setup --yes`'));
     assert.ok(homepage.includes(command));
-    assert.ok(homepage.includes('built-in fallback installs the standard edition'));
+    assert.ok(homepage.includes('built-in fallback installs the Cloud skill'));
     assert.ok(homepage.includes('requires Node 22.20 or newer'));
     assert.ok(docs.includes(command));
     assert.ok(docs.includes('requires Node 22.20 or newer'));
     assert.ok(!docs.includes('/agent-skills/smalldocs/SKILL.md'));
-    assert.ok(upgrade.includes(command));
-    assert.ok(newHome.includes(command));
-    assert.ok(explainer.includes(command));
-    assert.ok(!explainer.includes('Nothing leaves my machine unless I explicitly run `sdoc share`.'));
+    assert.ok(!docs.includes('/agent-skills/standard'));
   });
 
   test('homepage restores the Teams CTA and interest form', () => {

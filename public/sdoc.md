@@ -556,15 +556,13 @@ To round-trip, click the **copy with comments** button next to any heading (or t
 Comment on slide elements, flowchart nodes, tables, or selected sheet cells. Your agent reads their structured targets with `sdoc cloud comments DOCUMENT_ID --json`, checks the saved source and updates the document. Sheet notes refer to saved cells even after sorting or editing values. After verifying a correction, the agent can delete addressed feedback or resolve it to retain the discussion. Sheet comments remain in SmallDocs and are not exported as native Excel notes.
 
 
-### Interactive forms (agents asking the user)
+### Interactive forms and live Cloud feedback
 
-An agent can write a fenced `form` block and save it with `sdoc review.md --cloud --json +review`. The reader completes it directly in read mode using text fields, radio buttons, checkboxes, dropdowns, numbers and dates.
+An agent can write a fenced `form` block and save it with `sdoc review.md --json +review`. The reader completes it directly in read mode using text fields, radio buttons, checkboxes, dropdowns, numbers and dates.
 
 Changed fields autosave under `answers:` inside the form block. Submit buttons also append `submissions:` records with the submitted values and time. The reader's existing editing access applies, and responses are visible to people who can read the document. Wait for the Cloud save to finish before closing it.
 
-The agent reads answers with `sdoc cloud read DOCUMENT_ID --json`, or a section-scoped read. See the [form authoring guide](/developers/authoring/forms) and run `sdoc feedback` with no file for the complete syntax. Cloud forms stay open after submission and do not require a local feedback process.
-
-For a local live session, `sdoc feedback file.md` writes answers into the file and prints one JSON line per submission. `--keep-open` receives several submissions, while `final: true` ends that local session.
+For a live round-trip in Cloud, run `sdoc feedback review.md --json` (or `sdoc cloud wait DOCUMENT_ID --json` on an existing document). The document shows an "Agent waiting" bar with a "Send to agent" button. Clicking any form submit button or "Send to agent" wakes the waiting CLI and returns one JSON payload with form answers, new submissions, and new or updated comments. Add `--keep-open` to stream NDJSON across multiple rounds, or read changes without waiting using `sdoc cloud feedback DOCUMENT_ID --since REVISION_ID --json`. See the [form authoring guide](/developers/authoring/forms) and run `sdoc feedback` with no file for the complete syntax.
 
 ### Works offline
 
@@ -610,7 +608,7 @@ Always link to that returned Cloud URL in chat, never the underlying local Markd
 
 Cloud `create`, `pull`, `push`, and `restore` return `url` in JSON. Cloud `ls` and `search` return `documents[].url` for linking existing documents. Browser sign-in and document permissions still apply; a URL does not grant access.
 
-Cloud forms persist answers and submissions in the saved document. The explicit `sdoc feedback FILE.md` and `sdoc bridge FILE.md` commands remain available for local live sessions and stdout events.
+Cloud forms persist answers and submissions in the saved document. Use `sdoc feedback FILE.md --json` (or `sdoc cloud wait DOCUMENT_ID --json`) to wait for a reader's form submission or "Send to agent" click and receive structured JSON back in the terminal.
 
 ## The CLI
 
@@ -652,13 +650,7 @@ npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --
 
 Installs the SmallDocs Cloud skill globally for all detected supported agents using the cross-agent `skills` installer. Its short description stays available to your agent; the full reference loads when needed. The skill covers tagged documents, rich formats, search, edits, comments, sharing, members and billing. Run `sdoc cloud login` to authorize this computer.
 
-Run `sdoc setup --cloud --yes` when `npx skills` is unavailable, or to remove an always-on SmallDocs block written by an older release. The fallback writes the same Cloud skill to `~/.agents/skills/smalldocs/SKILL.md`, links detected agent-specific skill directories to it, and preserves surrounding notes.
-
-For URL-only local use, the standard skill remains available:
-
-```bash
-npx skills@latest add https://smalldocs.org/agent-skills/standard --global
-```
+Run `sdoc setup --yes` when `npx skills` is unavailable, or to remove an always-on SmallDocs block written by an older release. The fallback writes the same Cloud skill to `~/.agents/skills/smalldocs/SKILL.md`, links detected agent-specific skill directories to it, and preserves surrounding notes.
 
 Run `sdoc setup --help` to read setup options without installing a skill or opening a prompt.
 
@@ -693,14 +685,6 @@ sdoc share report.md --section "Results" # deep-link to a heading
 sdoc share notes.md --write             # link opens in write mode
 sdoc share notes.md --dark              # link opens in dark theme
 ```
-
-### Start a new document
-
-```
-sdoc new
-```
-
-Opens a blank document in write mode, ready to type a `h1`.
 
 ### Style schema
 
@@ -739,15 +723,6 @@ cat notes.md | sdoc share               # pipe to clipboard link
 your-agent --output md | sdoc           # pipe agent output to browser
 ```
 
-### Default styles
-
-If you find a style you like, use the "Save as Default" panel in the Style view to generate a command that saves your preferences to `~/.sdocs/styles.yaml`. The CLI automatically applies these defaults to every file you open — unless the file has its own styles, which always take priority.
-
-```
-sdoc defaults               # view your current defaults
-sdoc defaults --reset       # remove them
-```
-
 ### For agents
 
 The CLI is designed to work well in automated workflows. A few patterns:
@@ -775,12 +750,11 @@ npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --
 ```
 
 Run `sdoc cloud login` and approve this computer in your browser. The skill is
-installed globally for all detected supported agents, using the same `smalldocs`
-name as the standard edition. After installing the Cloud skill, `sdoc FILE.md`
-creates or updates a Cloud document, then opens it in your browser. With several libraries, run
+installed globally for all detected supported agents. `sdoc FILE.md` saves to
+SmallDocs Cloud and opens the document in your browser. With several libraries, run
 `sdoc cloud library-default LIBRARY_UUID --json` to choose the computer default.
 
-If `npx skills` is unavailable, run `sdoc setup --cloud --yes`. It installs one canonical
+If `npx skills` is unavailable, run `sdoc setup --yes`. It installs one canonical
 `SKILL.md` at `~/.agents/skills/smalldocs`; agents using that universal
 location read it directly and other detected agents receive a symlink. This
 built-in fallback also removes recognised legacy configuration blocks.

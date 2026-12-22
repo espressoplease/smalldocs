@@ -37,13 +37,13 @@ module.exports = function (h) {
     }
   });
 
-  test('skill eval fixture installs exactly the requested edition', () => {
+  test('skill eval fixture installs the unified Cloud skill without host paths', () => {
     const scenario = evalHarness.loadSuite().scenarios.find(item => item.id === 'cloud-local-viewing');
     for (const edition of ['standard', 'cloud']) {
       const fixture = evalHarness.createFixture({ scenario, edition });
       try {
         const skill = fs.readFileSync(path.join(fixture.home, '.agents', 'skills', 'smalldocs', 'SKILL.md'), 'utf8');
-        assert.ok(skill.includes(`<!-- sdocs-skill-edition: ${edition} -->`));
+        assert.ok(skill.includes('<!-- sdocs-skill-edition: cloud -->'));
         assert.ok(!skill.includes('/Users/mac'));
       } finally {
         fixture.cleanup();

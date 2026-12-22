@@ -53,6 +53,9 @@ function parseArgs(argv) {
   let reconnectGraceMs = null;
   let keepOpenFlag = false;
   let logFile = null;
+  let sinceFlag = null;
+  let timeoutFlag = null;
+  let localFlag = false;
   let tagsFlag = false;
   let helpFlag = false;
   let yesFlag = false;
@@ -312,6 +315,9 @@ function parseArgs(argv) {
     if (arg === '--reconnect-grace')                 { reconnectGraceMs = Number(args[++i]); continue; }
     if (arg === '--keep-open')                       { keepOpenFlag     = true; continue; }
     if (arg === '--log-file')                        { logFile          = args[++i]; continue; }
+    if (arg === '--since')                           { sinceFlag        = args[++i]; continue; }
+    if (arg === '--timeout')                         { timeoutFlag      = args[++i]; continue; }
+    if (arg === '--local')                           { localFlag        = true; continue; }
     if (arg === '--tags')                            { tagsFlag         = true; continue; }
     if (arg === '--yes' || arg === '-y')             { yesFlag          = true; continue; }
     if (arg === '--diffs') { diffsFlag = true; continue; }
@@ -403,7 +409,7 @@ function parseArgs(argv) {
     file, extra, mode, url, subcommand, section, sourceFlag, placementFlag, theme,
     resetFlag, shortFlag, jsonFlag, auditFlag, waitFlag,
     messageText, connectTimeoutS, idleTimeoutS, reconnectGraceMs,
-    keepOpenFlag, logFile,
+    keepOpenFlag, logFile, sinceFlag, timeoutFlag, localFlag,
     tagsFlag, helpFlag, yesFlag, dryRunFlag, diffsFlag, skillEdition, sheetName,
     projectFlag, accountFlag, outputPath, revisionFlag, documentFlag, baseRevisionFlag,
     ifCurrentFlag, rejectConflictsFlag, fromRevisionFlag, toRevisionFlag,

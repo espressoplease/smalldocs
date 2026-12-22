@@ -156,9 +156,12 @@ module.exports = function (h) {
         assert.strictEqual(auto.status, 0);
         assert.strictEqual(JSON.parse(fs.readFileSync(setupFile, 'utf8')).autoInstallUpdates, false);
       });
-      await testAsync('staging local bridge and library gates accept only the staging browser origin', async () => {
-        const value = evaluate(`const b=require(root+'/bin/sdocs-bridge');const l=require(root+'/lib/library-server');process.stdout.write(JSON.stringify({bridge:b.isAllowedOrigin('${origin}'),prod:b.isAllowedOrigin('https://smalldocs.org'),extra:b.isAllowedOrigin('https://smalldocs.org',['https://smalldocs.org']),library:l.originAllowed('${origin}'),libraryProd:l.originAllowed('https://smalldocs.org')}));`);
-        assert.deepStrictEqual(value, { bridge: true, prod: false, extra: false, library: true, libraryProd: false });
+      await testAsync('staging CLI rejects legacy local bridge and library commands with v2 tombstone', async () => {
+        for (const verb of ['bridge', 'library']) {
+          const r = run([verb]);
+          assert.strictEqual(r.status, 2);
+          assert.ok(r.stderr.includes('removed in SmallDocs CLI 2.0'));
+        }
       });
       await testAsync('reinstall archives the previous runtime and preserves state and documents outside it', async () => {
         fs.writeFileSync(path.join(prefix, 'keep-document.md'), '# Keep this document\n');

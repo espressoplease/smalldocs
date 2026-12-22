@@ -10,6 +10,7 @@ const SDocYaml = require('../shared/sdocs-yaml.js');
 const searchQuery = require('../shared/sdocs-search-query.js');
 const cloudEdit = require('./cloud-edit');
 const cloudComments = require('./cloud-comments');
+const cloudFeedback = require('./cloud-feedback');
 const destinationConfig = require('./cloud-destination');
 
 const EXIT = { unexpected: 1, invalid_request: 2, edit_reason_required: 2, login_required: 3,
@@ -717,6 +718,28 @@ class CloudClient {
     }
     this.subscription = result.data.subscription || this.subscription;
     return result.data;
+  }
+
+  async authenticatedStream(endpoint, options, retry) {
+    let credential = this.loadCredential();
+    if (!credential) throw new CloudCommandError('login_required', 'Run `sdoc cloud login`.');
+    if (Date.parse(credential.access_token_expires_at || 0) <= Date.now() + 30000) {
+      credential = await this.refresh(credential);
+    }
+    const headers = Object.assign({ Accept: 'text/event-stream' }, options && options.headers,
+      { Authorization: 'Bearer ' + credential.access_token });
+    let response;
+    try {
+      response = await this.fetch(this.origin + endpoint, Object.assign({}, options, { headers }));
+    } catch (error) {
+      throw new CloudCommandError('temporary_service_failure',
+        'Could not reach SmallDocs Cloud.', { cause: error && error.message });
+    }
+    if (response.status === 401 && retry !== false) {
+      credential = await this.refresh(credential);
+      return this.authenticatedStream(endpoint, options, false);
+    }
+    return response;
   }
 }
 
@@ -1519,7 +1542,8 @@ async function openCloudDocument(opts, dependencies) {
     });
     if (!saved.synced) throw new CloudCommandError('invalid_request',
       'Cloud opens require a Markdown file.');
-    const canonicalUrl = documentUrl(client, saved.documentId);
+    const canonicalUrl = documentUrl(client, saved.documentId)
+      + (dependencies.hashSuffix || '');
     if (!opts.noOpenFlag) {
       (dependencies.openBrowser || io.openBrowser)(canonicalUrl,
         (message) => process.stderr.write(message + '\n'));
@@ -1779,11 +1803,12 @@ async function runCloudCommand(opts, dependencies) {
   const action = String(opts.file || 'overview').toLowerCase();
   const command = 'cloud.' + action;
   try {
-    const client = dependencies && dependencies.client || new CloudClient();
+    const client = dependencies && dependencies.client
+      || new CloudClient(opts.url ? { origin: new URL(opts.url).origin } : undefined);
     opts.subscriptionSource = () => client.subscription;
     const management = require('./cloud-management');
     if (opts.helpFlag || action === 'help') return process.stdout.write(
-      (management.ACTIONS.includes(action) ? management.HELP : (action === 'search' || action === 'ls') ? CLOUD_SEARCH_HELP : action === 'comments' ? cloudComments.HELP : action === 'read' ? CLOUD_READ_HELP : action === 'edit' ? cloudEdit.HELP
+      (management.ACTIONS.includes(action) ? management.HELP : (action === 'search' || action === 'ls') ? CLOUD_SEARCH_HELP : action === 'comments' ? cloudComments.HELP : (action === 'feedback' || action === 'wait') ? cloudFeedback.HELP : action === 'read' ? CLOUD_READ_HELP : action === 'edit' ? cloudEdit.HELP
         : ['tag', 'tags'].includes(action) ? CLOUD_TAG_HELP : action === 'create' ? CLOUD_CREATE_HELP
         : ['push', 'pull', 'diff', 'history', 'copy', 'restore', 'access'].includes(action) ? CLOUD_UPDATE_HELP : CLOUD_HELP + '\n' + management.HELP) + '\n');
     if (opts.searchArgumentErrors && opts.searchArgumentErrors.length) {
@@ -1830,6 +1855,8 @@ async function runCloudCommand(opts, dependencies) {
     if (action === 'read') return await read(opts, client);
     if (action === 'edit') return await cloudEdit.runEdit(opts, client, { emit, documentUrl });
     if (action === 'comments') return await cloudComments.run(opts, client, { emit, documentUrl });
+    if (action === 'feedback') return await cloudFeedback.runCloudFeedback(opts, client, { emit, CloudCommandError });
+    if (action === 'wait') return await cloudFeedback.runCloudWait(opts, client, { emit, documentUrl, CloudCommandError });
     if (action === 'diff') return await diff(opts, client);
     if (action === 'create') return await create(opts, client);
     if (action === 'pull') return await pull(opts, client);
@@ -1845,7 +1872,24 @@ async function runCloudCommand(opts, dependencies) {
   }
 }
 
-module.exports = { CloudClient, CloudCommandError, runCloudCommand, autoSyncOpen, openCloudDocument, filterTags, origin, CLOUD_TAG_HELP, CLOUD_CREATE_HELP,
+async function feedbackCommand(opts, dependencies) {
+  dependencies = dependencies || {};
+  try {
+    return await cloudFeedback.runFeedbackCommand(opts, {
+      createClient: (o) => dependencies.client || new CloudClient(o.url ? { origin: new URL(o.url).origin } : undefined),
+      autoSyncOpen,
+      documentUrl,
+      emit,
+      CloudCommandError,
+      openBrowser: dependencies.openBrowser || io.openBrowser,
+    });
+  } catch (error) {
+    fail(opts, 'feedback', error);
+  }
+}
+
+module.exports = { CloudClient, CloudCommandError, runCloudCommand, autoSyncOpen, openCloudDocument, feedbackCommand, filterTags, origin, CLOUD_TAG_HELP, CLOUD_CREATE_HELP,
   EXIT, CLOUD_HELP, CLOUD_SEARCH_HELP, CLOUD_READ_HELP, CLOUD_EDIT_HELP: cloudEdit.HELP,
   CLOUD_COMMENTS_HELP: cloudComments.HELP,
+  CLOUD_FEEDBACK_HELP: cloudFeedback.HELP,
   CLOUD_UPDATE_HELP, CLOUD_OVERVIEW, entitlementFailure, skillInstallCommand, searchRequest };

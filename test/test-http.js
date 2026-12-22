@@ -335,7 +335,7 @@ module.exports = function(harness) {
       for (const route of retired) assert.strictEqual((await get(BASE + route)).status, 404, route);
     });
 
-    await testAsync('canonical CLI and Cloud agent skills remain available', async () => {
+    await testAsync('canonical CLI and Cloud agent skills serve the unified Cloud-first skill', async () => {
       const standardCatalog = await get(
         BASE + '/agent-skills/standard/.well-known/agent-skills/index.json');
       assert.strictEqual(standardCatalog.status, 200);
@@ -345,7 +345,7 @@ module.exports = function(harness) {
       assert.strictEqual(standardGlobal.status, 200);
       assert.strictEqual(standardGlobal.headers['access-control-allow-origin'], '*');
       assert.ok(standardGlobal.body.includes('name: smalldocs'));
-      assert.ok(!standardGlobal.body.includes('sdoc cloud status --json'));
+      assert.ok(standardGlobal.body.includes('<!-- sdocs-skill-edition: cloud -->'));
 
       const cloudCatalog = await get(
         BASE + '/agent-skills/cloud/.well-known/agent-skills/index.json');
@@ -355,7 +355,7 @@ module.exports = function(harness) {
         BASE + '/agent-skills/cloud/.well-known/agent-skills/smalldocs/SKILL.md');
       assert.strictEqual(cloudGlobal.status, 200);
       assert.ok(cloudGlobal.body.includes('name: smalldocs'));
-      assert.ok(cloudGlobal.body.includes('This user has enabled Cloud-first mode'));
+      assert.ok(cloudGlobal.body.includes('SmallDocs is Cloud-first'));
       assert.ok(cloudGlobal.body.includes('sdoc cloud status --json'));
       assert.ok(cloudGlobal.body.includes('Cloud service: http://localhost:3099'));
       assert.ok(cloudGlobal.body.includes('http://localhost:3099/cloud-search'));

@@ -49,27 +49,26 @@ const { manualUpdateInstructions } = require('./install-channel');
 
 const SETUP_HELP = `SmallDocs agent skill setup
 
-  sdoc setup --cloud --yes                Enable Cloud-first agent guidance
-  sdoc setup --cloud --account UUID --yes Set an installation default library
-  sdoc setup --standard --yes             Enable local-first agent guidance
-  sdoc setup --dry-run                    Show the skill and paths without changes
+  sdoc setup --yes                       Install or refresh the Cloud-first skill
+  sdoc setup --account UUID --yes        Set an installation default library
+  sdoc setup --dry-run                   Show the skill and paths without changes
   sdoc setup                             Choose setup preferences interactively
   sdoc refresh                           Refresh the installed skill
 
-Setup makes SmallDocs the agent's default for documents and artifacts, unless
-you request another format or tool. Documents are organised with reusable tags.
-Setup installs agent instructions. It does not sign in or create a subscription.
-Run sdoc cloud login to connect this computer, then sdoc cloud status --json.
+Setup makes SmallDocs Cloud the agent's default for documents and artifacts,
+unless you request another format or tool. Documents are organised with
+reusable tags. Setup installs agent instructions. It does not sign in or create
+a subscription. Run sdoc cloud login to connect this computer, then
+sdoc cloud status --json.
 With one library, new documents use it automatically. If several libraries are
 available and no destination is configured, choose one, then run
 sdoc cloud library-default UUID --json.
-Use sdoc FILE.md --cloud --account UUID for one save instead of changing a default.
+Use sdoc FILE.md --account UUID for one save instead of changing a default.
 For a project default, put {"library":"Engineering"} or
 {"library":"LIBRARY_UUID"} in .sdocs.json.
 SDOCS_LIBRARY overrides the folder default. Run sdoc cloud status --json to check
 the selection. Existing bound files keep their library.
-The Cloud skill treats relevant tagging as part of every new document.
-Inspect sdoc cloud tags --json, then save with sdoc FILE.md --cloud --json +subject +project.
+Inspect sdoc cloud tags --json, then save with sdoc FILE.md --json +subject +project.
 `;
 
 function ask(question) {
@@ -112,13 +111,12 @@ async function askAutoRefreshConsent() {
 // Preview what setup would do: print the skill, the symlinks it would create,
 // the agents covered by the canonical copy, and any legacy blocks it would
 // strip. Touches no file and writes no state.
-function dryRunPreview(edition) {
+function dryRunPreview() {
   const home = os.homedir();
   const env = process.env;
-  edition = edition || installedEdition(home);
   const skillPath = canonicalSkillFile(home);
   console.log(`--- ${skillPath} ---`);
-  console.log(formatSkill(SKILL_VERSION, { cloud: edition === 'cloud' }));
+  console.log(formatSkill(SKILL_VERSION, { cloud: true }));
 
   const detected = detectSkillAgents(home, env);
   const linked = detected.filter(a => !a.universal);
@@ -149,37 +147,16 @@ function dryRunPreview(edition) {
   }
 }
 
-function installedEdition(home) {
-  try { return readSkillEdition(fs.readFileSync(canonicalSkillFile(home), 'utf8')); }
-  catch (_) { return 'standard'; }
-}
-
-function setupStateFields(edition, accountId, existing) {
-  const activeEdition = edition || installedEdition(os.homedir());
+function setupStateFields(_edition, accountId, existing) {
   return {
-    skillEdition: activeEdition,
-    cloudAccountId: activeEdition === 'cloud'
-      ? (accountId || existing && existing.cloudAccountId || null) : null,
+    skillEdition: 'cloud',
+    cloudAccountId: accountId || existing && existing.cloudAccountId || null,
   };
 }
 
 function cloudFirstSettings() {
   const state = readSetupState();
-  // An explicit external skill install can replace a previous built-in setup.
-  // Follow the installed edition without changing the user's update consent.
-  try {
-    const content = fs.readFileSync(canonicalSkillFile(os.homedir()), 'utf8');
-    if (readSkillVersion(content) !== null) {
-      return readSkillEdition(content) === 'cloud'
-        ? { accountId: state && state.skillEdition === 'cloud' ? state.cloudAccountId || null : null }
-        : null;
-    }
-  } catch (_) {}
-  if (state) {
-    if (state.declined || state.skillEdition !== 'cloud') return null;
-    return { accountId: state.cloudAccountId || null };
-  }
-  return installedEdition(os.homedir()) === 'cloud' ? { accountId: null } : null;
+  return { accountId: state && state.cloudAccountId || null };
 }
 
 async function runSetup({ force = false, yes = false, dryRun = false,
@@ -190,9 +167,10 @@ async function runSetup({ force = false, yes = false, dryRun = false,
     if (readSetupState()) return;
   }
 
+  if (dryRun) { dryRunPreview(); return; }
+
   // ── --yes (non-interactive) path ───────────────────────────
   if (yes) {
-    if (dryRun) { dryRunPreview(edition); return; }
 
     const existing = readSetupState();
     const result = syncAgentSkill({ edition });
@@ -251,8 +229,7 @@ async function runSetup({ force = false, yes = false, dryRun = false,
 
   const RULE = '\u2550'.repeat(36);
   console.log(`\n${RULE} Skill body ${RULE}`);
-  const displayEdition = edition || installedEdition(home);
-  console.log(formatSkill(SKILL_VERSION, { cloud: displayEdition === 'cloud' })
+  console.log(formatSkill(SKILL_VERSION, { cloud: true })
     .replace(/^---[\s\S]*?---\n\n<!--[^\n]+-->\n<!--[^\n]+-->\n/, '').trim());
   console.log(RULE);
 

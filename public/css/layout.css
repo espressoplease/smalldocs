@@ -138,6 +138,54 @@ html.sdocs-cloud-document-error :is(#_sd_document-tools, #_sd_sdocs-file-info) {
   background: var(--bg-hover);
 }
 
+.sdoc-cloud-watch-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 96px);
+  max-width: 664px;
+  margin: 12px auto 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+}
+@media (max-width: 768px) {
+  .sdoc-cloud-watch-bar { width: calc(100% - 32px); }
+}
+.sdoc-cloud-watch-bar[hidden] { display: none; }
+.sdoc-cloud-watch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent, #2563eb);
+  flex-shrink: 0;
+}
+.sdoc-cloud-watch-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
+.sdoc-cloud-watch-btn {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--accent, #2563eb);
+  border-radius: 7px;
+  background: var(--accent, #2563eb);
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.sdoc-cloud-watch-btn:hover:not(:disabled) { opacity: .9; }
+.sdoc-cloud-watch-btn:disabled { opacity: .6; cursor: default; }
+
 /* ═══════════════════════════════════════════════════
    MAIN LAYOUT
 ═══════════════════════════════════════════════════ */

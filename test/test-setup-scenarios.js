@@ -39,37 +39,36 @@ module.exports = function (harness) {
   const scenarios = [];
   const scenario = (name, fn) => scenarios.push([name, fn]);
 
-  scenario('an externally installed Cloud skill enables Cloud opens for fresh and previously configured users', async () => {
+  scenario('default file opens always require Cloud login and never silently fall back to local', async () => {
     for (const previous of [null, { skillEdition: 'standard', declined: false }, { skillEdition: 'standard', declined: true }]) {
       const fx = createFixture({ agents: ['claude', 'codex'], setupState: previous });
       try {
-        fx.write(skillRel, cli.formatSkill(cli.SKILL_VERSION, { cloud: true }));
+        fx.write(skillRel, cli.formatSkill(cli.SKILL_VERSION));
         fx.write('report.md', '# A Cloud report\n');
         const before = fx.readSetupState();
         const result = await fx.run(path.join(fx.home, 'report.md') + ' --no-open --json', { env: {
           SDOCS_HOME: path.join(fx.home, '.sdocs'), SDOCS_CLOUD_FILE_CREDENTIALS: '1',
         } });
-        assert.strictEqual(result.exitCode, 1);
-        assert.ok(result.stderr.includes('sdoc cloud login'), result.stderr);
+        assert.strictEqual(result.exitCode, 3);
+        assert.ok((result.stdout + result.stderr).includes('login_required'), result.stdout + result.stderr);
         assert.ok(!result.stdout.includes('#md='), 'Cloud opens must not fall back to a URL-only document');
         assert.deepStrictEqual(fx.readSetupState(), before, 'external install does not change update consent');
       } finally { fx.cleanup(); }
     }
   });
 
-  scenario('an externally installed standard skill replaces a previous Cloud-open preference', async () => {
+  scenario('explicit --local escape hatch opens a file without requiring Cloud credentials', async () => {
     const fx = createFixture({ agents: ['codex'], setupState: {
       skillEdition: 'cloud', cloudAccountId: 'old-library', declined: false, autoInstallUpdates: false,
     } });
     try {
-      fx.write(skillRel, cli.formatSkill(cli.SKILL_VERSION));
       fx.write('report.md', '# A local report\n');
       const before = fx.readSetupState();
-      const result = await fx.run(path.join(fx.home, 'report.md') + ' --no-open --json', { env: {
+      const result = await fx.run(path.join(fx.home, 'report.md') + ' --local --no-open', { env: {
         SDOCS_HOME: path.join(fx.home, '.sdocs'), SDOCS_CLOUD_FILE_CREDENTIALS: '1',
       } });
       assert.strictEqual(result.exitCode, 0, result.stderr);
-      assert.ok(!result.stderr.includes('sdoc cloud login'), 'local opens do not require a Cloud credential');
+      assert.ok(!result.stderr.includes('sdoc cloud login'), 'explicit --local opens do not require a Cloud credential');
       assert.deepStrictEqual(fx.readSetupState(), before);
     } finally { fx.cleanup(); }
   });
@@ -257,7 +256,7 @@ module.exports = function (harness) {
     } finally { fx.cleanup(); }
   });
 
-  scenario('setup --yes / stale Cloud-aware skill → upgraded without losing Cloud context', async () => {
+  scenario('setup --yes / stale skill → upgraded to unified Cloud skill', async () => {
     const fx = createFixture({ agents: ['claude'] });
     try {
       const stale = cli.formatSkill(cli.SKILL_VERSION - 1, { cloud: true });
@@ -270,19 +269,19 @@ module.exports = function (harness) {
       const skill = fx.read(skillRel);
       assert.ok(skill.includes(`<!-- sdocs-skill: v=${cli.SKILL_VERSION} -->`));
       assert.ok(skill.includes('<!-- sdocs-skill-edition: cloud -->'));
-      assert.ok(skill.includes('This user has enabled Cloud-first mode'));
+      assert.ok(skill.includes('SmallDocs is Cloud-first'));
     } finally { fx.cleanup(); }
   });
 
-  scenario('setup --cloud records Cloud-first mode and the automatic-create account', async () => {
+  scenario('setup records unified Cloud skill and the automatic-create account', async () => {
     const fx = createFixture({ agents: ['codex'] });
     try {
       const result = await fx.run('setup --cloud --account workspace-humanlayer --yes');
       assert.strictEqual(result.exitCode, 0, `exit code (stderr=${result.stderr})`);
       const skill = fx.read(skillRel);
       assert.ok(skill.includes('<!-- sdocs-skill-edition: cloud -->'));
-      assert.ok(skill.includes('Cloud-first mode'));
-      assert.ok(skill.includes('sdoc FILE.md --cloud --json'));
+      assert.ok(skill.includes('SmallDocs is Cloud-first'));
+      assert.ok(skill.includes('sdoc FILE.md --json'));
       assert.ok(skill.includes('Always use the returned Cloud `url`'));
       assert.ok(skill.includes('Never link to the underlying local Markdown file'));
       const state = fx.readSetupState();
@@ -295,15 +294,16 @@ module.exports = function (harness) {
     } finally { fx.cleanup(); }
   });
 
-  scenario('setup --standard switches a current Cloud skill back to local-first mode', async () => {
+  scenario('setup upgrades a legacy v1 standard skill to the unified Cloud skill', async () => {
     const fx = createFixture({});
     try {
-      await fx.run('setup --cloud --account workspace-humanlayer --yes');
-      const result = await fx.run('setup --standard --yes');
+      const legacyFile = path.join(fx.home, skillRel);
+      fs.mkdirSync(path.dirname(legacyFile), { recursive: true });
+      fs.writeFileSync(legacyFile, '---\nname: smalldocs\ndescription: "old"\n---\n\n<!-- sdocs-skill: v=50 -->\n<!-- sdocs-skill-edition: standard -->\nold body\n');
+      const result = await fx.run('setup --yes');
       assert.strictEqual(result.exitCode, 0, `exit code (stderr=${result.stderr})`);
-      assert.ok(fx.read(skillRel).includes('<!-- sdocs-skill-edition: standard -->'));
-      assert.strictEqual(fx.readSetupState().skillEdition, 'standard');
-      assert.strictEqual(fx.readSetupState().cloudAccountId, null);
+      assert.ok(fx.read(skillRel).includes('<!-- sdocs-skill-edition: cloud -->'));
+      assert.strictEqual(fx.readSetupState().skillEdition, 'cloud');
     } finally { fx.cleanup(); }
   });
 

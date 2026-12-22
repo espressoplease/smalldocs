@@ -130,10 +130,8 @@ function refreshCanonicalSkill(home, opts = {}) {
     }
   }
   const currentVersion = existing ? readSkillVersion(existing) : null;
-  const currentEdition = existing ? readSkillEdition(existing) : 'standard';
-  const requestedEdition = opts.edition === 'cloud' || opts.edition === 'standard'
-    ? opts.edition : null;
-  const desiredEdition = requestedEdition || currentEdition;
+  const currentEdition = existing ? readSkillEdition(existing) : 'cloud';
+  const desiredEdition = 'cloud';
   if (existing !== null && currentVersion === null) {
     return {
       changed: false, reason: 'conflict', path: file,
@@ -149,7 +147,7 @@ function refreshCanonicalSkill(home, opts = {}) {
     return { changed: false, reason: 'newer', path: file };
   }
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  atomicWrite(file, formatSkill(SKILL_VERSION, { cloud: desiredEdition === 'cloud' }));
+  atomicWrite(file, formatSkill(SKILL_VERSION, { cloud: true }));
   return {
     changed: true, path: file,
     fromVersion: currentVersion || 0, toVersion: SKILL_VERSION,

@@ -2,87 +2,67 @@
 // `sdoc diagrams`, `sdoc code`, `sdoc comments`. Kept as plain data with no logic.
 
 const HELP = `
-SmallDocs CLI
-=========
-Open, share, and style markdown files from the terminal.
+SmallDocs CLI (Cloud-first)
+===========================
+Create, tag, search, edit, and collect live feedback on SmallDocs Cloud documents.
 
 USAGE
-  sdoc <file>                      Open file in browser (read mode, no live link)
-  sdoc <file> --write              Open in write mode
-  sdoc <file> --style              Open with style panel
-  sdoc <file> --raw                Open raw markdown source
-  sdoc <file> --comment            Open in comment mode (review/annotate)
-  sdoc <file> 12:"note" 24-28:"note"
-                                   Open a guided document walkthrough
-  sdoc bridge <file>               Live editing session: edits autosave to disk,
-                                   external changes push to the page (see LIVE BRIDGE)
-  sdoc new                         New blank document (write mode)
-  sdoc share <file>                Copy shareable link to clipboard
-  sdoc share <file> --section "X"  Link with section anchor
-  sdoc share <file> --short        Encrypted /s/<id> short link (see SHORT LINKS)
-  sdoc share <file> --short --source email-launch
+  sdoc <file.md> --json +topic +project
+                                   Save a tagged Cloud document and open its URL
+  sdoc feedback                    Interactive form DSL + live Cloud feedback reference
+  sdoc feedback <file.md> --json   Save to Cloud, open browser, wait for form submit or Send to agent
+  sdoc feedback <file.md> --keep-open --json
+                                   Keep waiting across multiple rounds (NDJSON stream)
+  sdoc present <file.md>           Save to Cloud and open fullscreen slides
+  sdoc share <file.md> --short     Create an encrypted one-off /s/<id> snapshot link
+  sdoc share <file.md> --short --source email-launch
                                    Short link attributed to a named source
-  sdoc share <file> --short --source x --placement launch-reply-01
+  sdoc share <file.md> --short --source x --placement launch-reply-01
                                    Social link attributed to one placement
-  sdoc schema                      Print the full styles schema
+
+CLOUD COMMANDS
+  sdoc cloud login                 Sign this CLI into SmallDocs Cloud once
+  sdoc cloud status --json         Check connected Cloud account and destination library
+  sdoc cloud libraries --json      List accessible Cloud libraries
+  sdoc cloud create-library "NAME" --json
+                                   Create a new Cloud Team library
+  sdoc cloud ls --json             List Cloud documents
+  sdoc cloud search "query" --json Search Cloud documents
+  sdoc cloud read DOCUMENT_ID --json
+                                   Read a Cloud document (or --outline / --section / --lines)
+  sdoc cloud edit --help           Edit with a required --reason in document history
+  sdoc cloud comments DOCUMENT_ID --json
+                                   List and manage anchored comments
+  sdoc cloud feedback DOCUMENT_ID [--since REV] --json
+                                   Read form answers, submissions, and comments in one call
+  sdoc cloud wait DOCUMENT_ID [--message "..."] --json
+                                   Wait live for form submit or Send to agent on a Cloud doc
+  sdoc cloud --help                Full Cloud command reference
+
+AUTHORING REFERENCES & VERIFIERS
   sdoc charts                      Chart types, options, and styling guide
   sdoc diagrams                    Mermaid diagrams reference (\`\`\`mermaid blocks)
   sdoc videos                      YouTube embed reference (\`\`\`video blocks)
   sdoc apps                        Runnable HTML reference (\`\`\`sdoc-app blocks)
   sdoc cells                       Inline spreadsheet reference (\`\`\`cells blocks)
-  sdoc code                        Syntax highlighting + code-viewer reference
-  sdoc app.rb / server.js / ...    Open a source file as a highlighted listing
-  sdoc color-analysis <file>       Check custom colours for readable contrast
-                                   (both themes). Run after styling a doc.
-  sdoc comments                    Comment-format reference (for agents)
-  sdoc feedback                    Interactive form DSL reference (\`\`\`form blocks)
-  sdoc feedback <file>             Open <file> for the user to fill in; exits on first submit
-  sdoc feedback <file> --keep-open Stay alive across many submits; tail stdout per click
+  sdoc cells verify <file.md>      Compute and verify workbook formulas headlessly
   sdoc slides                      Slide DSL reference (grids, shapes, content)
-  sdoc slides list                 Built-in slide template registry + slot names
-  sdoc slides icons [query]        Lucide icon names available to the \`icon\` shape kind
-  sdoc slides custom-shapes        Raw-shape primitives + design principles reference
-  sdoc slides verify <file>        Validate slide syntax and geometry without a browser
-  sdoc slides verify <file> --json Machine-readable validation output for agents
-  sdoc present <file>              Open <file> and jump straight into fullscreen slides
-  sdoc library                     Open the personal markdown library at smalldocs.org/library
-  sdoc library ls                  List markdown indexed in this project (walks up to .git)
-  sdoc library ls --tags           Tag bag (tag - count) for this project
-  sdoc library --help              Full library reference - commands, tagging, rescue, autostart
-  sdoc cloud login                 Sign this CLI into SmallDocs Cloud once
-  sdoc cloud status --json         Check the connected Cloud account
-  sdoc cloud libraries --json      List accessible Cloud libraries
-  sdoc cloud create-library "NAME" --json
-                                  Create a new Cloud Team library
-  sdoc cloud ls                    List Cloud documents
-  sdoc cloud search "query"        Search Cloud documents
-  sdoc file.md --cloud --json +topic +project
-                                  Save a tagged Cloud document and return its URL
-  sdoc cloud create file.md        Add a document to Cloud
-  sdoc cloud edit --help           Edit with a required --reason in document history
-  sdoc cloud --help                Full Cloud command reference
-  SDOCS_LIBRARY="Engineering" sdoc file.md --cloud --json +project
-                                  Save a new document to a named library
-  sdoc <file> +tag1 +tag2           Add Cloud tags in Cloud-first mode;
-                                  edit local front matter in local-first mode
-  sdoc defaults                    Show ~/.sdocs/styles.yaml
-  sdoc defaults --reset            Remove default styles
-  npx --yes skills@latest add https://smalldocs.org/agent-skills/cloud --global --yes
-                                  Install the Cloud skill for all detected agents
-  sdoc setup                       Built-in agent skill installer (fallback)
-  sdoc setup --cloud --yes         Enable Cloud-first opens and install the Cloud skill
-  sdoc setup --cloud --account ID  Use one Cloud account for automatic creates
-  sdoc setup --standard --yes      Return to local-first behavior
+  sdoc slides verify <file.md> --json
+                                   Validate slide syntax and geometry without a browser
+  sdoc code                        Syntax highlighting + code-viewer reference
+  sdoc schema                      Full styles schema (YAML front matter)
+  sdoc comments                    Comment-format reference
+  sdoc color-analysis <file.md>    Check custom colours for WCAG contrast
+
+SETUP & UPDATES
+  sdoc setup --yes                 Install or refresh the unified Cloud-first agent skill
+  sdoc setup --account UUID --yes  Set an installation default Cloud library
   sdoc refresh                     Refresh the SmallDocs skill to the current version
   sdoc auto-update [on|off]        Toggle auto-install of sdoc updates
   sdoc upgrade                     Upgrade sdoc to the latest version now
-  sdoc safe                        Verify the SmallDocs server is running the published code
-  sdoc safe --json                 Same, machine-readable (for agents)
-  sdoc safe --audit                Same, plus GitHub links to server-side source files
   sdoc help                        Show this help
   sdoc --version                   Print the installed version
-  cat file.md | sdoc               Pipe markdown from stdin
-  cat file.md | sdoc share         Pipe to clipboard link
+
 
 CLOUD LIBRARY DESTINATIONS
   Cloud folder default: put {"library":"Engineering"} or

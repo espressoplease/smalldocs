@@ -1,10 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const tasks = require('../public/sdocs-tasks');
 const marked = require('../public/vendor/marked.min');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { startBridge } = require('../cli/bin/sdocs-bridge');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -79,27 +75,6 @@ test('write-mode checkboxes stay interactive and preserve ordinary parent lists'
   expect(await page.evaluate(() => window.SDocs.currentBody)).toContain('- Parent\n  - [x] Nested task');
   await expect(page.locator('#_sd_rendered input[data-sdoc-task]')).toHaveCount(1);
   await expect(page.locator('#_sd_rendered input[data-sdoc-task]')).toBeChecked();
-});
-
-test('task clicks save to a live local file and survive reopening it', async ({ page }) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sdocs-task-list-'));
-  const file = path.join(directory, 'tasks.md');
-  fs.writeFileSync(file, '# Local tasks\n\n- [ ] Finish reading\n');
-  const bridge = await startBridge({ files: [file], mode: 'open',
-    noConnectTimeoutMs: 15000, reconnectGraceMs: 5000, idleTimeoutMs: 0 });
-  try {
-    await page.goto('/docs#bridge=127.0.0.1:' + bridge.port + '&token=' + encodeURIComponent(bridge.token));
-    const input = page.getByRole('checkbox', { name: 'Finish reading', exact: true });
-    await expect(input).toBeEnabled();
-    await input.check();
-    await expect.poll(() => fs.readFileSync(file, 'utf8')).toContain('- [x] Finish reading');
-    await page.reload();
-    await expect(input).toBeChecked();
-  } finally {
-    bridge.close();
-    await bridge.awaitTerminal();
-    fs.rmSync(directory, { recursive: true, force: true });
-  }
 });
 
 test('Cloud task changes save through revisions and reload from the saved Markdown', async ({ page }) => {

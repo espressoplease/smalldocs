@@ -73,6 +73,9 @@ if (cloudCollaborationMetricsTimer.unref) cloudCollaborationMetricsTimer.unref()
 const shortLinks = require('./short-links/db');
 const shortLinksRateLimit = require('./short-links/rate-limit');
 const agentTry = require('./lib/agent-try');
+const cloudWatch = require('./lib/cloud-watch').createCloudWatchHub();
+const openSseResponses = new Set();
+const feedbackDiff = require('./cli/shared/sdocs-feedback-diff');
 const SHORT_LINKS_MAX_BYTES = 256 * 1024;       // 256 KB ciphertext cap
 const SHORT_LINKS_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 shortLinksRateLimit.startCleanup();
@@ -3330,6 +3333,183 @@ async function handleCloudApi(req, res, url) {
       sendJson(res, 201, { ok: true, document });
       return;
     }
+    const feedbackMatch = pathname.match(/^\/api\/cloud\/v1\/documents\/([^/]+)\/feedback$/);
+    if (feedbackMatch && req.method === 'GET') {
+      const documentId = feedbackMatch[1];
+      const sinceRevisionId = url.searchParams.get('since_revision_id') || null;
+      const context = cloudStore.getDocumentContext({ userId: user.id, documentId });
+      requireCloudEntitlement(user.id, context.workspaceId, 'read');
+      const head = cloudStore.getDocumentHead({ userId: user.id, documentId });
+      const current = await cloudStore.getDocument({ userId: user.id, documentId, revisionId: head.current_revision_id });
+      cloudRequireDocumentRead(user.id, current, { source: context, revisionId: head.current_revision_id });
+      let baseMarkdown = null;
+      if (sinceRevisionId) {
+        if (sinceRevisionId === head.current_revision_id) {
+          baseMarkdown = current.markdown;
+        } else {
+          const baseDoc = await cloudStore.getDocument({ userId: user.id, documentId, revisionId: sinceRevisionId });
+          cloudRequireDocumentRead(user.id, baseDoc, { source: context, revisionId: sinceRevisionId });
+          baseMarkdown = baseDoc.markdown;
+        }
+      }
+      const diff = feedbackDiff.diffFeedback(baseMarkdown, current.markdown);
+      const docUrl = new URL('/docs', CLOUD_AUTH_PUBLIC_ORIGIN);
+      docUrl.searchParams.set('cloud-document', documentId);
+      sendJson(res, 200, {
+        ok: true,
+        document_id: documentId,
+        url: docUrl.href,
+        revision_id: head.current_revision_id,
+        since_revision_id: sinceRevisionId,
+        ...diff,
+      });
+      return;
+    }
+    const watchCreateMatch = pathname.match(/^\/api\/cloud\/v1\/documents\/([^/]+)\/watch$/);
+    if (watchCreateMatch && req.method === 'POST') {
+      const documentId = watchCreateMatch[1];
+      const body = await cloudAuthHttp.readJson(req);
+      const context = cloudStore.getDocumentContext({ userId: user.id, documentId });
+      requireCloudEntitlement(user.id, context.workspaceId, 'read');
+      const created = cloudWatch.createWatch({
+        documentId,
+        userId: user.id,
+        message: body.message,
+        baselineRevisionId: body.baseline_revision_id,
+        ttlMs: body.ttl_ms,
+      });
+      sendJson(res, 201, { ok: true, document_id: documentId, ...created });
+      return;
+    }
+    const watchDeleteMatch = pathname.match(/^\/api\/cloud\/v1\/documents\/([^/]+)\/watch\/([^/]+)$/);
+    if (watchDeleteMatch && req.method === 'DELETE') {
+      const documentId = watchDeleteMatch[1];
+      const watchId = watchDeleteMatch[2];
+      const context = cloudStore.getDocumentContext({ userId: user.id, documentId });
+      requireCloudEntitlement(user.id, context.workspaceId, 'read');
+      cloudWatch.deleteWatch(documentId, watchId, user.id);
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+    const watchStatusMatch = pathname.match(/^\/api\/cloud\/v1\/documents\/([^/]+)\/watch-status$/);
+    if (watchStatusMatch && req.method === 'GET') {
+      const documentId = watchStatusMatch[1];
+      const context = cloudStore.getDocumentContext({ userId: user.id, documentId });
+      requireCloudEntitlement(user.id, context.workspaceId, 'read');
+      sendJson(res, 200, { ok: true, document_id: documentId, ...cloudWatch.getWatchStatus(documentId) });
+      return;
+    }
+    const handoffMatch = pathname.match(/^\/api\/cloud\/v1\/documents\/([^/]+)\/handoff$/);
+    if (handoffMatch && req.method === 'POST') {
+      const documentId = handoffMatch[1];
+      const body = await cloudAuthHttp.readJson(req);
+      const context = cloudStore.getDocumentContext({ userId: user.id, documentId, requiredRole: 'editor' });
+      requireCloudEntitlement(user.id, context.workspaceId, 'store_revision');
+      const head = cloudStore.getDocumentHead({ userId: user.id, documentId });
+      const result = cloudWatch.recordHandoff(documentId, {
+        type: body.type === 'form_submit' ? 'form_submit' : 'done',
+        revision_id: typeof body.revision_id === 'string' && body.revision_id ? body.revision_id : head.current_revision_id,
+        form_id: body.form_id,
+        button: body.button,
+        actor_user_id: user.id,
+      });
+      sendJson(res, 200, {
+        ok: true,
+        document_id: documentId,
+        seq: result.seq,
+        notified_watchers: result.notified_watchers,
+        active_watchers: result.active_watchers,
+        revision_id: result.event.revision_id,
+      });
+      return;
+    }
+    const eventsMatch = pathname.match(/^\/api\/cloud\/v1\/documents\/([^/]+)\/events$/);
+    if (eventsMatch && req.method === 'GET') {
+      const documentId = eventsMatch[1];
+      const mode = url.searchParams.get('mode') === 'browser' ? 'browser' : 'agent';
+      const context = cloudStore.getDocumentContext({ userId: user.id, documentId });
+      requireCloudEntitlement(user.id, context.workspaceId, 'read');
+
+      if (mode === 'agent') {
+        const watchId = url.searchParams.get('watch_id') || '';
+        const sinceSeq = Number(url.searchParams.get('since_seq') || 0);
+        if (!watchId) {
+          sendJson(res, 400, { ok: false, error: 'invalid_request', message: 'watch_id is required.' });
+          return;
+        }
+        // Validate watch session before upgrading to SSE headers.
+        let unsub = null;
+        const buffered = [];
+        unsub = cloudWatch.subscribeAgent({
+          documentId,
+          watchId,
+          userId: user.id,
+          sinceSeq,
+          onEvent: (ev) => {
+            if (!res.headersSent) {
+              buffered.push(ev);
+              return;
+            }
+            const clean = {
+              seq: ev.seq, type: ev.type, document_id: ev.document_id,
+              revision_id: ev.revision_id, form_id: ev.form_id, button: ev.button, at: ev.at,
+            };
+            res.write('id: ' + ev.seq + '\nevent: handoff\ndata: ' + JSON.stringify(clean) + '\n\n');
+          },
+        });
+        if (!unsub) {
+          sendJson(res, 404, { ok: false, error: 'watch_not_found', message: 'Watch session expired or not found.' });
+          return;
+        }
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          'Connection': 'keep-alive',
+          'X-Accel-Buffering': 'no',
+        });
+        openSseResponses.add(res);
+        res.write(': connected\n\n');
+        for (const ev of buffered) {
+          const clean = {
+            seq: ev.seq, type: ev.type, document_id: ev.document_id,
+            revision_id: ev.revision_id, form_id: ev.form_id, button: ev.button, at: ev.at,
+          };
+          res.write('id: ' + ev.seq + '\nevent: handoff\ndata: ' + JSON.stringify(clean) + '\n\n');
+        }
+        const ping = setInterval(() => {
+          cloudWatch.touchWatch(documentId, watchId);
+          res.write(': ping\n\n');
+        }, 20000);
+        if (ping.unref) ping.unref();
+        req.on('close', () => {
+          clearInterval(ping);
+          openSseResponses.delete(res);
+          unsub();
+        });
+        return;
+      }
+
+      // mode === 'browser': push live watch-status updates to open Cloud tabs.
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      openSseResponses.add(res);
+      res.write(': connected\n\n');
+      const unsubBrowser = cloudWatch.subscribeBrowser(documentId, (status) => {
+        res.write('event: watch_status\ndata: ' + JSON.stringify(status) + '\n\n');
+      });
+      const ping = setInterval(() => { res.write(': ping\n\n'); }, 25000);
+      if (ping.unref) ping.unref();
+      req.on('close', () => {
+        clearInterval(ping);
+        openSseResponses.delete(res);
+        unsubBrowser();
+      });
+      return;
+    }
     sendJson(res, 404, { ok: false, error: 'resource_unavailable' });
   } catch (error) {
     if (error && error.code === 'target_too_old') {
@@ -5085,6 +5265,11 @@ let shutdownStarted = false;
 function shutdown() {
   if (shutdownStarted) return;
   shutdownStarted = true;
+  for (const sseRes of openSseResponses) {
+    try { sseRes.end(); } catch (_) {}
+  }
+  openSseResponses.clear();
+  cloudWatch.close();
   clearInterval(cloudJobTimer);
   const forceExit = setTimeout(() => {
     if (typeof server.closeAllConnections === 'function') server.closeAllConnections();

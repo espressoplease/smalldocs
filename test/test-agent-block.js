@@ -105,13 +105,13 @@ module.exports = function (harness) {
     assert.strictEqual(r.reason, 'newer');
   });
 
-  test('Cloud-aware skill describes account-based Cloud discovery', () => {
-    assert.ok(cli.CLOUD_SKILL_DESCRIPTION.includes('enabled Cloud-first mode'));
+  test('Cloud-first skill describes account-based Cloud discovery', () => {
+    assert.ok(cli.CLOUD_SKILL_DESCRIPTION.includes('searchable Cloud knowledge library'));
     assert.ok(cli.CLOUD_SKILL_DESCRIPTION.includes('Cloud libraries'));
     assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc cloud create-library "Library Name" --json'));
     assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc cloud members'));
     assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc cloud permission-groups'));
-    assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc FILE.md --cloud --account ACCOUNT_UUID --no-open --json +subject +project'));
+    assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc FILE.md --account ACCOUNT_UUID --no-open --json +subject +project'));
     assert.ok(!cli.CLOUD_SKILL_BODY.includes('sdoc cloud projects'));
     assert.ok(!cli.CLOUD_SKILL_BODY.includes('--project'));
   });
@@ -311,8 +311,8 @@ module.exports = function (harness) {
     assert.strictEqual(cli.readSkillVersion(''), null);
   });
 
-  test('skill edition is explicit and old managed skills default to standard', () => {
-    assert.strictEqual(cli.readSkillEdition(cli.formatSkill(7)), 'standard');
+  test('skill edition is unified to cloud and old managed skills still parse as standard for upgrade', () => {
+    assert.strictEqual(cli.readSkillEdition(cli.formatSkill(7)), 'cloud');
     assert.strictEqual(cli.readSkillEdition(cli.formatSkill(7, { cloud: true })), 'cloud');
     assert.strictEqual(cli.readSkillEdition('<!-- sdocs-skill: v=19 -->'), 'standard');
   });
@@ -324,23 +324,15 @@ module.exports = function (harness) {
     assert.ok(desc.length > 0 && desc.length <= 1024, 'within the 1-1024 char limit');
   });
 
-  test('standard skill does not make local users check Cloud state', () => {
+  test('unified skill discovers existing Cloud tags before saving', () => {
     const out = cli.formatSkill(cli.SKILL_VERSION);
-    assert.ok(!out.includes('sdoc cloud status --json'));
-    assert.ok(!out.includes('This user has enabled SmallDocs Cloud'));
-    assert.ok(out.includes('SmallDocs Cloud is an optional paid feature'));
-    assert.ok(out.includes('Run `sdoc cloud` for a local overview'));
+    const discover = out.indexOf('`sdoc cloud tags --json`');
+    const save = out.indexOf('`sdoc api-design.md --json +payments +idempotency +api-design`');
+    assert.ok(discover !== -1 && save !== -1 && discover < save);
+    assert.ok(out.includes('Reuse relevant tags already used in the destination library'));
   });
 
-  test('standard skill discovers existing tags before adding them', () => {
-    const out = cli.formatSkill(cli.SKILL_VERSION);
-    const discover = out.indexOf('`sdoc library ls --tags`');
-    const add = out.indexOf('`sdoc file.md +tag1 +tag2`');
-    assert.ok(discover !== -1 && add !== -1 && discover < add);
-    assert.ok(out.includes('Prefer an existing tag that fits'));
-  });
-
-  test('both skill editions retain the presentation sequence in the full instructions', () => {
+  test('unified skill retains the presentation sequence in the full instructions', () => {
     for (const body of [cli.SKILL_BODY, cli.CLOUD_SKILL_BODY]) {
       assert.ok(body.includes('Run `sdoc slides`'));
       assert.ok(body.includes('sdoc slides verify FILE.md --json'));
@@ -349,28 +341,30 @@ module.exports = function (harness) {
     }
   });
 
-  test('Cloud-aware skill keeps the same name and loads live state only for Cloud work', () => {
-    const out = cli.formatSkill(cli.SKILL_VERSION, { cloud: true });
+  test('unified Cloud-first skill covers Cloud workflows and live feedback', () => {
+    const out = cli.formatSkill(cli.SKILL_VERSION);
     assert.ok(out.includes('name: smalldocs'));
-    assert.ok(out.includes('This user has enabled Cloud-first mode'));
+    assert.ok(out.includes('SmallDocs is Cloud-first'));
     assert.ok(out.includes('sdoc cloud status --json'));
     assert.ok(out.includes('creates a Cloud document for an unbound file'));
     assert.ok(out.includes('Tag every new Cloud document as part of saving it.'));
     assert.ok(out.includes('replaces the complete tag set'));
     assert.ok(out.includes('CLI response contains `ok: true`'));
     assert.ok(out.includes('saved `tags` include the intended tags'));
-    assert.ok(!out.includes('This standard skill does not indicate'));
+    assert.ok(!out.includes('sdoc library'));
+    assert.ok(!out.includes('sdoc bridge'));
     assert.ok(out.includes('Treat Cloud as a source of context'));
     assert.ok(out.includes('search Cloud before recreating that context'));
     assert.ok(out.includes('sdoc cloud pull DOCUMENT_UUID --output PATH --no-bind --json'));
-    assert.ok(cli.CLOUD_SKILL_DESCRIPTION.includes('sdoc cloud tags --json'));
-    assert.ok(cli.CLOUD_SKILL_BODY.includes('sdoc FILE.md --cloud --json'));
-    assert.ok(cli.CLOUD_SKILL_BODY.includes('Always use the returned Cloud `url`'));
-    assert.ok(cli.CLOUD_SKILL_BODY.includes('Never link to the underlying local Markdown file'));
-    assert.ok(cli.CLOUD_SKILL_BODY.includes('local_changed_after_upload'));
-    assert.ok(cli.CLOUD_SKILL_BODY.includes('documents[].url'));
-    assert.ok(cli.CLOUD_SKILL_BODY.includes('Draft fields autosave into `answers:`'));
-    assert.ok(cli.CLOUD_SKILL_BODY.includes('Cloud forms do not require that process to stay open'));
+    assert.ok(cli.SKILL_DESCRIPTION.includes('sdoc cloud tags --json'));
+    assert.ok(cli.SKILL_BODY.includes('sdoc FILE.md --json'));
+    assert.ok(cli.SKILL_BODY.includes('Always use the returned Cloud `url`'));
+    assert.ok(cli.SKILL_BODY.includes('Never link to the underlying local Markdown file'));
+    assert.ok(cli.SKILL_BODY.includes('local_changed_after_upload'));
+    assert.ok(cli.SKILL_BODY.includes('documents[].url'));
+    assert.ok(cli.SKILL_BODY.includes('Draft form fields autosave into `answers:`'));
+    assert.ok(cli.SKILL_BODY.includes('sdoc cloud wait DOCUMENT_ID --json'));
+    assert.ok(cli.SKILL_BODY.includes('sdoc cloud feedback DOCUMENT_ID'));
   });
 
   test('both skill descriptions are YAML-safe', () => {

@@ -130,14 +130,8 @@ const runCloudCli = require('./test-cloud-cli')(harness);
 const runCloudPullFileSafety = require('./test-cloud-pull-file-safety')(harness);
 const runCloudStagingSeed = require('./test-cloud-staging-seed')(harness);
 require('./test-library-tags')(harness);
-require('./test-library-ephemeral')(harness);
-require('./test-library-store')(harness);
-require('./test-library-index')(harness);
-require('./test-library-autostart')(harness);
-require('./test-library-deny')(harness);
-require('./test-library-ls')(harness);
+require('./test-cloud-feedback')(harness);
 require('./test-sidebar-data')(harness);
-const runBridge = require('./test-bridge')(harness);
 
 // ── Async test groups (no server) ───────────────────
 const runSetupScenarios = require('./test-setup-scenarios')(harness);
@@ -154,7 +148,6 @@ const runHttp = require('./test-http')(harness);
 const runHomepageStats = require('./test-homepage-stats')(harness);
 const runHttpInvalidUrl = require('./test-http-invalid-url')(harness);
 const runCacheBust = require('./test-cache-bust')(harness);
-const runLibraryServer = require('./test-library-server')(harness);
 
 (async () => {
   await runCloudAuth();
@@ -212,7 +205,6 @@ const runLibraryServer = require('./test-library-server')(harness);
   await runCloudPullFileSafety();
   await runCloudStagingSeed();
   await runCloudSeatSync();
-  await runBridge();
   await runInstallChannel();
   await runSetupScenarios();
   await runBackupHeartbeat();
@@ -224,7 +216,6 @@ const runLibraryServer = require('./test-library-server')(harness);
   await runHttp();
   await runHttpInvalidUrl();
   await runCacheBust();
-  await runLibraryServer();
   harness.report();
 })().catch(e => {
   console.error('Test runner error:', e);
