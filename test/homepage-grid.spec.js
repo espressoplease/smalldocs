@@ -9,7 +9,7 @@ test('homepage renders sections in the expected vertical order on desktop and st
 
   await expect(page.locator('body')).toHaveClass(/home-grid/);
   await expect(page.locator('.hg-title')).toHaveText('SmallDocs');
-  await expect(page.locator('.hg-left')).toContainText('Switch AI providers and keep the same document format.');
+  await expect(page.locator('.hg-left')).toContainText('Switch AI providers without friction.');
   await expect(page.locator('[data-featured-sample]')).toHaveCount(3);
   await expect(page.locator('#start .homepage-google')).toBeVisible();
   await expect(page.locator('#homepage-video #videocard')).toBeVisible();
