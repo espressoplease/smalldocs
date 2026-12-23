@@ -491,6 +491,98 @@
   render();
 })();
 
+/* Interactive Sharing showcase on the homepage */
+(function () {
+  'use strict';
+
+  const root = document.querySelector('[data-home-share]');
+  if (!root) return;
+
+  const teamButtons = Array.from(root.querySelectorAll('[data-share-team]'));
+  const memberButtons = Array.from(root.querySelectorAll('[data-share-member]'));
+  const allMembers = memberButtons.map(btn => btn.dataset.shareMember);
+
+  const state = {
+    team: 'people',
+    members: new Set(['Maya Patel', 'Sam Chen']),
+    lastSpecific: ['Maya Patel', 'Sam Chen'],
+  };
+
+  function render() {
+    teamButtons.forEach(btn => {
+      const active = btn.dataset.shareTeam === state.team;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-checked', String(active));
+    });
+    memberButtons.forEach(btn => {
+      const selected = state.members.has(btn.dataset.shareMember);
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
+  teamButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.shareTeam;
+      state.team = mode;
+      if (mode === 'only-you') {
+        state.members = new Set();
+      } else if (mode === 'everyone') {
+        state.members = new Set(allMembers);
+      } else if (state.members.size === 0 || state.members.size === allMembers.length) {
+        state.members = new Set(state.lastSpecific);
+      }
+      render();
+    });
+  });
+
+  memberButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.shareMember;
+      if (state.members.has(name)) state.members.delete(name);
+      else state.members.add(name);
+
+      if (state.members.size === 0) {
+        state.team = 'only-you';
+      } else if (state.members.size === allMembers.length) {
+        state.team = 'everyone';
+      } else {
+        state.team = 'people';
+        state.lastSpecific = Array.from(state.members);
+      }
+      render();
+    });
+  });
+
+  const SHARE_COPY_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const SHARE_CHECK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  root.querySelectorAll('[data-share-copy]').forEach(btn => {
+    let resetTimer = 0;
+    const defaultLabel = btn.getAttribute('aria-label') || 'Copy link';
+    btn.addEventListener('click', () => {
+      const box = btn.closest('.hg-share-urlbox');
+      const urlEl = box && box.querySelector('.hg-share-url');
+      if (urlEl && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(urlEl.textContent).catch(() => {});
+      }
+      clearTimeout(resetTimer);
+      btn.innerHTML = SHARE_CHECK_SVG;
+      btn.classList.add('is-copied');
+      btn.setAttribute('aria-label', 'Copied');
+      btn.title = 'Copied';
+      resetTimer = setTimeout(() => {
+        btn.innerHTML = SHARE_COPY_SVG;
+        btn.classList.remove('is-copied');
+        btn.setAttribute('aria-label', defaultLabel);
+        btn.title = defaultLabel;
+      }, 1500);
+    });
+  });
+
+  render();
+})();
+
 /* Flat-base rolling physics for the two proof bubbles at the top.
    Both bubbles rest evenly on the same horizontal baseline and stay still at
    rest. Moving the pointer across them (or dragging/flicking) rolls them along

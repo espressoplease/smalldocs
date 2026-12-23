@@ -18,6 +18,7 @@ test('homepage renders sections in the expected vertical order on desktop and st
   await expect(page.locator('#switch-agents')).toContainText('Pi');
   await expect(page.locator('#switch-agents')).toContainText('Zed');
   await expect(page.locator('#cloud-library .hg-lib-row')).toHaveCount(6);
+  await expect(page.locator('#sharing [data-home-share]')).toBeVisible();
   await expect(page.locator('#learn')).toBeVisible();
   await expect(page.locator('#learn .learn-item')).toHaveCount(14);
   await expect(page.locator('#start-footer .homepage-google')).toBeVisible();
@@ -40,8 +41,9 @@ test('homepage renders sections in the expected vertical order on desktop and st
       '#start',
       '#homepage-video',
       '#switch-agents',
-      '#praise',
       '#cloud-library',
+      '#sharing',
+      '#praise',
       '#learn',
       '#start-footer',
       '#talk-to-sales',
@@ -112,6 +114,26 @@ test('examples toggle, Install directly, Install MCP, and Talk to Sales all work
   await page.locator('[data-toggle-share="hiring"]').click();
   await page.locator('[data-set-access="hiring"][data-access-val="Public page"]').click();
   await expect(page.locator('[data-toggle-share="hiring"]')).toContainText('Public page');
+
+  // Interactive Sharing block: switch team access, toggle member, verify public and private links visible
+  await expect(page.locator('[data-share-public-box]')).toBeVisible();
+  await expect(page.locator('[data-share-private-box]')).toBeVisible();
+  await expect(page.locator('[data-share-self]')).toBeVisible();
+  // Selecting the last remaining teammate automatically switches to Everyone
+  await page.locator('[data-share-member="Alex Rivera"]').click();
+  await expect(page.locator('[data-share-member="Alex Rivera"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-share-team="everyone"]')).toHaveAttribute('aria-checked', 'true');
+  // Switching to Only you keeps Me visible and deselects all teammates
+  await page.locator('[data-share-team="only-you"]').click();
+  await expect(page.locator('[data-share-self]')).toBeVisible();
+  await expect(page.locator('[data-share-member="Maya Patel"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-share-member="Sam Chen"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-share-member="Alex Rivera"]')).toHaveAttribute('aria-pressed', 'false');
+  // Switching to Everyone highlights all teammates
+  await page.locator('[data-share-team="everyone"]').click();
+  await expect(page.locator('[data-share-member="Maya Patel"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-share-member="Sam Chen"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-share-member="Alex Rivera"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('referral link forwards referral code to both Google sign-in buttons', async ({ page }) => {
