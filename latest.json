@@ -1,6 +1,6 @@
 {
-  "commit": "739366b206614dda2e0f906f8c0acee21e9fcd23",
-  "builtAt": "2026-12-23T16:54:02Z",
+  "commit": "074dfd22b4a7377ba9550de7fcd2e80c35cfa572",
+  "builtAt": "2026-12-23T17:07:42Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -645,8 +645,8 @@
     },
     {
       "path": "/homepage-grid.html",
-      "sha256": "7e81c501d4d1434a26dfa3eb419e6506047a87fb732c5fe9516c2903844b67e6",
-      "bytes": 140282
+      "sha256": "4f6052717039e04cd7869cd86ddcdfb022fd1036000ca3a1e3fd478cbddd35a8",
+      "bytes": 140598
     },
     {
       "path": "/homepage-grid.js",
