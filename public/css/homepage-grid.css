@@ -1094,8 +1094,10 @@ a { color: inherit; }
 }
 .praise-card blockquote {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.44;
+  letter-spacing: -0.012em;
   color: var(--ink);
 }
 .praise-context {
@@ -2135,7 +2137,8 @@ a { color: inherit; }
   .hg-prompt-item {
     padding: 14px 15px;
   }
-  .hg-prompt-text {
+  .hg-prompt-text,
+  .praise-card blockquote {
     font-size: 15.5px;
   }
   .hg-square { min-height: 196px; padding: 22px; border-radius: 20px; }
