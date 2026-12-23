@@ -1,6 +1,6 @@
 {
-  "commit": "127bb3334298dd6e271344f078ff2ef9ab673fbc",
-  "builtAt": "2026-12-23T09:45:06Z",
+  "commit": "942678c5acc9d7fe53db70ba49caa8b2a4c8870d",
+  "builtAt": "2026-12-23T16:42:49Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -370,8 +370,8 @@
     },
     {
       "path": "/css/homepage-grid.css",
-      "sha256": "d03d48197dce1acacf9d0aff7fe386127b22313a82178728ccc176aec1297423",
-      "bytes": 49007
+      "sha256": "dade5007b28874015e5093f78eea4b1ff616b129e59f7f38aec4ca911f5bfc47",
+      "bytes": 50147
     },
     {
       "path": "/css/homepage-next.css",
@@ -645,18 +645,18 @@
     },
     {
       "path": "/homepage-grid.html",
-      "sha256": "ca65b844d511cb88262fc0ea584131cff71590cb8a6834360edb0416eb8a1d0b",
-      "bytes": 132600
+      "sha256": "ca34a86ac7286bc9bd92de6b4c2a82ec44ca5d5a51db27398ff1762e982caf30",
+      "bytes": 138816
     },
     {
       "path": "/homepage-grid.js",
-      "sha256": "20fbe01241365d7810e3f769a9f6e993de12370682d383cbeb475e27c187f492",
-      "bytes": 32025
+      "sha256": "6904b1d00c01aeb5d12f3642e86b2ecba41b72b2c6d9053ad20f543df0b4db1f",
+      "bytes": 31295
     },
     {
       "path": "/homepage-next.html",
-      "sha256": "6a59bd762d20484e8bbc328bc0c8feb06ee2f1df396455fdb23db34bced9a07a",
-      "bytes": 99073
+      "sha256": "69a3e1f0764eed81c240d888285faa91d057ea9ebf003524b5e9c5cb6825fef3",
+      "bytes": 108011
     },
     {
       "path": "/homepage-next.js",
