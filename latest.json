@@ -1,6 +1,6 @@
 {
-  "commit": "5193805d514da3d031459bc0ad79443340fba86d",
-  "builtAt": "2026-12-23T17:41:44Z",
+  "commit": "a7ebdb3f7c50f41cb872c66d991eaa4328626414",
+  "builtAt": "2026-12-23T18:21:09Z",
   "repo": "https://github.com/espressoplease/smalldocs",
   "files": [
     {
@@ -1320,8 +1320,8 @@
     },
     {
       "path": "/sw.js",
-      "sha256": "c9df3f0dd98ca7faac7e8fdfae8a21e31f1a821307282cbf1479f52eddfa8851",
-      "bytes": 8826
+      "sha256": "8b6e84a44fae1d310fa0f814e008cf6205d4d7376d4f555571b820984ccd3acd",
+      "bytes": 8920
     },
     {
       "path": "/trust.html",
