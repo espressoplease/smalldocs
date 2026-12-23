@@ -62,7 +62,7 @@
 
         <h1 class="hg-title">SmallDocs</h1>
         <p class="hg-sub">A new type of document built for coding agents. Your agent writes them and they open instantly in the browser. Just ask your agent: "Explain this to me in a sdoc".</p>
-        <p class="hg-explainer">They combine all traditional formats into one, which lets LLMs communicate ideas without restrictions. Think text, code, diagrams, charts, spreadsheets, slides, forms and HTML widgets in one doc.</p>
+        <p class="hg-explainer">They combine all traditional formats into one, which lets LLMs communicate ideas without restrictions. Think text, code, diagrams, charts, spreadsheets, slides, forms and HTML widgets in one doc - yet agent-friendly Markdown under the hood.</p>
         <p class="hg-explainer">Switch AI providers and keep the same document format. Keep your SmallDocs artifact layer and encrypted cloud with you as you explore alternative models and harnesses.</p>
       </section>
 
@@ -220,7 +220,67 @@
         <p class="hg-provider-foot">Connect via the <code>sdoc</code> CLI or remote MCP at <code>smalldocs.org/mcp</code>.</p>
       </section>
 
-      <!-- 7. CLOUD LIBRARY + MULTIPLE LIBRARIES -->
+      <!-- 7. PLAIN MARKDOWN, SAVED WITH YOUR CODE -->
+      <section class="hg-card hg-card-markdown" id="plain-markdown" aria-labelledby="plain-markdown-heading">
+        <h2 class="hg-card-title" id="plain-markdown-heading">Plain Markdown, saved with your code</h2>
+        <p class="hg-card-lead">Every SmallDoc is a readable <code>.md</code> file. Commit docs alongside your codebase, diff them in pull requests, or open them in any editor.</p>
+
+        <div class="hg-md-panel" data-home-markdown>
+          <div class="hg-md-head">
+            <div class="hg-md-path">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+              <span><span class="hg-md-dir">docs/architecture/</span>oauth-refresh.md</span>
+            </div>
+            <div class="hg-md-tabs" role="tablist" aria-label="File view">
+              <button type="button" class="hg-share-choice is-active" role="tab" aria-selected="true" data-md-tab="source">Markdown</button>
+              <button type="button" class="hg-share-choice" role="tab" aria-selected="false" data-md-tab="diff">Git diff</button>
+            </div>
+          </div>
+
+          <div class="hg-md-code" data-md-panel="source" role="tabpanel">
+            <div class="hg-md-line"><span class="hg-md-ln">1</span><span class="hg-md-txt hg-md-muted">---</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">2</span><span class="hg-md-txt"><span class="hg-md-key">style</span>:</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">3</span><span class="hg-md-txt">  <span class="hg-md-key">accent</span>: <span class="hg-md-str">"#2563EB"</span></span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">4</span><span class="hg-md-txt hg-md-muted">---</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">5</span><span class="hg-md-txt"> </span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">6</span><span class="hg-md-txt hg-md-h1"># OAuth token refresh architecture</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">7</span><span class="hg-md-txt"> </span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">8</span><span class="hg-md-txt">A single-flight lock and 30s grace window stop concurrent tab logouts.</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">9</span><span class="hg-md-txt"> </span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">10</span><span class="hg-md-txt hg-md-fence-diagram">```mermaid</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">11</span><span class="hg-md-txt">sequenceDiagram</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">12</span><span class="hg-md-txt">  Tab A-&gt;&gt;Auth API: POST /token (single-flight lock)</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">13</span><span class="hg-md-txt">  Auth API--&gt;&gt;Tab A: new access + refresh token</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">14</span><span class="hg-md-txt hg-md-fence-diagram">```</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">15</span><span class="hg-md-txt"> </span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">16</span><span class="hg-md-txt hg-md-fence-sheet">```cells</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">17</span><span class="hg-md-txt">| Metric             | Before | After | Change      |</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">18</span><span class="hg-md-txt">| Unexpected logouts | 142    | 0     | <span class="hg-md-formula">=(C2-B2)/B2</span> |</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln">19</span><span class="hg-md-txt hg-md-fence-sheet">```</span></div>
+          </div>
+
+          <div class="hg-md-code hg-md-diff" data-md-panel="diff" role="tabpanel" hidden>
+            <div class="hg-md-line hg-md-hunk"><span class="hg-md-ln"></span><span class="hg-md-txt">@@ -8,11 +8,12 @@</span></div>
+            <div class="hg-md-line hg-md-del"><span class="hg-md-ln">-</span><span class="hg-md-txt">A single-flight lock and 10s grace window stop concurrent tab logouts.</span></div>
+            <div class="hg-md-line hg-md-add"><span class="hg-md-ln">+</span><span class="hg-md-txt">A single-flight lock and 30s grace window stop concurrent tab logouts.</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt"> </span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt hg-md-fence-diagram">```mermaid</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt">sequenceDiagram</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt">  Tab A-&gt;&gt;Auth API: POST /token (single-flight lock)</span></div>
+            <div class="hg-md-line hg-md-add"><span class="hg-md-ln">+</span><span class="hg-md-txt">  Tab B-&gt;&gt;Tab A: await shared refresh promise</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt">  Auth API--&gt;&gt;Tab A: new access + refresh token</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt hg-md-fence-diagram">```</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt"> </span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt hg-md-fence-sheet">```cells</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt">| Metric             | Before | After | Change      |</span></div>
+            <div class="hg-md-line hg-md-del"><span class="hg-md-ln">-</span><span class="hg-md-txt">| Unexpected logouts | 142    | 11    | =(C2-B2)/B2 |</span></div>
+            <div class="hg-md-line hg-md-add"><span class="hg-md-ln">+</span><span class="hg-md-txt">| Unexpected logouts | 142    | 0     | =(C2-B2)/B2 |</span></div>
+            <div class="hg-md-line"><span class="hg-md-ln"> </span><span class="hg-md-txt hg-md-fence-sheet">```</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. CLOUD LIBRARY + MULTIPLE LIBRARIES -->
       <section class="hg-card hg-card-library" id="cloud-library" aria-labelledby="cloud-library-heading">
         <h2 class="hg-card-title" id="cloud-library-heading">Encrypted cloud library</h2>
         <p class="hg-card-lead">Search every document by text or tag. Split documents belonging to different projects into separate libraries.</p>

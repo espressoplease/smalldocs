@@ -1171,6 +1171,7 @@ a { color: inherit; }
 
 /* Switch agents: spacious provider & harness logo grid */
 .hg-card-providers,
+.hg-card-markdown,
 .hg-card-library,
 .hg-card-sharing {
   padding: 36px 34px 38px;
@@ -1219,14 +1220,110 @@ a { color: inherit; }
   line-height: 1.5;
   color: var(--ink-3);
 }
-.hg-provider-foot code {
+.hg-provider-foot code,
+.hg-card-markdown .hg-card-lead code {
   font-family: var(--mono);
-  font-size: 12.5px;
-  color: var(--ink-2);
+  font-size: 13.5px;
+  color: var(--ink);
   background: var(--paper);
   padding: 2px 6px;
   border-radius: 5px;
 }
+.hg-provider-foot code {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+/* Plain Markdown / Git showcase */
+.hg-md-panel {
+  margin-top: 26px;
+  background: #FFFFFF;
+  border: 1px solid #DDD9D3;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, .05);
+  overflow: hidden;
+}
+.hg-md-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid #ECE7E0;
+  background: #FAF8F5;
+}
+.hg-md-path {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1C1917;
+  min-width: 0;
+}
+.hg-md-path svg { color: #78716C; flex-shrink: 0; }
+.hg-md-dir { color: #78716C; font-weight: 400; }
+.hg-md-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hg-md-tabs .hg-share-choice {
+  min-height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+.hg-md-code {
+  padding: 12px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #1C1917;
+}
+.hg-md-code[hidden] { display: none; }
+.hg-md-line {
+  display: flex;
+  align-items: baseline;
+  padding: 0 16px 0 0;
+  white-space: pre;
+  min-width: max-content;
+}
+.hg-md-ln {
+  width: 42px;
+  padding-right: 14px;
+  text-align: right;
+  color: #A8A29E;
+  font-size: 11.5px;
+  user-select: none;
+  flex-shrink: 0;
+}
+.hg-md-txt { flex: 1; }
+.hg-md-muted { color: #A8A29E; }
+.hg-md-key { color: #1D4ED8; }
+.hg-md-str { color: #0F766E; }
+.hg-md-h1 { font-weight: 600; color: #1C1917; }
+.hg-md-fence-diagram { color: #0369A1; font-weight: 500; }
+.hg-md-fence-sheet { color: #15803D; font-weight: 500; }
+.hg-md-formula { color: #15803D; font-weight: 500; }
+.hg-md-hunk {
+  background: #F4F1EC;
+  color: #78716C;
+}
+.hg-md-del {
+  background: #FEF2F2;
+  color: #991B1B;
+}
+.hg-md-del .hg-md-ln { color: #DC2626; font-weight: 600; }
+.hg-md-add {
+  background: #F0FDF4;
+  color: #166534;
+}
+.hg-md-add .hg-md-ln { color: #16A34A; font-weight: 600; }
 
 /* Interactive Cloud Library showcase using SmallDocs library tokens & components */
 .hg-lib-shell {
@@ -1944,6 +2041,7 @@ a { color: inherit; }
   .hg-wrap { padding: 0 18px; }
   .hg-stack { gap: 24px; }
   .hg-card-providers,
+  .hg-card-markdown,
   .hg-card-library,
   .hg-card-sharing { padding: 24px 18px 26px; }
   .hg-provider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

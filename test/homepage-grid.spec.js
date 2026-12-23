@@ -17,6 +17,7 @@ test('homepage renders sections in the expected vertical order on desktop and st
   await expect(page.locator('#switch-agents .hg-provider-item')).toHaveCount(12);
   await expect(page.locator('#switch-agents')).toContainText('Pi');
   await expect(page.locator('#switch-agents')).toContainText('Zed');
+  await expect(page.locator('#plain-markdown [data-home-markdown]')).toBeVisible();
   await expect(page.locator('#cloud-library .hg-lib-row')).toHaveCount(6);
   await expect(page.locator('#sharing [data-home-share]')).toBeVisible();
   await expect(page.locator('#learn')).toBeVisible();
@@ -41,6 +42,7 @@ test('homepage renders sections in the expected vertical order on desktop and st
       '#start',
       '#homepage-video',
       '#switch-agents',
+      '#plain-markdown',
       '#cloud-library',
       '#sharing',
       '#praise',
@@ -94,6 +96,13 @@ test('examples toggle, Install directly, Install MCP, and Talk to Sales all work
   const directMethod = page.locator('#start .homepage-direct:not(.homepage-mcp):not(.homepage-try-disclosure)');
   await directMethod.locator('> summary').click();
   await expect(directMethod.locator('[data-home-install]')).toBeVisible();
+
+  // Plain Markdown / Git diff toggle works interactively
+  await expect(page.locator('[data-md-panel="source"]')).toBeVisible();
+  await expect(page.locator('[data-md-panel="diff"]')).toBeHidden();
+  await page.locator('[data-md-tab="diff"]').click();
+  await expect(page.locator('[data-md-panel="diff"]')).toBeVisible();
+  await expect(page.locator('[data-md-panel="source"]')).toBeHidden();
 
   // Interactive Cloud library: search, library switch, tag chip, and sharing popover
   await page.locator('[data-lib-search]').fill('oauth');

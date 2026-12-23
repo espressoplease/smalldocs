@@ -491,6 +491,31 @@
   render();
 })();
 
+/* Interactive Plain Markdown / Git diff toggle on the homepage */
+(function () {
+  'use strict';
+
+  const root = document.querySelector('[data-home-markdown]');
+  if (!root) return;
+
+  const tabs = Array.from(root.querySelectorAll('[data-md-tab]'));
+  const panels = Array.from(root.querySelectorAll('[data-md-panel]'));
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.mdTab;
+      tabs.forEach(t => {
+        const active = t.dataset.mdTab === target;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      panels.forEach(p => {
+        p.hidden = p.dataset.mdPanel !== target;
+      });
+    });
+  });
+})();
+
 /* Interactive Sharing showcase on the homepage */
 (function () {
   'use strict';
