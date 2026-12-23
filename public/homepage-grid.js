@@ -186,9 +186,18 @@
   if (!root) return;
 
   const wsBtn = root.querySelector('[data-lib-ws-btn]');
+  const wsMark = root.querySelector('[data-lib-ws-mark]');
   const wsLabel = root.querySelector('[data-lib-ws-label]');
   const wsMenu = root.querySelector('[data-lib-ws-menu]');
   const wsOptions = Array.from(root.querySelectorAll('[data-lib-ws]'));
+
+  const LIBRARY_COLORS = {
+    all: '#57534E',
+    Personal: 'hsl(214, 65%, 40%)',
+    Engineering: 'hsl(152, 65%, 35%)',
+    Product: 'hsl(278, 65%, 40%)',
+  };
+  const LIBRARY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>';
   const searchInput = root.querySelector('[data-lib-search]');
   const chipsEl = root.querySelector('[data-lib-chips]');
   const resultsEl = root.querySelector('[data-lib-results]');
@@ -345,7 +354,7 @@
           + '<div class="hg-lib-row-main">'
             + '<a class="hg-lib-row-title" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' + escapeHtml(doc.title) + '</a>'
             + '<div class="hg-lib-row-meta">'
-              + '<span class="hg-lib-row-lib">' + escapeHtml(doc.library) + '</span>'
+              + '<span class="hg-lib-row-lib"><span style="display:inline-flex;color:' + (LIBRARY_COLORS[doc.library] || '#57534E') + '">' + LIBRARY_ICON + '</span>' + escapeHtml(doc.library) + '</span>'
               + '<span>&middot;</span>'
               + '<span>' + escapeHtml(doc.agent) + '</span>'
               + tagsHtml
@@ -395,6 +404,7 @@
         o.setAttribute('aria-checked', String(selected));
       });
       if (wsLabel) wsLabel.textContent = state.library === 'all' ? 'All libraries' : state.library;
+      if (wsMark) wsMark.style.color = LIBRARY_COLORS[state.library] || '#57534E';
       closeWsMenu();
       render();
     });
@@ -432,6 +442,7 @@
       state.openShareId = null;
       if (searchInput) searchInput.value = '';
       if (wsLabel) wsLabel.textContent = 'All libraries';
+      if (wsMark) wsMark.style.color = LIBRARY_COLORS.all;
       wsOptions.forEach(o => {
         const selected = o.dataset.libWs === 'all';
         o.classList.toggle('is-selected', selected);

@@ -266,28 +266,32 @@
           <div class="hg-lib-topbar">
             <div class="hg-lib-ws-wrap">
               <button type="button" class="hg-lib-ws-btn" data-lib-ws-btn aria-expanded="false" aria-haspopup="menu">
-                <span class="hg-lib-ws-mark" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span class="hg-lib-ws-mark" data-lib-ws-mark aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
                 </span>
                 <span data-lib-ws-label>All libraries</span>
                 <svg class="hg-lib-chev" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
               <div class="hg-lib-ws-menu" data-lib-ws-menu role="menu" hidden>
                 <div class="hg-lib-ws-menu-label">Libraries</div>
-                <button type="button" class="hg-lib-ws-option is-selected" role="menuitemradio" aria-checked="true" data-lib-ws="all">
-                  <span><strong>All libraries</strong><small>Personal + 2 team libraries</small></span>
+                <button type="button" class="hg-lib-ws-option is-selected" role="menuitemradio" aria-checked="true" data-lib-ws="all" data-lib-color="#57534E">
+                  <span class="hg-lib-ws-opt-icon" style="color:#57534E" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></span>
+                  <span class="hg-lib-ws-opt-copy"><strong>All libraries</strong><small>Personal + 2 team libraries</small></span>
                   <span class="hg-lib-check" aria-hidden="true">&#10003;</span>
                 </button>
-                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Personal">
-                  <span><strong>Personal</strong><small>Only you</small></span>
+                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Personal" data-lib-color="hsl(214, 65%, 40%)">
+                  <span class="hg-lib-ws-opt-icon" style="color:hsl(214, 65%, 40%)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></span>
+                  <span class="hg-lib-ws-opt-copy"><strong>Personal</strong><small>Only you</small></span>
                   <span class="hg-lib-check" aria-hidden="true">&#10003;</span>
                 </button>
-                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Engineering">
-                  <span><strong>Engineering</strong><small>Team library &middot; 8 members</small></span>
+                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Engineering" data-lib-color="hsl(152, 65%, 35%)">
+                  <span class="hg-lib-ws-opt-icon" style="color:hsl(152, 65%, 35%)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></span>
+                  <span class="hg-lib-ws-opt-copy"><strong>Engineering</strong><small>Team library &middot; 8 members</small></span>
                   <span class="hg-lib-check" aria-hidden="true">&#10003;</span>
                 </button>
-                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Product">
-                  <span><strong>Product</strong><small>Team library &middot; 5 members</small></span>
+                <button type="button" class="hg-lib-ws-option" role="menuitemradio" aria-checked="false" data-lib-ws="Product" data-lib-color="hsl(278, 65%, 40%)">
+                  <span class="hg-lib-ws-opt-icon" style="color:hsl(278, 65%, 40%)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></span>
+                  <span class="hg-lib-ws-opt-copy"><strong>Product</strong><small>Team library &middot; 5 members</small></span>
                   <span class="hg-lib-check" aria-hidden="true">&#10003;</span>
                 </button>
               </div>
@@ -346,7 +350,7 @@
                   </button>
                 </div>
                 <div class="hg-share-members" data-share-members>
-                  <span class="hg-share-member is-selected is-self" style="--member-color:#44403C" data-share-self><span aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Me</span>
+                  <span class="hg-share-member is-selected is-self" data-share-self><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>You</span>
                   <button type="button" class="hg-share-member is-selected" style="--member-color:#7C3AED" data-share-member="Maya Patel" aria-pressed="true"><span>MP</span>Maya Patel</button>
                   <button type="button" class="hg-share-member is-selected" style="--member-color:#0D9488" data-share-member="Sam Chen" aria-pressed="true"><span>SC</span>Sam Chen</button>
                   <button type="button" class="hg-share-member" style="--member-color:#D97706" data-share-member="Alex Rivera" aria-pressed="false"><span>AR</span>Alex Rivera</button>
