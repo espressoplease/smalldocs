@@ -525,8 +525,15 @@ async function processCloudJob(job) {
     if (cloudStore) {
       // Older queued jobs can carry a count cap or a shorter retention window.
       const retentionMs = cloudRevisionRetentionMs(job.payload.retentionMs);
-      const result = cloudStore.pruneRevisions({ documentId: job.payload.documentId,
-        retainAfterMs: Math.max(0, Date.now() - retentionMs) });
+      let result;
+      try {
+        result = cloudStore.pruneRevisions({ documentId: job.payload.documentId,
+          retainAfterMs: Math.max(0, Date.now() - retentionMs) });
+      } catch (error) {
+        // The document was already purged before this scheduled prune ran.
+        if (error && error.code === 'resource_unavailable') return;
+        throw error;
+      }
       if (result.oldest_retained_previous_created_at_ms != null) {
         const expiresAtMs = result.oldest_retained_previous_created_at_ms +
           retentionMs + 1;

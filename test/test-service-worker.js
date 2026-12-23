@@ -30,6 +30,9 @@ module.exports = function(harness) {
   test('service worker sends account-aware pages and Cloud APIs to the network', () => {
     [
       'https://smalldocs.org/',
+      'https://smalldocs.org/home',
+      'https://smalldocs.org/home-grid',
+      'https://smalldocs.org/home-next',
       'https://smalldocs.org/connect?return=%2Flibrary',
       'https://smalldocs.org/library?scope=cloud',
       'https://smalldocs.org/cloud/account',

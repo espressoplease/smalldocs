@@ -5,7 +5,7 @@ const path = require('path');
 const { startFixture } = require('./cloud-onboarding-fixture');
 
 module.exports = function (h) { return async function () {
-  const f = await startFixture({ singlePlan: true });
+  const f = await startFixture({ singlePlan: true, jobs: true });
   const owner = f.users.bob.id;
   async function create(key, credentialId) {
     return f.store.createDocument({ userId: owner, projectId: f.team.projectId, credentialId,
@@ -103,6 +103,23 @@ module.exports = function (h) { return async function () {
         assert.strictEqual(upgraded.listDocumentHistory({ userId: owner, documentId: doc.id, limit: 20 }).entries[0].kind, 'agent');
         assert.strictEqual(keyCalls, 0); assert.deepStrictEqual(upgraded.db.prepare('SELECT id,body_ciphertext FROM cloud_document_revisions ORDER BY id').all(), before);
       } finally { upgraded.close(); }
+    });
+    await h.testAsync('scheduled revision_prune completes cleanly when the document was already purged', async () => {
+      const jobs = require('../lib/cloud-jobs').createCloudJobs({ dbPath: path.join(f.dir, 'jobs.db') });
+      try {
+        const queued = jobs.enqueue({
+          type: 'revision_prune',
+          idempotencyKey: 'purged-doc:rev-1:age-only-v1',
+          payload: { documentId: '00000000-0000-0000-0000-000000000000', retentionMs: 90 * 24 * 60 * 60 * 1000 },
+        });
+        const deadline = Date.now() + 5000;
+        let current = jobs.get(queued.id);
+        while (current.state !== 'complete' && current.state !== 'dead' && Date.now() < deadline) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+          current = jobs.get(queued.id);
+        }
+        assert.strictEqual(current.state, 'complete');
+      } finally { jobs.close(); }
     });
   } finally { await f.close(); }
 }; };

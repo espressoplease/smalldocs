@@ -51,6 +51,9 @@ function freshFetch(req) {
 function isNetworkOnlyRoute(url) {
   var pathname = url.pathname;
   return pathname === '/'
+    || pathname === '/home'
+    || pathname === '/home-grid'
+    || pathname === '/home-next'
     || pathname === '/connect'
     || pathname === '/library'
     || pathname === '/cloud'
