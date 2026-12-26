@@ -1,11 +1,9 @@
 {
-  "checkedAt": "2026-12-26T00:01:32.645Z",
+  "checkedAt": "2026-12-26T05:40:22.070Z",
   "base": "https://smalldocs.org",
   "commit": "e24e36faf9f8687ec1be9d73629ce425f6c111aa",
   "commitShort": "e24e36f",
-  "result": "ok",
-  "totalFiles": 271,
-  "matched": 271,
-  "mismatches": [],
+  "result": "error",
+  "error": "Could not fetch GitHub manifest: HTTP 503 for https://raw.githubusercontent.com/espressoplease/smalldocs/trust-manifests/e24e36faf9f8687ec1be9d73629ce425f6c111aa.json",
   "manifestUrl": "https://raw.githubusercontent.com/espressoplease/smalldocs/trust-manifests/e24e36faf9f8687ec1be9d73629ce425f6c111aa.json"
 }
