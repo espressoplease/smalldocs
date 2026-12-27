@@ -72,6 +72,8 @@ if (cloudCollaborationMetricsTimer.unref) cloudCollaborationMetricsTimer.unref()
 
 const shortLinks = require('./short-links/db');
 const shortLinksRateLimit = require('./short-links/rate-limit');
+const SHORT_LINKS_READ_RATE_LIMIT = Number(process.env.SHORT_LINKS_READ_RATE_LIMIT) || 120;
+const shortLinksReadRateLimit = shortLinksRateLimit.createLimiter(SHORT_LINKS_READ_RATE_LIMIT);
 const agentTry = require('./lib/agent-try');
 const cloudWatch = require('./lib/cloud-watch').createCloudWatchHub();
 const openSseResponses = new Set();
@@ -79,6 +81,7 @@ const feedbackDiff = require('./cli/shared/sdocs-feedback-diff');
 const SHORT_LINKS_MAX_BYTES = 256 * 1024;       // 256 KB ciphertext cap
 const SHORT_LINKS_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 shortLinksRateLimit.startCleanup();
+shortLinksReadRateLimit.startCleanup();
 
 // ── Latest sdocs-dev release (powers the reader footer's "update" hint) ──────
 // The browser cannot see whether a visitor has the CLI installed, so on a doc
@@ -1229,7 +1232,12 @@ function handleTeamsInterestPost(req, res, installRequest = false) {
   });
 }
 
-function handleShortLinkGet(res, id) {
+function handleShortLinkGet(req, res, id) {
+  const ip = getClientIp(req);
+  if (!shortLinksReadRateLimit.check(ip)) {
+    sendJson(res, 429, { error: 'rate_limited' });
+    return;
+  }
   // Accept both legacy 8-char ids and current 22-char ids. Never narrow this
   // range, or short links minted before the id-length bump stop resolving.
   if (!/^[A-Za-z0-9_-]{1,32}$/.test(id)) {
@@ -4294,7 +4302,7 @@ const server = http.createServer((req, res) => {
   // GET /api/short/:id: fetch ciphertext for a short link
   if (pathname.startsWith('/api/short/')) {
     const id = pathname.slice('/api/short/'.length);
-    handleShortLinkGet(res, id);
+    handleShortLinkGet(req, res, id);
     return;
   }
 
@@ -5242,6 +5250,7 @@ function closeResources() {
   clearInterval(cloudCollaborationMetricsTimer);
   clearInterval(cloudJobTimer);
   shortLinksRateLimit.stopCleanup();
+  shortLinksReadRateLimit.stopCleanup();
   feedbackRateLimit.stopCleanup();
   const cleanup = [
     analytics && (() => analytics.close()),

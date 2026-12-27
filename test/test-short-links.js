@@ -129,5 +129,19 @@ module.exports = function (harness) {
     assert.strictEqual(rateLimit.check(''), true);
   });
 
+  test('createLimiter returns an independent limiter isolated from default', () => {
+    rateLimit.reset();
+    rateLimit.setLimit(2);
+    const readLimiter = rateLimit.createLimiter(2);
+    assert.strictEqual(readLimiter.check('10.0.0.1'), true);
+    assert.strictEqual(readLimiter.check('10.0.0.1'), true);
+    assert.strictEqual(readLimiter.check('10.0.0.1'), false);
+    assert.strictEqual(readLimiter.check('10.0.0.2'), true, 'different ip should not be blocked');
+    assert.strictEqual(rateLimit.check('10.0.0.1'), true, 'default limiter must stay independent');
+    readLimiter.reset();
+    assert.strictEqual(readLimiter.check('10.0.0.1'), true, 'reset should clear limiter state');
+    readLimiter.stopCleanup();
+  });
+
   rateLimit.stopCleanup();
 };
